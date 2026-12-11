@@ -1,0 +1,627 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>快速搭建本地大模型与知识库 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">快速搭建本地大模型与知识库</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/build-ollama-anythingllm/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>快速搭建本地大模型与知识库</h1>
+    <p class="meta">EXP · 2024-07-21</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>如今，AI 应用领域发展迅速，大模型（LLM，Large Language Models）已经成为推动技术进步的重要力量。</p>
+<p>说到大模型，OpenAI 的 GPT 系列无疑是其中的佼佼者。它通过海量数据训练，能够完成高质量的语言处理任务，比如聊天问答、文本生成、翻译等。</p>
+<p>去年，ChatGPT 推出了一个支持定制个人知识库的功能，采用了检索增强（RAG，Retrieval-Augmented Generation）技术。简单来说，就是模型在生成回答之前，会先从知识库中查找相关信息，这样一来，输出的内容不仅更准确，信息量也更大。</p>
+<p>不过，由于网络环境、隐私和政策等因素，线上知识库的使用受到不少限制。因此，越来越多的人开始尝试在本地部署自己的大模型和知识库。</p>
+<p>但问题来了，目前市面上的大模型五花八门，缺乏统一的管理标准。虽然有很多开源免费的选择，但部署到本地的门槛并不低。直到 Ollama 的出现，情况才有所改观。</p>
+<p>Ollama 是一个大模型的管理框架，它的作用有点像 Docker：你可以把每个标准化的大模型看作一个“镜像”，而 Ollama 则可以通过一行命令快速拉取并运行这些大模型。</p>
+<p>不过，Ollama 本身是基于命令行的工具，为了方便我们对大模型进行微调和使用，还需要借助 AnythingLLM。</p>
+<p>AnythingLLM 提供了一个 ChatBot 界面，它能够将我们输入的结构化知识转换成大模型可以理解的语言（也就是嵌入向量），从而实现高效的交互。</p>
+<p>在本文中，将会引导大家何利用 Ollama 快速搭建本地的大模型服务，并结合 AnythingLLM 构建一个私人定制知识库。</p>
+<h2 id="0x10-部署-Ollama"><a href="#0x10-部署-Ollama" class="headerlink" title="0x10 部署 Ollama"></a>0x10 部署 Ollama</h2><h3 id="0x11-安装"><a href="#0x11-安装" class="headerlink" title="0x11 安装"></a>0x11 安装</h3><p>到 Ollama 官网 <a target="_blank" rel="noopener" href="https://ollama.com/">https://ollama.com/</a> 下载安装包即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/01.jpg"></p>
+<p>它强制安装在 <code>C:\Users\&lt;username&gt;\AppData\Local\Programs\Ollama</code>，安装完成后可在终端输入命令验证：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama -v<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/03.jpg"></p>
+<p>Ollama 安装后是默认开机启动的，如果不希望自启，可以到目录下：</p>
+<p><code>%AppData%\Microsoft\Windows\Start Menu\Programs</code></p>
+<p>找到 Ollama 并将其删除。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/33.jpg"></p>
+<h3 id="0x12-修改大模型存储位置"><a href="#0x12-修改大模型存储位置" class="headerlink" title="0x12 修改大模型存储位置"></a>0x12 修改大模型存储位置</h3><p>默认情况下，Ollama 下载的大模型存储在 <code>C:\Users\&lt;username&gt;\.ollama\models</code>，如果不想 C 盘越来越大，建议先修改 Ollama 的大模型存储目录：</p>
+<ul>
+<li>新增系统环境变量 <code>OLLAMA_MODELS</code></li>
+<li>路径设置为非 C 盘的空目录即可（建议全英文）</li>
+<li>重启电脑（必须，否则 Ollama 不会读取这个新变量）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/02.jpg"></p>
+<h3 id="0x13-下载大模型"><a href="#0x13-下载大模型" class="headerlink" title="0x13 下载大模型"></a>0x13 下载大模型</h3><p>Ollama 的大模型管理有点类似 docker 镜像，可以到官方的<a target="_blank" rel="noopener" href="https://ollama.com/library">在线模型库</a>找到适合自己的大模型：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/04.jpg"></p>
+<p>这里有几个推荐的大模型：</p>
+<ul>
+<li><code>deepseek-r1</code>: 国产之光，截至 2025 为止最好的开源大模型，效果和 GPT4 相当，中文场景甚至已经超越 ChatGPT4</li>
+<li><code>llama3</code>: Ollama 官方的大模型</li>
+<li><code>llama2-chinese</code>: 官方针对中文特化训练的大模型</li>
+<li><code>qwen2</code>: 阿里的 通义千问 大模型</li>
+</ul>
+<blockquote>
+<p>找不到 openai 或者 chatgpt 的大模型是正常的，人家是商业闭源大模型</p>
+</blockquote>
+<p>在终端执行命令下载大模型：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama pull [MODEL_NAME]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>查看已下载的大模型列表：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama list<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/05.jpg"></p>
+<p>顺带一提，删除大模型的命令为：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama rm ${NAME}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<blockquote>
+<p>必须使用 NAME，如果用 ID 删除不了</p>
+</blockquote>
+<h3 id="0x14-运行大模型"><a href="#0x14-运行大模型" class="headerlink" title="0x14 运行大模型"></a>0x14 运行大模型</h3><p>有两种运行模式，其中<strong>聊天模式</strong>命令为：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama run [MODEL_NAME]<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>此模式不但启动了大模型的后台服务，还可以在终端直接和大模型对话。</p>
+<p>这里运行阿里的 通义千问 大模型： <code>ollama run qwen2</code>。</p>
+<p>首次执行大概要几十秒启动，看到 <code>&gt;&gt;&gt;</code> 就可以开始聊天了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/07.jpg"></p>
+<p>在终端输入 <code>Ctrl + d</code> 或 <code>/bye</code> 退出对话交互。</p>
+<blockquote>
+<p>只是退出对话交互，后台大模型服务还在。</p>
+</blockquote>
+<hr>
+<p>另一种模式是<strong>服务模式</strong>，命令为：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama serve<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>此模式仅提供服务给 LLM 知识库，所以终端只会看到 web 日志，无法直接和大模型对话：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/10.jpg"></p>
+<p>在终端输入 <code>Ctrl + c</code> 终止命令。</p>
+<blockquote>
+<p>大模型服务因为在前台运行，也会一起终止。</p>
+</blockquote>
+<details>
+<summary><b>关于端口占用报错的解决方法</b></summary>
+<br>
+
+<p>当在 Windows 中通过 <code>ollama run</code> 命令运行 Ollama 时，有三个进程会被激活：</p>
+<ul>
+<li>托盘服务： <code>Ollama</code></li>
+<li>用户进程： <code>ollama.exe</code></li>
+<li>后台大模型服务： <code>ollama_llama_server.exe</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/26.jpg"></p>
+<p>仅仅在终端退出对话，因为 <code>ollama_llama_server.exe</code> 服务还在后台运行，若直接运行 <code>ollama serve</code> 就会报错：</p>
+<pre class="line-numbers language-text"><code class="language-text">Error: listen tcp 127.0.0.1:11434: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>解决方法是右击右下角的托盘完全终止大模型的后台服务：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/09.jpg"></p>
+</details>
+
+<p>至此，大模型服务已经准备好了。</p>
+<p>接着为了定制大模型成为我们的知识库，需要安装 AnythingLLM。</p>
+<h2 id="0x20-部署-AnythingLLM"><a href="#0x20-部署-AnythingLLM" class="headerlink" title="0x20 部署 AnythingLLM"></a>0x20 部署 AnythingLLM</h2><h3 id="0x21-安装"><a href="#0x21-安装" class="headerlink" title="0x21 安装"></a>0x21 安装</h3><p>到 AnythingLLM 官网 <a target="_blank" rel="noopener" href="https://useanything.com/">https://useanything.com/</a> 下载安装即可。</p>
+<h3 id="0x22-选择大模型"><a href="#0x22-选择大模型" class="headerlink" title="0x22 选择大模型"></a>0x22 选择大模型</h3><p>首次启动时，提示选择一个大模型。</p>
+<p>AnythingLLM 支持接入的大模型品类非常多，例如在线的商业大模型 OpenAI，只需要生成并填入 <a target="_blank" rel="noopener" href="https://platform.openai.com/settings/profile?tab=api-keys">APIKey</a> 、再选择 ChatGPT 模型就可以了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/11.jpg"></p>
+<p>但是国内如果没有科学上网加持，一般是无法使用的，所以这里需要重新选择为前面本地搭建的 Ollama 服务：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/25.jpg"></p>
+<p>之后亦可在左下角 设置 <code>-&gt;</code> LLM 首选项中更换大模型：</p>
+<ol>
+<li>在 <code>LLM 提供商</code> 选择前面搭建在本地的 Ollama 服务</li>
+<li>在 <code>Ollama Model</code> 选择前面下载的 <code>qwen2:latest</code> 大模型</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/12.jpg"></p>
+<h3 id="0x23-选择嵌入式模型"><a href="#0x23-选择嵌入式模型" class="headerlink" title="0x23 选择嵌入式模型"></a>0x23 选择嵌入式模型</h3><p>当我们把知识库资料上传到 AnythingLLM 后，AnythingLLM 会对每一份资料中提取关键数据、并转译成神经网络可以理解的特征向量。</p>
+<p>而所谓的嵌入式模型，它在其中起到转译器的作用：将资料中的文本、图像或其他数据转换为密集的数值向量。</p>
+<p>每一个向量代表一组数据特征，它们对知识库的检索能力至关重要。</p>
+<p>更换嵌入式模型的入口在左下角 设置 <code>-&gt;</code> Embedder 首选项，这里保持默认值 <code>AnythingLLM Embedder</code> 即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/14.jpg"></p>
+<details>
+<summary><b>关于嵌入式向量</b></summary>
+<br>
+
+<p>嵌入式向量（Embeddings），它是一种将复杂的事物（如单词、图像、用户、产品等）转化为可以被计算机理解的形式的方法。</p>
+<p>想象一下，如果你要向一个外星人解释 “猫” 是什么，你可能会说它是一种小型的、有毛的、有四条腿的动物，喜欢喵喵叫。但对于计算机来说，它并不能像人类那样理解这些词语。我们需要一种方法，能把 “猫” 转化为计算机可以理解的形式。这就是嵌入式向量的作用。</p>
+<p>嵌入式向量其实就是一个数学上的向量，包含了很多数字。每个数字都代表了一种特性。比如，在描述 “猫” 的嵌入式向量中，可能有一个数字代表它的大小，另一个数字代表它的毛色，还有一个数字代表它的叫声等等。这些数字是通过机器学习模型从大量的数据中学习得到的。</p>
+<p>嵌入式向量的一个重要特性是，相似的事物会有相似的嵌入式向量。比如，“猫” 和 “狗” 在很多方面都很相似（都是小型的、有毛的、有四条腿的动物），所以他们的嵌入式向量也会很接近。这使得我们可以用嵌入式向量来寻找相似的事物，或者理解事物之间的关系。</p>
+<p>总的来说，嵌入式向量是一种将复杂的事物转化为计算机可以理解的形式的方法。通过嵌入式向量，我们可以更好地理解和处理各种复杂的问题，如自然语言处理、推荐系统、图像识别等。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/14.webp"></p>
+<p>嵌入式模型的应用很普遍：</p>
+<ul>
+<li>在《<a href="https://exp-blog.com/ai/ai-quan-zi-dong-kao-qin-yuan-li-yu-shi-xian/">AI 全自动考勤原理与实现</a>》中，把每一个人脸特征 Embedding 为一个 n 维向量就使用了这个技术</li>
+<li>在《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">SD 零基础入门系列</a>》中，Embedding 主要用于优化画风，甚至后来发展到 LoRA 模型之后，被广泛用于绘制某一固定特定人物角色特征</li>
+</ul>
+</details>
+
+
+<h3 id="0x24-选择向量数据库"><a href="#0x24-选择向量数据库" class="headerlink" title="0x24 选择向量数据库"></a>0x24 选择向量数据库</h3><p>通过嵌入式模型转译资料得到的特征向量，会统一存储到向量数据库中，以便之后检索知识之用。</p>
+<p>更换向量数据库的入口在左下角 设置 <code>-&gt;</code> 向量数据库，这里保持默认值 <code>LanceDB</code>，确保全部向量存储在本地：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/15.jpg"></p>
+<h3 id="0x25-界面汉化"><a href="#0x25-界面汉化" class="headerlink" title="0x25 界面汉化"></a>0x25 界面汉化</h3><p>最后为了便于使用，可以在左下角 设置 <code>-&gt;</code> 外观 中修改界面语言为中文：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/17.jpg"></p>
+<p>至此 AnythingLLM 的安装和基本配置已经完成，接下来可以定制知识库了。</p>
+<h2 id="0x30-知识库定制"><a href="#0x30-知识库定制" class="headerlink" title="0x30 知识库定制"></a>0x30 知识库定制</h2><h3 id="0x31-新建知识库"><a href="#0x31-新建知识库" class="headerlink" title="0x31 新建知识库"></a>0x31 新建知识库</h3><p>在 AnythingLLM 的聊天界面中，点击左上角的 新建工作区 即可（一个工作区可以认为是一个独立的知识库）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/27.jpg"></p>
+<p>其实此时已经可以和大模型对话了，我们前面选择的是 qwen2 大模型，所以它现在只有阿里通义千问的基本能力：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/28.jpg"></p>
+<p>我们接下来要赋予它专业的知识能力。</p>
+<h3 id="0x32-上传知识"><a href="#0x32-上传知识" class="headerlink" title="0x32 上传知识"></a>0x32 上传知识</h3><p>点击工作区名字旁边的上传按钮：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/29.jpg"></p>
+<p>有两种上传知识材料的方法：</p>
+<ul>
+<li>上传本地材料： 点击 <code>Click to upload or drag and drop</code></li>
+<li>爬取网络材料： 输入 URL 并点击 <code>Fetch website</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/18.jpg"></p>
+<p>但无论以什么方式上传，知识材料都会被转译为特征向量缓存在左侧区域，此时需要添加到右侧知识库中：</p>
+<ol>
+<li>选中要添加到知识库的材料</li>
+<li>点击 <code>Move to Workspace</code></li>
+<li>点击 <code>Save and Embed</code></li>
+<li>等待知识被添加到向量数据库</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/22.jpg"></p>
+<p>回到聊天界面和 AI 重新对话，在对话结束后点击 <code>Show Citation</code> 即可查看这次回答引用了多少知识：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/24.jpg"></p>
+<h3 id="0x33-查询模式"><a href="#0x33-查询模式" class="headerlink" title="0x33 查询模式"></a>0x33 查询模式</h3><p>有时候我们不希望大模型过于发散地回答问题（尤其某些大模型经常不懂装懂地回答一些似是而非的问题），这时可以设置成【<strong>查询</strong>】模式，只有当上传的材料里面存在相关知识时才作答，提高精准度。</p>
+<p>点击工作区名字旁边的设置按钮 <code>-&gt;</code> 聊天设置 <code>-&gt;</code> 聊天设置 <code>-&gt;</code> 查询，最后点击 <code>Update Workspace</code> 保存设置即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/30.jpg"></p>
+<p>另外还能下调 <code>LLM Temperature</code> 的值，使得回答内容更忠实于上传的材料、而非无中生有：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/31.jpg"></p>
+<h3 id="0x34-关于回答质量"><a href="#0x34-关于回答质量" class="headerlink" title="0x34 关于回答质量"></a>0x34 关于回答质量</h3><p>当我们发现回答质量不高时，可能有几种原因：</p>
+<ul>
+<li>上传的材料质量太低，尤其是网页抓取的内容，因为站点有可能设置了反爬，根本拉不到、或者拉了很多 html 内容，导致知识库被污染</li>
+<li>向量数据库参数设置不当，可以尝试微调上下文相关片段和相似性阈值：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/32.jpg"></p>
+<ul>
+<li>提问的姿势不对：</li>
+</ul>
+<p>如前文所述，知识库采用了检索增强生成（RAG）技术，该技术在生成式大模型的基础上增强了检索相关信息片段的能力。</p>
+<p>简单来说，<strong>知识库其实没有通读并充分理解我们所上传的内容</strong>，它更像是一个信息检索工具。</p>
+<p>RAG 的原理其实很简单：它把用户上传的文件先切割成一个个小块（chunk）、为这些小块生成特征向量，然后都保存到向量数据库中。</p>
+<p>当我们问一个问题时，它会根据语义的相关性、找出最接近的“信息块”，然后由大模型基于这些信息构建回答。问题越具体、找到的信息块就越准确。</p>
+<p>但 RAG 最大的缺陷是它没有信息块之间关联关系，以致当我们提出一个抽象或宏观的问题时，它没有办法整合各个信息块推导出答案。</p>
+<blockquote>
+<p>最近微软发布的 <a target="_blank" rel="noopener" href="https://github.com/microsoft/graphrag">GraphRAG</a> 就是解决了传统 RAG 固有缺陷，它在信息块之间建立了知识图谱，实现信息的分层聚合，从而在一定程度上解决抽象问题的应答能力。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/build-ollama-anythingllm/33.webp"></p>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://www.53ai.com/news/qianyanjishu/1328.html">更改 ollama 模型存储路径</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://github.com/ollama/ollama/issues/3575">ollama issue</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://github.com/microsoft/graphrag">Graph RAG</a>》</li>
+</ul>
+<h3 id="0xF1-名词解释"><a href="#0xF1-名词解释" class="headerlink" title="0xF1 名词解释"></a>0xF1 名词解释</h3><ul>
+<li>大模型： 指的是参数数量庞大的模型，通常是指在自然语言处理（NLP）或其他 AI 领域中的深度学习模型，如 GPT 系列、BERT 等。</li>
+<li>嵌入式模型： 指的是将文本、图像或其他数据转换为密集的数值向量的模型。这些向量捕捉输入数据的重要特征，并用于各种机器学习任务。</li>
+<li>向量库： 是一个存储大量向量的数据库，这些向量通常由嵌入式模型生成。在检索任务中，向量库可以用来快速查找与查询最相关的项。</li>
+<li>知识库： 是结构化或半结构化的信息存储，包含事实、关系等数据。在 NLP 中，知识库用于增强模型的语义理解能力。</li>
+<li>LLM： 即大型语言模型（Large Language Models），这类模型使用大量文本数据进行训练，能够执行多种语言任务，如文本生成、翻译、问答等。</li>
+<li>RAG： 即 Retrieval-Augmented Generation，是一种模型，结合了检索和生成的方法。它通常使用 LLM 进行生成，同时使用向量库或知识库进行信息检索，以辅助生成过程，提高回答的准确性和相关性。</li>
+</ul>
+<h3 id="0xF2-关系"><a href="#0xF2-关系" class="headerlink" title="0xF2 关系"></a>0xF2 关系</h3><ul>
+<li>大模型和 LLM 是同一概念的不同称呼，特指大规模的语言模型</li>
+<li>嵌入式模型用于生成存储在向量库中的向量</li>
+<li>知识库可以是构成RAG模型中检索组件的一部分，提供背景知识以辅助 LLM 进行更准确的生成</li>
+<li>RAG 模型是一个桥梁，利用 LLM 进行生成，同时结合向量库或知识库来增强其输出的信息量和质量</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/build-ollama-anythingllm/">https://exp-blog.com/ai/build-ollama-anythingllm/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/build-ollama-anythingllm/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fbuild-ollama-anythingllm%2F&amp;body=%E5%BF%AB%E9%80%9F%E6%90%AD%E5%BB%BA%E6%9C%AC%E5%9C%B0%E5%A4%A7%E6%A8%A1%E5%9E%8B%E4%B8%8E%E7%9F%A5%E8%AF%86%E5%BA%93%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fbuild-ollama-anythingllm%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fbuild-ollama-anythingllm%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%83%A8%E7%BD%B2-Ollama"><span class="toc-text">0x10 部署 Ollama</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E5%AE%89%E8%A3%85"><span class="toc-text">0x11 安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E4%BF%AE%E6%94%B9%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AD%98%E5%82%A8%E4%BD%8D%E7%BD%AE"><span class="toc-text">0x12 修改大模型存储位置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E4%B8%8B%E8%BD%BD%E5%A4%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x13 下载大模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E8%BF%90%E8%A1%8C%E5%A4%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x14 运行大模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E9%83%A8%E7%BD%B2-AnythingLLM"><span class="toc-text">0x20 部署 AnythingLLM</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E5%AE%89%E8%A3%85"><span class="toc-text">0x21 安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E9%80%89%E6%8B%A9%E5%A4%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x22 选择大模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E9%80%89%E6%8B%A9%E5%B5%8C%E5%85%A5%E5%BC%8F%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x23 选择嵌入式模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x24-%E9%80%89%E6%8B%A9%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">0x24 选择向量数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x25-%E7%95%8C%E9%9D%A2%E6%B1%89%E5%8C%96"><span class="toc-text">0x25 界面汉化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E7%9F%A5%E8%AF%86%E5%BA%93%E5%AE%9A%E5%88%B6"><span class="toc-text">0x30 知识库定制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E6%96%B0%E5%BB%BA%E7%9F%A5%E8%AF%86%E5%BA%93"><span class="toc-text">0x31 新建知识库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E4%B8%8A%E4%BC%A0%E7%9F%A5%E8%AF%86"><span class="toc-text">0x32 上传知识</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x33-%E6%9F%A5%E8%AF%A2%E6%A8%A1%E5%BC%8F"><span class="toc-text">0x33 查询模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x34-%E5%85%B3%E4%BA%8E%E5%9B%9E%E7%AD%94%E8%B4%A8%E9%87%8F"><span class="toc-text">0x34 关于回答质量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF1-%E5%90%8D%E8%AF%8D%E8%A7%A3%E9%87%8A"><span class="toc-text">0xF1 名词解释</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF2-%E5%85%B3%E7%B3%BB"><span class="toc-text">0xF2 关系</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

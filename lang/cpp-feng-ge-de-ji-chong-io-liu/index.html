@@ -1,0 +1,579 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>C++ 风格的几种 IO 流 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">C++ 风格的几种 IO 流</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/lang/cpp-feng-ge-de-ji-chong-io-liu/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+      
+    </div>
+    <h1>C++ 风格的几种 IO 流</h1>
+    <p class="meta">EXP · 2010-11-03</p>
+    
+      <div class="prose" id="article-body"><blockquote>
+<p>本文介绍的三个 IO 函数（stringstream、<strong>o</strong>stringstream、<strong>i</strong>stringstream）均在头文件 <code>&lt;sstream&gt;</code> 中</p>
+</blockquote>
+<h2 id="0x10-stringstream"><a href="#0x10-stringstream" class="headerlink" title="0x10 stringstream"></a>0x10 stringstream</h2><p>可以说 stringstream 是 <strong>o</strong>stringstream 和 <strong>i</strong>stringstream 的综合体。</p>
+<p>因为在 <strong>o</strong>stringstream 和 <strong>i</strong>stringstream 的一般用法中，凡是使用 <strong>o</strong>stringstream（或 <strong>i</strong>stringstream）函数的地方，都可以用 stringstream 进行替换，因此不介绍 stringstream。</p>
+<h2 id="0x20-ostringstream"><a href="#0x20-ostringstream" class="headerlink" title="0x20 ostringstream"></a>0x20 ostringstream</h2><p>ostringstream 对象将所有“赋”给它的字符串整合成一个流存放，该流中各个字符串的排列顺序按照“赋值”时的顺序排列，当输出 ostringstream 对象时，该流被完整输出。</p>
+<p><strong>ostringstream 对象中存放的流可以使用函数 <code>.str("")</code> 进行清空</strong>。养成好习惯，在程序允许的情况下在每次重新调用 ostringstream 对象时最好清空内存，避免流过长引致的奇怪问题。</p>
+<p><strong>可以通过栈 Stack 理解 ostringstream 的这种功能</strong>：</p>
+<ul>
+<li>把各条零散的字符串存放到 ostringstream 对象里（字符串的数量、长度没有限制）</li>
+<li>ostringstream 在内部对零散的字符串进行连续顺序的整合</li>
+<li>把整合后的字符串流整体输出</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/cpp-feng-ge-de-ji-chong-io-liu/01.jpg"></p>
+<p>下面通过一个例子理解这个流程：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;sstream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    ostringstream oss<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//声明ostringstream对象oss</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"abcd"</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">//向oss放入第一个字符串</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">" "</span><span class="token punctuation">;</span>           <span class="token comment" spellcheck="true">//注意，必须放入字符串，即使是单个字符也要使用双引号，支持空字符</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"efghijklm89"</span><span class="token punctuation">;</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"zxcvbn"</span><span class="token punctuation">;</span>
+    oss <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>          <span class="token comment" spellcheck="true">//把换行符放到流oss的里面与放在cout最后是一样的</span>
+    cout <span class="token operator">&lt;&lt;</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// .str( )函数，提供C中的字符串头指针或者匿名的内存首地址</span>
+                          <span class="token comment" spellcheck="true">//必须通过.str( )函数提供地址值给oss输出，cout &lt;&lt; oss；是无法输出oss内存的</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"who"</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//输出流后，oss的内容并不会被清空，可以继续在原有的流末尾插入新的字符串</span>
+    cout <span class="token operator">&lt;&lt;</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//这里是为了说明"换行符放到流oss的里面与放在cout最后是一样的"</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>第一次输出：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp">abcd efghijklm89zxcvbn<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>第二次输出：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp">abcd efghijklm89zxcvbn
+who<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>上例其实就是一个格式化输出的例子，下面简单介绍 ostringstream 类型转换的功能：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;string></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;sstream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    string Str1<span class="token punctuation">,</span> Str2<span class="token punctuation">;</span>
+    ostringstream oss<span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">//double型转化为字符串</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token number">3.1234274234</span><span class="token punctuation">;</span>     <span class="token comment" spellcheck="true">//double型输出时保留6位有效数字(不包括小数点)，最后一位四舍五入，若为0则舍去（不论是本来为0还是四舍五入为0均舍去），因此有时会出现double型没有小数的情况</span>
+    Str2 <span class="token operator">=</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">//类型转换</span>
+    cout <span class="token operator">&lt;&lt;</span> Str2 <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 输出：3.12343</span>
+
+    <span class="token comment" spellcheck="true">//int型转化为字符串</span>
+    oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span>     <span class="token comment" spellcheck="true">//清空oss对象内所存储的流，注意oss.clear() 函数并不能清空内存，即不能清空oss对象内所存储的流，它的作用在介绍istringstream函数时会详细说明</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token number">1234567</span><span class="token punctuation">;</span>            <span class="token comment" spellcheck="true">//注意当整型数据溢出时，编译会提示出错</span>
+    Str2 <span class="token operator">=</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>          <span class="token comment" spellcheck="true">//类型转换</span>
+    cout <span class="token operator">&lt;&lt;</span> Str2 <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">// 输出：1234567</span>
+
+    <span class="token comment" spellcheck="true">//格式化输出</span>
+    oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"3.1415926548930288822"</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//添加双引号会被当做字符串处理，原样输出</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">" "</span><span class="token punctuation">;</span> 
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"efghijklm43"</span><span class="token punctuation">;</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"888888888888888888888"</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//添加双引号会被当做字符串处理，不提示溢出，原样输出</span>
+    oss <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>
+    cout <span class="token operator">&lt;&lt;</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//输出：3.1415926548930288822 efghijklm43888888888888888888888</span>
+
+    <span class="token comment" spellcheck="true">//通过.put()向oss插入单个字符，通过.str()向oss插入字符串</span>
+    oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">"abc"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">//构造oss时设置字符串参数   </span>
+    oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">"hjklpo"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>     <span class="token comment" spellcheck="true">//用.str()函数可以对oss从起始而不是结尾处插入字符串，并修改原有数据,超出的部分往后增长。.str()函数只能插入字符串</span>
+    oss<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span><span class="token string">'d'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//用.put()函数可以对oss从起始而不是结尾处插入字符串，并修改原有数据</span>
+    oss<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span><span class="token string">'e'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//再次调用.put()函数时从上一个.put()插入的位置后插入，并修改原有数据，超出的部分往后增长。.put()函数只能插入字符</span>
+    oss <span class="token operator">&lt;&lt;</span> <span class="token string">"fg"</span><span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">//左移运算符&lt;&lt;是紧接上一个.str()或.put()的指针位置后插入</span>
+    cout<span class="token operator">&lt;&lt;</span> oss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//输出结果：defgpo</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>ostringstream 对象只支持 <code>&lt;&lt;</code> 操作符，可以用来进行格式化的输出，并能够方便的将各种类型转换为 string 类型。</p>
+</blockquote>
+<h2 id="0x30-istringstream"><a href="#0x30-istringstream" class="headerlink" title="0x30 istringstream"></a>0x30 istringstream</h2><p>istringstream 对象只支持 <code>&gt;&gt;</code> 操作符，会对“赋”给它的字符串流进行空格识别，把该字符串中以空格隔开的内容分别提取出来，被提取的内容可以赋值给 string 等类型输出。</p>
+<p><strong>istringstream对象中存放的流可以使用函数 <code>.str("")</code> 进行清空</strong>。</p>
+<p><strong>可以通过栈 Stack 理解 istringstream 的这种功能</strong>：</p>
+<ul>
+<li>把一条较长的字符串流赋值给 istringstream 对象（字符串长度没有限制）</li>
+<li>istringstream 对象通过识别该字符串流中的空格，把该字符串流中以空格分隔的子字符串进行拆分，并按原来的顺序从栈顶到栈底进行连续存放</li>
+<li>istringstream 对象由栈顶开始把逐个子字符串对外赋值，每前一个子字符串出栈后，指针指向下一个子字符串的串首</li>
+<li>istringstream 对象的内存不一定要一次全部输出，允许只输出一部分，但内部指针的指向不会自动初始化。下一次调用 istringstream 对象赋值时将从中断处继续对外输出</li>
+<li>当指针指向栈底时， istringstream 对象不能再对外赋值，但仍然保存该字符串流的所有信息</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/cpp-feng-ge-de-ji-chong-io-liu/02.jpg"></p>
+<p>下面通过一个例子理解这个流程：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;string></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;sstream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> a<span class="token punctuation">;</span>
+    <span class="token keyword">double</span> b<span class="token punctuation">;</span>
+    string Str1<span class="token punctuation">,</span> Str2<span class="token punctuation">;</span>
+    string Input <span class="token operator">=</span> <span class="token string">"abc 123 bcd 456 sss 999"</span><span class="token punctuation">;</span>
+    istringstream <span class="token function">iss</span><span class="token punctuation">(</span>Input<span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//通过构造函数对istringstream类进行赋值，可以将一个字符串变量的值传递给istringstream对象</span>
+                               <span class="token comment" spellcheck="true">//若传入的字符串是常量，也可以进行如下赋值</span>
+                               <span class="token comment" spellcheck="true">//  iss.str("abc 123 bcd 456 sss 999");</span>
+                               <span class="token comment" spellcheck="true">//扩展: iss对象支持对C语言流的操作，所以也可以进行如下的赋值</span>
+                               <span class="token comment" spellcheck="true">//       iss.str(Input.c_str( ));</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span> iss <span class="token operator">>></span> Str1<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//当赋值不为 NULL时执行（其实就是判断iss的指针是否指向栈底）</span>
+    <span class="token punctuation">{</span>                   <span class="token comment" spellcheck="true">//循环提取iss中的字符串对Str1重复赋值</span>
+        cout <span class="token operator">&lt;&lt;</span> Str1 <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//对Str1的每次赋值进行输出</span>
+    <span class="token punctuation">}</span>                          <span class="token comment" spellcheck="true">//输出：abc</span>
+                               <span class="token comment" spellcheck="true">//    123</span>
+                               <span class="token comment" spellcheck="true">//    bcd</span>
+                               <span class="token comment" spellcheck="true">//    456</span>
+                               <span class="token comment" spellcheck="true">//    sss</span>
+                               <span class="token comment" spellcheck="true">//    999</span>
+    cout <span class="token operator">&lt;&lt;</span> iss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span> <span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//此语句是为了测试iss对外赋值后内存是否为空，可见是不为空的</span>
+                              <span class="token comment" spellcheck="true">//输出：abc 123 bcd 456 sss 999</span>
+    iss<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//iss.clear()函数并不能清空内存，目的是使已经指向iss栈底的指针初始化到栈顶</span>
+                 <span class="token comment" spellcheck="true">//这里若使用iss.str("");清空iss内存是无补于事的，即使清空内存再重新赋值（不论是原来的字符串还是新的字符串），iss指针始终指向栈底，iss依然无法对外赋值</span>
+    iss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span>Input<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//对iss重新赋值，这里赋值为原来的字符串Input (注意iss不像oss，新的赋值是会覆盖旧的值，而不是插入到流的最后)</span>
+                      <span class="token comment" spellcheck="true">//iss有一个很奇怪的现象，笔者现在也无法想通，仅仅使用iss.clear();初始化指针而不重新赋值，iss依然不能对外赋值，必须“iss指针初始化，iss重新赋值”都执行了，iss才可以重新在栈顶开始对外赋值，两步缺一不可。除非重新定义一个istringstream对象 </span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>iss <span class="token operator">>></span> Str1 <span class="token operator">>></span> a<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//当且仅当iss的内存为字符串常量（即已知的字符串流）时，才可以使用这种赋值方式，否则会使当类型不匹配时(如string到int)，iss会丢失对外赋值</span>
+                          <span class="token comment" spellcheck="true">//由于已知Input中的字符串为"abc 123 bcd 456 sss 999"，由此规律可以使用iss >>Str1>>a这种对外输出方式，这是因为iss同样具有类型转换功能，虽然iss存储的必定是string型，但当字符串为整型形式的数据（形式是整型，但实际依然是string型）时，允许赋值到整型变量中并转换为int型。同样对double型也适用</span>
+    <span class="token punctuation">{</span>
+        cout <span class="token operator">&lt;&lt;</span> Str1 <span class="token operator">&lt;&lt;</span> <span class="token string">" "</span> <span class="token operator">&lt;&lt;</span> a <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//输出：abc 123</span>
+                                            <span class="token comment" spellcheck="true">//    bcd 456</span>
+                                            <span class="token comment" spellcheck="true">//    sss 999</span>
+    <span class="token punctuation">}</span>
+    iss<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    iss<span class="token punctuation">.</span><span class="token function">str</span><span class="token punctuation">(</span><span class="token string">"abc 1.20 def 3.13159267 bmp 0.5432899 cji 123456.889"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>iss <span class="token operator">>></span> Str2 <span class="token operator">>></span> b<span class="token punctuation">)</span>      <span class="token comment" spellcheck="true">//测试iss字符串中含有double型时是否能成功转换类型</span>
+    <span class="token punctuation">{</span>
+        cout <span class="token operator">&lt;&lt;</span> Str2 <span class="token operator">&lt;&lt;</span> <span class="token string">" "</span> <span class="token operator">&lt;&lt;</span> b <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//输出：abc 1.2</span>
+                                           <span class="token comment" spellcheck="true">//     def 3.13159</span>
+                                           <span class="token comment" spellcheck="true">//     bmp 0.54329</span>
+                                           <span class="token comment" spellcheck="true">//     cji 123457</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="资源下载"><a href="#资源下载" class="headerlink" title="资源下载"></a>资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10545201">本文全文下载</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/lang/cpp-feng-ge-de-ji-chong-io-liu/">https://exp-blog.com/lang/cpp-feng-ge-de-ji-chong-io-liu/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/lang/cpp-feng-ge-de-ji-chong-io-liu/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Flang%2Fcpp-feng-ge-de-ji-chong-io-liu%2F&amp;body=C%2B%2B%20%E9%A3%8E%E6%A0%BC%E7%9A%84%E5%87%A0%E7%A7%8D%20IO%20%E6%B5%81%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Flang%2Fcpp-feng-ge-de-ji-chong-io-liu%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Flang%2Fcpp-feng-ge-de-ji-chong-io-liu%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-stringstream"><span class="toc-text">0x10 stringstream</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-ostringstream"><span class="toc-text">0x20 ostringstream</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-istringstream"><span class="toc-text">0x30 istringstream</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

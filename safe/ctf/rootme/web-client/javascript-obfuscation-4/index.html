@@ -1,0 +1,1038 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>【Root-Me】 Javascript - Obfuscation 4 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">【Root-Me】 Javascript - Obfuscation 4</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/safe/ctf/rootme/web-client/javascript-obfuscation-4/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/CTF/">CTF</a>
+      
+    </div>
+    <h1>【Root-Me】 Javascript - Obfuscation 4</h1>
+    <p class="meta">EXP · 2019-08-15</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li>来源：<a target="_blank" rel="noopener" href="https://www.root-me.org/">Root-Me</a></li>
+<li>题型：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Client/">Web-Client</a></li>
+<li>题目：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Client/Javascript-Obfuscation-4">Javascript - Obfuscation 4</a></li>
+<li>分数：50 Points</li>
+</ul>
+<hr>
+<h2 id="感慨"><a href="#感慨" class="headerlink" title="感慨"></a>感慨</h2><p>这题是真的难，我前后花了一周时间。</p>
+<p>总的来说，题目只有两个似是而非的提示（解题出来之后才发现<strong>这两个提示其实很关键</strong>）：</p>
+<ul>
+<li>提示一在题目说明：需要允许弹窗功能</li>
+<li>提示二在页面源码：凭耐心和直觉</li>
+</ul>
+<p>虽然如此，但其实题目隐藏了很多线索。因此要解题，首先需要知道作者究竟真正想隐藏的是什么。</p>
+<p>只有透过现象看本质，抽丝剥茧，方得真相。</p>
+<h2 id="源码梳理"><a href="#源码梳理" class="headerlink" title="源码梳理"></a>源码梳理</h2><p>开启挑战页面后，要求输入密码，反正不知道，随便输就好，一段法语提示说密码错误。</p>
+<p>提取页面源码，发现是一段混淆加密过的 Javascript 代码 ：</p>
+<pre class="line-numbers language-javascript"><code class="language-javascript"><span class="token operator">&lt;</span>html<span class="token operator">></span>
+    <span class="token operator">&lt;</span>head<span class="token operator">></span>
+        <span class="token operator">&lt;</span>meta http<span class="token operator">-</span>equiv<span class="token operator">=</span><span class="token string">"Content-Type"</span> content<span class="token operator">=</span><span class="token string">"text/html; charset=UTF-8"</span><span class="token operator">></span>
+        <span class="token operator">&lt;</span><span class="token operator">!</span><span class="token operator">--</span> 
+                But du jeu<span class="token punctuation">:</span> trouver le bon mdp <span class="token operator">!</span> Il vous faudra de la patience et de l intuition<span class="token operator">!</span>
+                Si vous avez des problèmes<span class="token punctuation">,</span> contactez aaSSfxxx sur #root<span class="token operator">-</span>me
+        <span class="token operator">--</span><span class="token operator">></span>
+        <span class="token operator">&lt;</span>script<span class="token operator">></span>
+            <span class="token keyword">var</span> ð <span class="token operator">=</span> <span class="token string">"\x71\x11\x24\x59\x8d\x6d\x71\x11\x35\x16\x8c\x6d\x71\x0d\x39\x47\x1f\x36\xf1\x2f\x39\x36\x8e\x3c\x4b\x39\x35\x12\x87\x7c\xa3\x10\x74\x58\x16\xc7\x71\x56\x68\x51\x2c\x8c\x73\x45\x32\x5b\x8c\x2a\xf1\x2f\x3f\x57\x6e\x04\x3d\x16\x75\x67\x16\x4f\x6d\x1c\x6e\x40\x01\x36\x93\x59\x33\x56\x04\x3e\x7b\x3a\x70\x50\x16\x04\x3d\x18\x73\x37\xac\x24\xe1\x56\x62\x5b\x8c\x2a\xf1\x45\x7f\x86\x07\x3e\x63\x47"</span><span class="token punctuation">;</span>
+            <span class="token keyword">function</span> <span class="token function">_</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">return</span> x <span class="token operator">^</span> y<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">__</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">var</span> z <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+                <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> y<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                    z <span class="token operator">+</span><span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">pow</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">return</span> z<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">___</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">var</span> z <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+                <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">8</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                    z <span class="token operator">+</span><span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">pow</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">return</span> z
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">____</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span><span class="token punctuation">;</span>
+                Ï <span class="token operator">=</span> <span class="token function">__</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                Ï <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> Ï<span class="token punctuation">)</span> <span class="token operator">&lt;</span><span class="token operator">&lt;</span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token keyword">return</span> <span class="token punctuation">(</span>Ï<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">></span><span class="token operator">></span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">_____</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span><span class="token punctuation">;</span>
+                Ï <span class="token operator">=</span> <span class="token function">___</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                Ï <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> Ï<span class="token punctuation">)</span> <span class="token operator">></span><span class="token operator">></span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>Ï<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">&lt;</span><span class="token operator">&lt;</span> y<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">&amp;</span> <span class="token number">0x00ff</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">______</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">return</span> <span class="token function">_____</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">_______</span><span class="token punctuation">(</span>_________<span class="token punctuation">,</span> key<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                ________ <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">;</span>
+                ________2 <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">;</span>
+                <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> _________<span class="token punctuation">.</span>length<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                    c <span class="token operator">=</span> _________<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token keyword">if</span> <span class="token punctuation">(</span>i <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                        t <span class="token operator">=</span> ________<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">%</span> <span class="token number">2</span><span class="token punctuation">;</span>
+                        <span class="token keyword">switch</span> <span class="token punctuation">(</span>t<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                        <span class="token keyword">case</span> <span class="token number">0</span><span class="token punctuation">:</span>
+                            cr <span class="token operator">=</span> <span class="token function">_</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                            <span class="token keyword">break</span><span class="token punctuation">;</span>
+                        <span class="token keyword">case</span> <span class="token number">1</span><span class="token punctuation">:</span>
+                            cr <span class="token operator">=</span> <span class="token function">______</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                            <span class="token keyword">break</span><span class="token punctuation">;</span>
+                        <span class="token punctuation">}</span>
+                    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+                        cr <span class="token operator">=</span> <span class="token function">_</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span>
+                    ________ <span class="token operator">+</span><span class="token operator">=</span> String<span class="token punctuation">.</span><span class="token function">fromCharCode</span><span class="token punctuation">(</span>cr<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">return</span> ________<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">function</span> <span class="token function">__________</span><span class="token punctuation">(</span>þ<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">var</span> ŋ <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+                <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> þ<span class="token punctuation">.</span>length<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                    ŋ <span class="token operator">+</span><span class="token operator">=</span> þ<span class="token punctuation">[</span><span class="token string">"charCodeAt"</span><span class="token punctuation">]</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">if</span> <span class="token punctuation">(</span>ŋ <span class="token operator">==</span> <span class="token number">8932</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                    <span class="token keyword">var</span> ç <span class="token operator">=</span> window<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">"\x77\x69\x64\x74\x68\x3d\x33\x30\x30\x2c\x68\x65\x69\x67\x68\x74\x3d\x32\x20\x30"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    ç<span class="token punctuation">.</span>document<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>þ<span class="token punctuation">)</span>
+                <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+                    <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">"Mauvais mot de passe!"</span><span class="token punctuation">)</span>
+                <span class="token punctuation">}</span>
+            <span class="token punctuation">}</span>
+            <span class="token function">__________</span><span class="token punctuation">(</span><span class="token function">_______</span><span class="token punctuation">(</span>ð<span class="token punctuation">,</span> <span class="token function">prompt</span><span class="token punctuation">(</span><span class="token string">"Mot de passe?"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token operator">&lt;</span><span class="token operator">/</span>script<span class="token operator">></span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>head<span class="token operator">></span>
+    <span class="token operator">&lt;</span>body<span class="token operator">></span>
+        <span class="token operator">&lt;</span>link rel<span class="token operator">=</span><span class="token string">'stylesheet'</span> property<span class="token operator">=</span><span class="token string">'stylesheet'</span> id<span class="token operator">=</span><span class="token string">'s'</span> type<span class="token operator">=</span><span class="token string">'text/css'</span> href<span class="token operator">=</span><span class="token string">'/template/s.css'</span> media<span class="token operator">=</span><span class="token string">'all'</span><span class="token operator">/</span><span class="token operator">></span>
+        <span class="token operator">&lt;</span>iframe id<span class="token operator">=</span><span class="token string">'iframe'</span> src<span class="token operator">=</span><span class="token string">'https://www.root-me.org/?page=externe_header'</span><span class="token operator">></span><span class="token operator">&lt;</span><span class="token operator">/</span>iframe<span class="token operator">></span>
+    <span class="token operator">&lt;</span><span class="token operator">/</span>body<span class="token operator">></span>
+<span class="token operator">&lt;</span><span class="token operator">/</span>html<span class="token operator">></span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<hr>
+<p>因为这段混淆代码真的很难看，我稍微替换了变量名和方法名，整理成如下代码：</p>
+<pre class="line-numbers language-javascript"><code class="language-javascript"><span class="token keyword">function</span> <span class="token function">xor</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> x <span class="token operator">^</span> y<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">powsum1</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">var</span> sum <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> y<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        sum <span class="token operator">+</span><span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">pow</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> sum<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">powsum2</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">var</span> sum <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">8</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        sum <span class="token operator">+</span><span class="token operator">=</span> Math<span class="token punctuation">.</span><span class="token function">pow</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> sum<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">bit1</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span><span class="token punctuation">;</span>
+    ps <span class="token operator">=</span> <span class="token function">powsum1</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    ps <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> ps<span class="token punctuation">)</span> <span class="token operator">&lt;</span><span class="token operator">&lt;</span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>ps<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">></span><span class="token operator">></span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">bit2</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span><span class="token punctuation">;</span>
+    ps <span class="token operator">=</span> <span class="token function">powsum2</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    ps <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> ps<span class="token punctuation">)</span> <span class="token operator">></span><span class="token operator">></span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>ps<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">&lt;</span><span class="token operator">&lt;</span> y<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">&amp;</span> <span class="token number">0x00ff</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">bit</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token function">bit2</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">encrypy</span><span class="token punctuation">(</span>salt<span class="token punctuation">,</span> key<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    pwd <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">;</span>
+    unuse <span class="token operator">=</span> <span class="token string">""</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> salt<span class="token punctuation">.</span>length<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        c <span class="token operator">=</span> salt<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>i <span class="token operator">!=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">switch</span> <span class="token punctuation">(</span>pwd<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span> <span class="token operator">%</span> <span class="token number">2</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                <span class="token keyword">case</span> <span class="token number">0</span><span class="token punctuation">:</span>
+                    n <span class="token operator">=</span> <span class="token function">xor</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token keyword">break</span><span class="token punctuation">;</span>
+                <span class="token keyword">case</span> <span class="token number">1</span><span class="token punctuation">:</span>
+                    n <span class="token operator">=</span> <span class="token function">bit</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token keyword">break</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+            n <span class="token operator">=</span> <span class="token function">xor</span><span class="token punctuation">(</span>c<span class="token punctuation">,</span> key<span class="token punctuation">.</span><span class="token function">charCodeAt</span><span class="token punctuation">(</span>i <span class="token operator">%</span> key<span class="token punctuation">.</span>length<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        pwd <span class="token operator">+</span><span class="token operator">=</span> String<span class="token punctuation">.</span><span class="token function">fromCharCode</span><span class="token punctuation">(</span>n<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> pwd<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">function</span> <span class="token function">check</span><span class="token punctuation">(</span>pwd<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">var</span> checksum <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">var</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> pwd<span class="token punctuation">.</span>length<span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        checksum <span class="token operator">+</span><span class="token operator">=</span> pwd<span class="token punctuation">[</span><span class="token string">"charCodeAt"</span><span class="token punctuation">]</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>checksum <span class="token operator">==</span> <span class="token number">8932</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">var</span> win <span class="token operator">=</span> window<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">"width=300, height=20"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 这里对原本的十六进制字符做了解码</span>
+        win<span class="token punctuation">.</span>document<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>pwd<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+        <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">"Mauvais mot de passe: "</span> <span class="token operator">+</span> checksum<span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">var</span> salt <span class="token operator">=</span> <span class="token string">"\x71\x11\x24\x59\x8d\x6d\x71\x11\x35\x16\x8c\x6d\x71\x0d\x39\x47\x1f\x36\xf1\x2f\x39\x36\x8e\x3c\x4b\x39\x35\x12\x87\x7c\xa3\x10\x74\x58\x16\xc7\x71\x56\x68\x51\x2c\x8c\x73\x45\x32\x5b\x8c\x2a\xf1\x2f\x3f\x57\x6e\x04\x3d\x16\x75\x67\x16\x4f\x6d\x1c\x6e\x40\x01\x36\x93\x59\x33\x56\x04\x3e\x7b\x3a\x70\x50\x16\x04\x3d\x18\x73\x37\xac\x24\xe1\x56\x62\x5b\x8c\x2a\xf1\x45\x7f\x86\x07\x3e\x63\x47"</span>
+<span class="token keyword">var</span> key <span class="token operator">=</span> <span class="token function">prompt</span><span class="token punctuation">(</span><span class="token string">"Mot de passe?"</span><span class="token punctuation">)</span>
+<span class="token keyword">var</span> pwd <span class="token operator">=</span> <span class="token function">encrypy</span><span class="token punctuation">(</span>salt<span class="token punctuation">,</span> key<span class="token punctuation">)</span>
+<span class="token function">check</span><span class="token punctuation">(</span>pwd<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<hr>
+<p>在这里我对 <code>window.open()</code> 的十六进制串做了解码，还原出来就是 <code>width=300, height=20</code> 。</p>
+<p>关于 <code>window.open()</code> 函数这里暂且先不管，后面会着重说明。</p>
+<p>而 <code>salt</code> 的十六进制串因为解码出来还是乱码，所以这里就先保持原样不动。</p>
+<p>整理后的代码已经大致可以了解逻辑功能了。</p>
+<p>但为了方便调试，我又用 python 重写了一遍，并加了注释：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true"># 异或运算</span>
+<span class="token comment" spellcheck="true"># 存在逆运算：若 z = xor(x, y) ，则 y = xor(x, z)</span>
+<span class="token keyword">def</span> <span class="token function">xor</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+     <span class="token keyword">return</span> x <span class="token operator">^</span> y
+
+
+<span class="token comment" spellcheck="true"># 指数求和（除0外结果总是奇数）</span>
+<span class="token comment" spellcheck="true"># 由于 y 的取值范围只能是 [0, 8), 因此返回值只有 8 种可能：</span>
+<span class="token comment" spellcheck="true">#   1 => 1</span>
+<span class="token comment" spellcheck="true">#   2 => 3</span>
+<span class="token comment" spellcheck="true">#   3 => 7</span>
+<span class="token comment" spellcheck="true">#   4 => 15</span>
+<span class="token comment" spellcheck="true">#   5 => 31</span>
+<span class="token comment" spellcheck="true">#   6 => 63</span>
+<span class="token comment" spellcheck="true">#   7 => 127  </span>
+<span class="token keyword">def</span> <span class="token function">powsum1</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    sum <span class="token operator">=</span> <span class="token number">0</span>
+    <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        sum <span class="token operator">+=</span> pow<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> sum
+
+
+<span class="token comment" spellcheck="true"># 指数求和（结果总是偶数）</span>
+<span class="token comment" spellcheck="true"># 由于 y 的取值范围只能是 [0, 8), 因此返回值只有 8 种可能：</span>
+<span class="token comment" spellcheck="true">#   0 => 0</span>
+<span class="token comment" spellcheck="true">#   1 => 128</span>
+<span class="token comment" spellcheck="true">#   2 => 192</span>
+<span class="token comment" spellcheck="true">#   3 => 224</span>
+<span class="token comment" spellcheck="true">#   4 => 240</span>
+<span class="token comment" spellcheck="true">#   5 => 248</span>
+<span class="token comment" spellcheck="true">#   6 => 252</span>
+<span class="token comment" spellcheck="true">#   7 => 254</span>
+<span class="token keyword">def</span> <span class="token function">powsum2</span><span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    sum <span class="token operator">=</span> <span class="token number">0</span>
+    <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        sum <span class="token operator">+=</span> pow<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> i<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> sum
+
+
+<span class="token comment" spellcheck="true"># 执行一些位运算（此函数并没有被调用）</span>
+<span class="token comment" spellcheck="true"># 但因为 powsum1 的缘故，当 x 固定的时候，结果只会是某 8 个固定的 ASCII 码</span>
+<span class="token comment" spellcheck="true"># 导致输入与输出不是一一映射关系，因此 bit1 不可能存在逆运算</span>
+<span class="token comment" spellcheck="true">#</span>
+<span class="token comment" spellcheck="true"># 另外当 x 固定的时候，无论 y 为何值，均有 bit1(x, y) == bit2(x, 8 - y)</span>
+<span class="token keyword">def</span> <span class="token function">bit1</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span>
+    ps <span class="token operator">=</span> powsum1<span class="token punctuation">(</span>y<span class="token punctuation">)</span>
+    ps <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> ps<span class="token punctuation">)</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> ps <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">>></span> y<span class="token punctuation">)</span>
+
+
+<span class="token comment" spellcheck="true"># 执行一些位运算</span>
+<span class="token comment" spellcheck="true"># 但因为 powsum2 的缘故，当 x 固定的时候，结果只会是某 8 个固定的 ASCII 码</span>
+<span class="token comment" spellcheck="true"># 导致输入与输出不是一一映射关系，因此 bit2 不可能存在逆运算</span>
+<span class="token comment" spellcheck="true">#</span>
+<span class="token comment" spellcheck="true"># 另外当 x 固定的时候，无论 y 为何值，均有 bit2(x, y) == bit1(x, 8 - y)</span>
+<span class="token keyword">def</span> <span class="token function">bit2</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span>
+    ps <span class="token operator">=</span> powsum2<span class="token punctuation">(</span>y<span class="token punctuation">)</span>
+    ps <span class="token operator">=</span> <span class="token punctuation">(</span>x <span class="token operator">&amp;</span> ps<span class="token punctuation">)</span> <span class="token operator">>></span> <span class="token punctuation">(</span><span class="token number">8</span> <span class="token operator">-</span> y<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>ps <span class="token operator">+</span> <span class="token punctuation">(</span>x <span class="token operator">&lt;&lt;</span> y<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">&amp;</span> <span class="token number">0x00ff</span>
+
+
+<span class="token comment" spellcheck="true"># 执行一些位运算</span>
+<span class="token keyword">def</span> <span class="token function">bit</span><span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token keyword">return</span> bit2<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># bit1(x, y) == bit2(x, 8 - y)</span>
+
+
+<span class="token comment" spellcheck="true"># 使用输入串 key 对盐 salt 循环加密，得到加密串 pwd</span>
+<span class="token keyword">def</span> <span class="token function">encrypt</span><span class="token punctuation">(</span>salt<span class="token punctuation">,</span> key<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    pwd <span class="token operator">=</span> <span class="token string">''</span>
+    key_len <span class="token operator">=</span> len<span class="token punctuation">(</span>key<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> key_len <span class="token operator">></span> <span class="token number">0</span> <span class="token punctuation">:</span>
+        <span class="token keyword">for</span> i<span class="token punctuation">,</span> c <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>salt<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            x <span class="token operator">=</span> ord<span class="token punctuation">(</span>c<span class="token punctuation">)</span>
+            y <span class="token operator">=</span> ord<span class="token punctuation">(</span>key<span class="token punctuation">[</span>i <span class="token operator">%</span> key_len<span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> i <span class="token operator">></span> <span class="token number">0</span> <span class="token operator">and</span> ord<span class="token punctuation">(</span>pwd<span class="token punctuation">[</span>i <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">%</span> <span class="token number">2</span> <span class="token operator">!=</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+                y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span>
+                z <span class="token operator">=</span> bit<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+            <span class="token keyword">else</span> <span class="token punctuation">:</span>
+                z <span class="token operator">=</span> xor<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+
+            pwd <span class="token operator">+=</span> chr<span class="token punctuation">(</span>z<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> pwd
+
+
+<span class="token comment" spellcheck="true"># 检查加密串 pwd 的校验和</span>
+<span class="token comment" spellcheck="true"># 当校验和为 8932 时，把 pwd 的内容输出到弹出窗口</span>
+<span class="token keyword">def</span> <span class="token function">check</span><span class="token punctuation">(</span>key<span class="token punctuation">,</span> pwd<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    checksum <span class="token operator">=</span> <span class="token number">0</span>
+    <span class="token keyword">for</span> c <span class="token keyword">in</span> pwd <span class="token punctuation">:</span>
+        checksum <span class="token operator">+=</span> ord<span class="token punctuation">(</span>c<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># 校验和</span>
+
+    flag <span class="token operator">=</span> <span class="token punctuation">(</span>checksum <span class="token operator">==</span> <span class="token number">8932</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> flag <span class="token punctuation">:</span>
+        <span class="token comment" spellcheck="true"># 原 js 代码：</span>
+        <span class="token comment" spellcheck="true"># var win = window.open("", "", "width=300, height=20")</span>
+        <span class="token comment" spellcheck="true"># win.document.write(pwd)</span>
+        <span class="token keyword">pass</span>
+
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">'%s(%i): \n\tkey=%s\n\tpwd=%s'</span> <span class="token operator">%</span> <span class="token punctuation">(</span><span class="token string">'Bingo'</span> <span class="token keyword">if</span> flag <span class="token keyword">else</span> <span class="token string">'Fail'</span><span class="token punctuation">,</span> checksum<span class="token punctuation">,</span> key<span class="token punctuation">,</span> pwd<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> flag
+
+
+<span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">'__main__'</span> <span class="token punctuation">:</span> 
+    salt <span class="token operator">=</span> <span class="token string">"\x71\x11\x24\x59\x8d\x6d\x71\x11\x35\x16\x8c\x6d\x71\x0d\x39\x47\x1f\x36\xf1\x2f\x39\x36\x8e\x3c\x4b\x39\x35\x12\x87\x7c\xa3\x10\x74\x58\x16\xc7\x71\x56\x68\x51\x2c\x8c\x73\x45\x32\x5b\x8c\x2a\xf1\x2f\x3f\x57\x6e\x04\x3d\x16\x75\x67\x16\x4f\x6d\x1c\x6e\x40\x01\x36\x93\x59\x33\x56\x04\x3e\x7b\x3a\x70\x50\x16\x04\x3d\x18\x73\x37\xac\x24\xe1\x56\x62\x5b\x8c\x2a\xf1\x45\x7f\x86\x07\x3e\x63\x47"</span><span class="token punctuation">;</span>
+    key <span class="token operator">=</span> <span class="token string">""</span>   <span class="token comment" spellcheck="true"># 输入串</span>
+    pwd <span class="token operator">=</span> encrypt<span class="token punctuation">(</span>salt<span class="token punctuation">,</span> key<span class="token punctuation">)</span>
+    check<span class="token punctuation">(</span>key<span class="token punctuation">,</span> pwd<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>针对 python 的每个函数我做了一些单元测试，大致归纳出每个函数的作用（过程略，有兴趣的同学可以自己测试）。</p>
+<p>为了方便后面结合分析，我对这三份处理过的代码的每个函数名做了个映射关系表格，并附带了说明：</p>
+<table>
+<thead>
+<tr>
+<th align="left">混淆 JS 函数/变量</th>
+<th align="center">美化 JS 函数/变量</th>
+<th align="center">重构 Python 函数/变量</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">_(x, y)</td>
+<td align="center">xor(x, y)</td>
+<td align="center">xor(x, y)</td>
+<td align="center">异或运算（<font color="red">存在逆运算</font>）<br>若 z = xor(x, y) ， 则 y = xor(x, z)</td>
+</tr>
+<tr>
+<td align="left">__(y)</td>
+<td align="center">powsum1(y)</td>
+<td align="center">powsum1(y)</td>
+<td align="center">指数求和（被 bit1 调用）<br>y 取值范围为 [0, 8)]，对应输出固定为<br>0, 1, 3, 7, 15, 31, 63, 127</td>
+</tr>
+<tr>
+<td align="left">___(y)</td>
+<td align="center">powsum2(y)</td>
+<td align="center">powsum2(y)</td>
+<td align="center">指数求和（被 bit2 调用）<br>y 取值范围为 [0, 8)]，对应输出固定为<br>0, 128, 192, 224, 240, 248, 252, 254</td>
+</tr>
+<tr>
+<td align="left">____(x, y)</td>
+<td align="center">bit1(x, y)</td>
+<td align="center">bit1(x, y)</td>
+<td align="center">执行一些位运算（此函数并没有被调用）<br>甚至从某种意义上看 bit1 与 bit2 是<font color="red">等价</font>的<br>其存在只是混淆视听，<font color="red">误认为</font>是 bit2 的逆运算</td>
+</tr>
+<tr>
+<td align="left">_____(x, y)</td>
+<td align="center">bit2(x, y)</td>
+<td align="center">bit2(x, y)</td>
+<td align="center">执行一些位运算（<font color="red">不存在逆运算</font>）<br>当 x 固定的时候，无论 y 为何值<br>结果只会是某 8 个固定 ASCII 码的其中之一<br>且均有 bit2(x, y) == bit1(x, 8 - y)</td>
+</tr>
+<tr>
+<td align="left">______(x, y)</td>
+<td align="center">bit(x, y)</td>
+<td align="center">bit(x, y)</td>
+<td align="center">无任何作用<br>此函数只是简单调用 bit2 而已</td>
+</tr>
+<tr>
+<td align="left">_______(ð, key)</td>
+<td align="center">encrypt(salt, key)</td>
+<td align="center">encrypt(salt, key)</td>
+<td align="center">使用输入串 key 对盐 salt 循环加密<br>得到加密串 pwd</td>
+</tr>
+<tr>
+<td align="left">__________(þ)</td>
+<td align="center">check(pwd)</td>
+<td align="center">check(key, pwd)</td>
+<td align="center">检查加密串 pwd 每个字符的 ASCII 码之和<br>是否等于 8932，若是在则<font color="red">弹出式窗口</font>中<br>打印 pwd 的内容</td>
+</tr>
+<tr>
+<td align="left">ð</td>
+<td align="center">salt</td>
+<td align="center">salt</td>
+<td align="center">盐（固定值，十六进制串）</td>
+</tr>
+<tr>
+<td align="left">key</td>
+<td align="center">key</td>
+<td align="center">key</td>
+<td align="center">输入字符串（<strong>本题需要推导的最终 flag</strong>）</td>
+</tr>
+<tr>
+<td align="left">þ</td>
+<td align="center">pwd</td>
+<td align="center">pwd</td>
+<td align="center">salt 与 key 加密得到的字符串<br>若其 ASCII 码的校验和等于 8932 <br>则会触发弹窗事件并将其打印出来</td>
+</tr>
+</tbody></table>
+<h2 id="背景分析"><a href="#背景分析" class="headerlink" title="背景分析"></a>背景分析</h2><p>到这里为止，整个代码在做什么，以及出题人希望我们做什么，<strong>似乎</strong>已经是很清晰了。</p>
+<p>简单来说，就是 <strong>给定一个盐 <code>salt</code> ，然后要求输入一个密钥 <code>key</code> ， 通过某种算法使用 <code>salt</code> 对 <code>key</code> 加密得到密码 <code>pwd</code></strong> 。</p>
+<p>但是因为某种原因，密钥 <code>key</code> 遗失了， 密码 <code>pwd</code> 也忘记了。期望可以通过某种途径找回 <code>key</code></p>
+<p>目前只知道的线索有：</p>
+<ul>
+<li>加密算法的逻辑</li>
+<li>盐 <code>salt</code></li>
+<li>密码 <code>pwd</code> 的校验和</li>
+</ul>
+<h2 id="初步分析"><a href="#初步分析" class="headerlink" title="初步分析"></a>初步分析</h2><p>首先需要明确的是，因为有无数种组合，所以要通过校验和反推密码 <code>pwd</code> 本身是不可能的。</p>
+<p>因此<strong>校验和只能作为我们是否找到了 <code>key</code> 的判断依据之一</strong>。</p>
+<p>另外就算已知加密算法的逻辑，也无法写出对应的解密算法，究其原因就是 <code>bit</code> 函数是不可逆的。</p>
+<h2 id="密码爆破"><a href="#密码爆破" class="headerlink" title="密码爆破"></a>密码爆破</h2><p>通过前面分析，我凭第一直觉想到的解题方法就是密码爆破：<strong>不断枚举输入 <code>key</code> 值，然后测试其输出 <code>pwd</code> 值的校验和是否等于 8932 ，只要命中则认为找到了目标 <code>key</code></strong> 。</p>
+<p>于是我选择了两种爆破方式：</p>
+<ul>
+<li>以 ASCII 表作为 <code>key</code> 的每个字符范围进行枚举，令 <code>key</code> 的长度依次为 1 个字符、2个字符、3个字符….</li>
+<li>枚举从 darkweb 统计出来的 Top 10000 的弱密码作为 <code>key</code>（密码表可在 <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/SecLists/blob/master/Passwords/darkweb2017-top10000.txt">SecList</a>  下载）</li>
+</ul>
+<p>利用前面重构出来的 python 代码，可以很容易就实现爆破测试，这里就不贴爆破代码了，直接说结果。</p>
+<p>通过爆破我找到了两个符合条件的 <code>key</code> 值： <code>+3</code> 和 <code>yasmin</code></p>
+<p>但是很遗憾，这两个 <code>key</code> 值虽然可以使得 <code>pwd</code> 的校验和为 8932 ，但提交后发现并不是真正的 <code>pwd</code> 。</p>
+<p>看来事情并没有想象中简单。</p>
+<hr>
+<p>我认真地分析 <code>encrypt(salt, key)</code> 函数，又发现一件事情：</p>
+<p><code>key</code> 的每个字符一直在通过 <strong>取模运算，循环</strong> 地对 <code>salt</code> 的每个字符依次执行某个操作（<code>xor</code> 或 <code>bit</code>）</p>
+<p>亦即前面得到的两个 <code>key</code> 值，只要通过循环，就可以衍生出更多符合校验和条件的 <code>key</code> 值，例如：</p>
+<p><code>+3</code> 、 <code>+3+3</code>  、 <code>+3+3+3</code>  、 <code>yasmin</code>  、 <code>yasminyasmin</code>  、 <code>yasminyasminyasmin</code>、……</p>
+<p>显然不可能有这么多正确答案，换言之<strong>爆破不是正确的解题思路</strong>。</p>
+<h2 id="进一步分析"><a href="#进一步分析" class="headerlink" title="进一步分析"></a>进一步分析</h2><p>仔细观察 <code>encrypt(salt, key)</code> 函数的行为，与其说这是 <code>salt</code> 把 <code>key</code> 加密成 <code>pwd</code> 的过程，</p>
+<p>倒不如说<strong>这是通过 <code>key</code> 把密码 <code>salt</code> 还原成明文 <code>pwd</code> 的过程</strong> ： <code>encrypt</code> <font color="red">实际上应该是一个解密函数</font>！</p>
+<p>据此我调整了一下这部分代码：</p>
+<ul>
+<li><code>pwd</code> =&gt; <code>plaintext</code></li>
+<li><code>salt</code> =&gt; <code>pwd</code></li>
+<li><code>encrypt(salt, key)</code> =&gt; <code>decrypt(pwd, key)</code></li>
+</ul>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true"># 使用输入串 key 对密文 pwd 循环解密，得到明文 plaintext</span>
+<span class="token keyword">def</span> <span class="token function">decrypt</span><span class="token punctuation">(</span>pwd<span class="token punctuation">,</span> key<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    plaintext <span class="token operator">=</span> <span class="token string">''</span>
+    key_len <span class="token operator">=</span> len<span class="token punctuation">(</span>key<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> key_len <span class="token operator">></span> <span class="token number">0</span> <span class="token punctuation">:</span>
+        <span class="token keyword">for</span> i<span class="token punctuation">,</span> c <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>pwd<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            x <span class="token operator">=</span> ord<span class="token punctuation">(</span>c<span class="token punctuation">)</span>
+            y <span class="token operator">=</span> ord<span class="token punctuation">(</span>key<span class="token punctuation">[</span>i <span class="token operator">%</span> key_len<span class="token punctuation">]</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> i <span class="token operator">></span> <span class="token number">0</span> <span class="token operator">and</span> ord<span class="token punctuation">(</span>plaintext<span class="token punctuation">[</span>i <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">%</span> <span class="token number">2</span> <span class="token operator">!=</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+                y <span class="token operator">=</span> y <span class="token operator">%</span> <span class="token number">8</span>
+                z <span class="token operator">=</span> bit<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+            <span class="token keyword">else</span> <span class="token punctuation">:</span>
+                z <span class="token operator">=</span> xor<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">)</span>
+
+            plaintext <span class="token operator">+=</span> chr<span class="token punctuation">(</span>z<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> plaintext
+
+
+<span class="token comment" spellcheck="true"># 检查明文 plaintext 的校验和</span>
+<span class="token comment" spellcheck="true"># 当校验和为 8932 时，把 plaintext 的内容输出到弹出窗口</span>
+<span class="token keyword">def</span> <span class="token function">check</span><span class="token punctuation">(</span>key<span class="token punctuation">,</span> plaintext<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    checksum <span class="token operator">=</span> <span class="token number">0</span>
+    <span class="token keyword">for</span> c <span class="token keyword">in</span> plaintext <span class="token punctuation">:</span>
+        checksum <span class="token operator">+=</span> ord<span class="token punctuation">(</span>c<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># 校验和</span>
+
+    flag <span class="token operator">=</span> <span class="token punctuation">(</span>checksum <span class="token operator">==</span> <span class="token number">8932</span><span class="token punctuation">)</span>
+    <span class="token keyword">if</span> flag <span class="token punctuation">:</span>
+        <span class="token comment" spellcheck="true"># 原 js 代码：</span>
+        <span class="token comment" spellcheck="true"># var win = window.open("", "", "width=300, height=20")</span>
+        <span class="token comment" spellcheck="true"># win.document.write(pwd)</span>
+        <span class="token keyword">pass</span>
+
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">'%s(%i): \n\tkey=%s\n\tplaintext=%s'</span> <span class="token operator">%</span> <span class="token punctuation">(</span><span class="token string">'Bingo'</span> <span class="token keyword">if</span> flag <span class="token keyword">else</span> <span class="token string">'Fail'</span><span class="token punctuation">,</span> checksum<span class="token punctuation">,</span> key<span class="token punctuation">,</span> plaintext<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> flag
+
+
+<span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">'__main__'</span> <span class="token punctuation">:</span> 
+    pwd <span class="token operator">=</span> <span class="token string">"\x71\x11\x24\x59\x8d\x6d\x71\x11\x35\x16\x8c\x6d\x71\x0d\x39\x47\x1f\x36\xf1\x2f\x39\x36\x8e\x3c\x4b\x39\x35\x12\x87\x7c\xa3\x10\x74\x58\x16\xc7\x71\x56\x68\x51\x2c\x8c\x73\x45\x32\x5b\x8c\x2a\xf1\x2f\x3f\x57\x6e\x04\x3d\x16\x75\x67\x16\x4f\x6d\x1c\x6e\x40\x01\x36\x93\x59\x33\x56\x04\x3e\x7b\x3a\x70\x50\x16\x04\x3d\x18\x73\x37\xac\x24\xe1\x56\x62\x5b\x8c\x2a\xf1\x45\x7f\x86\x07\x3e\x63\x47"</span><span class="token punctuation">;</span>
+    key <span class="token operator">=</span> <span class="token string">""</span>   <span class="token comment" spellcheck="true"># 输入串</span>
+    plaintext <span class="token operator">=</span> decrypt<span class="token punctuation">(</span>pwd<span class="token punctuation">,</span> key<span class="token punctuation">)</span>
+    check<span class="token punctuation">(</span>key<span class="token punctuation">,</span> plaintext<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="调整思路"><a href="#调整思路" class="headerlink" title="调整思路"></a>调整思路</h2><p>调整代码后，整段代码的功能就更切合正常思路了：</p>
+<p>**有一密文 <code>pwd</code> ， 需要找到其加密密钥 <code>key</code> 解密成明文 <code>plaintext</code>，若解密成功则把 <code>plaintext</code> <font color="red">输出到一个弹窗</font>**。</p>
+<h2 id="为什么是弹窗"><a href="#为什么是弹窗" class="headerlink" title="为什么是弹窗"></a>为什么是弹窗</h2><p>在这里，我注意到一个问题，而且整个挑战也只有这个唯一提示：</p>
+<p><code>NB : You will have to enable popups in order to solve this challenge!</code></p>
+<p>就是说我要开启浏览器弹窗功能才能解决这个挑战。</p>
+<p>为什么不用 <code>alert</code> ？为什么是弹窗？为什么弹窗会成为提示要点？</p>
+<hr>
+<p>我把代码重构成 python 时，直观上认为弹窗只不过是输出结果的方式而已，就一直忽略了弹窗函数的作用。</p>
+<p>但既然提示指出了弹窗的必要性，可能在其中会隐含了什么。</p>
+<pre class="line-numbers language-javascript"><code class="language-javascript"><span class="token keyword">if</span> <span class="token punctuation">(</span>checksum <span class="token operator">==</span> <span class="token number">8932</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">var</span> win <span class="token operator">=</span> window<span class="token punctuation">.</span><span class="token function">open</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">""</span><span class="token punctuation">,</span> <span class="token string">"width=300, height=20"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> 
+    win<span class="token punctuation">.</span>document<span class="token punctuation">.</span><span class="token function">write</span><span class="token punctuation">(</span>pwd<span class="token punctuation">)</span>
+<span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+    <span class="token function">alert</span><span class="token punctuation">(</span><span class="token string">"Mauvais mot de passe: "</span> <span class="token operator">+</span> checksum<span class="token punctuation">)</span>
+<span class="token punctuation">}</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>在这段弹窗代码中，用到了两个 js 函数，从 <a target="_blank" rel="noopener" href="http://www.w3school.com.cn/index.html">W3School</a> 查到其 API 说明如下：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://www.w3school.com.cn/htmldom/met_win_open.asp"><code>window.open(URL,name,features,replace)</code></a>：用于打开一个新的浏览器窗口或查找一个已命名的窗口</li>
+<li><a target="_blank" rel="noopener" href="http://www.w3school.com.cn/htmldom/met_doc_write.asp"><code>document.write(exp1,exp2,exp3,....)</code></a>：<strong>可向页面写入 HTML 表达式或 JavaScript 代码</strong></li>
+</ul>
+<p>其中 <a target="_blank" rel="noopener" href="http://www.w3school.com.cn/htmldom/met_win_open.asp"><code>window.open</code></a> 的参数说明为 ：<br><br>　　　○ URL：可选，声明了要在新窗口中显示的页面的 URL。<br><br>　　　　　　　<strong>如果省略了这个参数，或者它的值是空字符串，那么新窗口就不会显示任何页面内容</strong><br><br>　　　○ name：可选，声明了新窗口的名称<br><br>　　　○ features：可选，声明了新窗口要显示的标准浏览器的特征<br><br>　　　○ replace：可选，本题代码中并没有使用这个参数</p>
+<hr>
+<p>为了测试弹窗的效果，我把前面爆破得到的两个 <code>key</code> 值 <code>+3</code> 和 <code>yasmin</code> 分别输入到挑战页面。</p>
+<p>因为这两个值校验和均为 8932 ，所以必定会触发弹窗。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/javascript-obfuscation-4/imgs/01.png"></p>
+<p>使用浏览器的开发者工具查看弹窗源码，我发现几件很有意思的事情：</p>
+<ul>
+<li>弹窗显示了意义不明的乱码内容，而且为了显示乱码内容，弹窗自动添加了 &lt;html&gt; 等标签（因为使用 python 运行时，并没有输出这些标签，而且 <code>window.open</code> 的 URL 为空，即页面本身不会有任何内容，所以我肯定这些标签是弹窗自动加的，与 <code>window.open</code> 和 <code>document.write</code> 无关）</li>
+<li>不同的 <code>key</code> 值得到输出到弹窗的内容不同（意味着很可能有一个 <code>key</code> 会使得内容变成明文）</li>
+<li>当 <code>key</code> 值为 <code>+3</code> 时，不难发现乱码中有一对闭合标签 <code>&lt;o_Â=&gt;</code></li>
+</ul>
+<p>尤其是最后一点，<strong>乱码的闭合标签</strong> ，给了我很大的启示：</p>
+<hr>
+<h2 id="大胆猜测"><a href="#大胆猜测" class="headerlink" title="大胆猜测"></a>大胆猜测</h2><p>既然 <code>window.open</code> 开启了一个完全空白的窗口， <code>document.write</code> 又往里面写 <code>plaintext</code> ，</p>
+<p>那会不会 <code>plaintext</code> 的内容就是页面源码？</p>
+<p>而且会不会 <code>plaintext</code> 就是包含完整 html 标签的页面源码？</p>
+<p>虽然还不知道 <code>plaintext</code> 的全部内容，但如果是包含完整 html 标签的页面源码，那第一个字符很有可能就是 <code>&lt;</code> ！</p>
+<p>更甚者， <code>plaintext</code> 前几个字符很有可能就是 <code>&lt;html&gt;</code> ！</p>
+<h2 id="验证猜测"><a href="#验证猜测" class="headerlink" title="验证猜测"></a>验证猜测</h2><p>虽然是全凭直觉的猜测，但要验证它也并不是什么复杂的事情。</p>
+<p>验证的思路很简单，逐个字符验证就可以了：</p>
+<p>现在已知密文 <code>pwd</code> 的每一个字符和 <code>decrypt</code> 的代码逻辑，又知道 <code>plaintext</code> 的前几个字符（虽然只是猜测），</p>
+<p>那么只需要逆向计算 <code>key</code> 的每一个字符，只要都不是乱码字符，就说明猜测正确，同时也能推算出 <code>key</code> 的值。</p>
+<h2 id="逆推"><a href="#逆推" class="headerlink" title="逆推"></a>逆推</h2><p>从 <code>decrypt</code> 逻辑可知：</p>
+<p><code>plaintext[0] = xor( pwd[0], key[0] )</code> ，现已知 <code>pwd[0] = '\x71'</code>，<code>plaintext[0] = '&lt;'</code> ，</p>
+<p>因为 <code>xor</code> 的逆运算就是其自身，因此有 <code>key[0] = xor( pwd[0], plaintext[0] ) = 'M'</code> 。</p>
+<hr>
+<p>又从 <code>decrypt</code> 逻辑可知：</p>
+<p>第 i 个字符使用 <code>xor</code> 还是 <code>bit</code> 方法，取决于 <code>plaintext[i-1]</code> 的 ASCII 码是奇是偶，</p>
+<p>因为 <code>plaintext[0] = '&lt;'</code> 其 ASCII 码是偶数， 所以 <code>plaintext[1]</code> 依旧使用 <code>xor</code> 方法逆推，</p>
+<p>已知 <code>pwd[1] = '\x11'</code>，<code>plaintext[1] = 'h'</code>，因此有 <code>key[1] = xor( pwd[1], plaintext[1] ) = 'y'</code> 。</p>
+<hr>
+<p>根据上述规律，整理出前几个字符的逆推表如下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">字符索引 : i</th>
+<th align="center">0</th>
+<th align="center">1</th>
+<th align="center">2</th>
+<th align="center">3</th>
+<th align="center">4</th>
+<th align="center">5</th>
+<th align="center">6</th>
+<th align="center">……</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">pwd[i]</td>
+<td align="center"><font color="red">\x71</font></td>
+<td align="center">\x11</td>
+<td align="center">\x24</td>
+<td align="center">\x59</td>
+<td align="center">\x8d</td>
+<td align="center">\x6d</td>
+<td align="center"><font color="red">\x71</font></td>
+<td align="center">……</td>
+</tr>
+<tr>
+<td align="center">plaintext[i-1]</td>
+<td align="center">-</td>
+<td align="center">偶</td>
+<td align="center">偶</td>
+<td align="center">偶</td>
+<td align="center"><font color="red">奇</font></td>
+<td align="center">偶</td>
+<td align="center">偶</td>
+<td align="center">……</td>
+</tr>
+<tr>
+<td align="center">plaintext[i]</td>
+<td align="center">&lt;</td>
+<td align="center">h</td>
+<td align="center">t</td>
+<td align="center"><font color="red">m</font></td>
+<td align="center">l</td>
+<td align="center">&gt;</td>
+<td align="center">&lt;</td>
+<td align="center">……</td>
+</tr>
+<tr>
+<td align="center">逆运算</td>
+<td align="center">xor</td>
+<td align="center">xor</td>
+<td align="center">xor</td>
+<td align="center">xor</td>
+<td align="center"><font color="red">bit（无逆运算）</font></td>
+<td align="center">xor</td>
+<td align="center">xor</td>
+<td align="center">……</td>
+</tr>
+<tr>
+<td align="center"><strong>key[i]</strong></td>
+<td align="center">M</td>
+<td align="center">y</td>
+<td align="center">P</td>
+<td align="center">4</td>
+<td align="center"><font color="red">?（未知）</font></td>
+<td align="center">S</td>
+<td align="center">M</td>
+<td align="center">……</td>
+</tr>
+</tbody></table>
+<p>不难注意到，<code>pwd[0] == pwd[6] == '\x71'</code> ，因此很可能也有 <code>plaintext[0] == plaintext[6] == '&lt;'</code>，</p>
+<p>反推得到 <code>key[0] == key[6] == 'M'</code> ，也就是说，<code>key</code> 的字符开始重复了。</p>
+<p>通过前面做爆破时的思路可以，这可能就是 <code>key</code> 的取模循环点，换言之 <code>key</code> 应该只有 6 个字符：<code>MyP4?S</code></p>
+<hr>
+<h2 id="Bingo"><a href="#Bingo" class="headerlink" title="Bingo"></a>Bingo</h2><p>现在的问题在于，第 4 个字符 <code>?</code> 是什么。</p>
+<p>因为从代码可知 <code>bit</code> 是不存在逆运算的，亦即虽然我们已知 <code>pwd[4] == '\x8d'</code>，</p>
+<p>且 <code>plaintext[4] = bit( pwd[4], key[4] ) = 'l'</code> ，但是从算术上无法逆推 <code>key[4]</code> 值。</p>
+<hr>
+<p>既然无法逆推，那么顺序爆破就好了：</p>
+<p>通过枚举 <code>key[4]</code> 的 ASCII 码值（也就256次），记录所有使得 <code>bit( pwd[4], key[4] ) = 'l'</code> 的 <code>key[4]</code> 值，</p>
+<p>于是我得到了这 12 个字符均是满足条件的： <code># + 3 ; C K S [ c k s {</code></p>
+<p>逐个代入到 <code>?</code> 在挑战页面校验，最终发现只有 <code>MyP4sS</code> 会使得弹窗内容完全变成明文，即是真正的 <code>key</code>，完成挑战。</p>
+<p>（其实 <code>?</code> 不用爆破也能猜到不是 <code>s</code> 就是 <code>S</code>，因为很明显 <code>MyP4sS</code> 就是 <code>MyPASS</code> 的变体）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/javascript-obfuscation-4/imgs/02.png"></p>
+<hr>
+<p>在最后，我在 python 代码输入  <code>key = MyP4sS</code>  ，还原出真正的 <code>plaintext</code> 内容为：</p>
+<p><code>&lt;html&gt;&lt;head&gt;&lt;title&gt;Victoire!&lt;/title&gt;&lt;/head&gt;&lt;body&gt;Vous pouvez entrer ce mot de passe!&lt;/body&gt;&lt;/html&gt;</code></p>
+<p>说明前面的猜测是正确。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/javascript-obfuscation-4/imgs/03.png"></p>
+<hr>
+<h2 id="答案下载"><a href="#答案下载" class="headerlink" title="答案下载"></a>答案下载</h2><ul>
+<li>payload: <a href="#">无</a></li>
+<li>flag: <a href="./flagzip">下载</a></li>
+</ul>
+<blockquote>
+<p>flag 下载后的 flagzip 的文件需要手动更改后缀为 <code>*.zip</code>，然后解压即可（为了避免直接刷答案）</p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/safe/ctf/rootme/web-client/javascript-obfuscation-4/">https://exp-blog.com/safe/ctf/rootme/web-client/javascript-obfuscation-4/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/safe/ctf/rootme/web-client/javascript-obfuscation-4/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fjavascript-obfuscation-4%2F&amp;body=%E3%80%90Root-Me%E3%80%91%20Javascript%20-%20Obfuscation%204%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fjavascript-obfuscation-4%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fjavascript-obfuscation-4%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%84%9F%E6%85%A8"><span class="toc-text">感慨</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E6%A2%B3%E7%90%86"><span class="toc-text">源码梳理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%83%8C%E6%99%AF%E5%88%86%E6%9E%90"><span class="toc-text">背景分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9D%E6%AD%A5%E5%88%86%E6%9E%90"><span class="toc-text">初步分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%86%E7%A0%81%E7%88%86%E7%A0%B4"><span class="toc-text">密码爆破</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%88%86%E6%9E%90"><span class="toc-text">进一步分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E6%95%B4%E6%80%9D%E8%B7%AF"><span class="toc-text">调整思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E5%BC%B9%E7%AA%97"><span class="toc-text">为什么是弹窗</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%A7%E8%83%86%E7%8C%9C%E6%B5%8B"><span class="toc-text">大胆猜测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E7%8C%9C%E6%B5%8B"><span class="toc-text">验证猜测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%86%E6%8E%A8"><span class="toc-text">逆推</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Bingo"><span class="toc-text">Bingo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%94%E6%A1%88%E4%B8%8B%E8%BD%BD"><span class="toc-text">答案下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

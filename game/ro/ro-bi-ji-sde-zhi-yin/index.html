@@ -1,0 +1,589 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」SDE 基础使用指引 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」SDE 基础使用指引</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-sde-zhi-yin/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」SDE 基础使用指引</h1>
+    <p class="meta">EXP · 2023-12-23</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-SDE-是什么"><a href="#0x00-SDE-是什么" class="headerlink" title="0x00 SDE 是什么"></a>0x00 SDE 是什么</h2><p>SDE（<a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/3269-server-database-editor/">Server Database Editor</a>）和 <a href="../ro-bi-ji-grf-encrypt/">GRF Editor</a> 是同一个作者。</p>
+<p>SDE 最初主要是为了作为 RO 客户端的数据库（物品、任务、成就）编辑器而开发的，因此 SDE 使用了 GRF Editor 的开发引擎。</p>
+<p>后来经过作者优化，SDE 得以兼容更多服务端的数据库格式（txt、yml、sql），并可以和客户端素材进行关联，使得它现在已经可以轻松管理服务端和客户端的多种数据库。</p>
+<blockquote>
+<p>SDE 是围绕 rAthena 的生态开发的，如果用在其他模拟器框架可能会存在兼容性问题，导致加载数据库文件时可能会发生异常</p>
+</blockquote>
+<p>先来看看最终配置完的效果：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/01.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/02.jpg"></p>
+<h2 id="0x10-设置服务端数据库文件"><a href="#0x10-设置服务端数据库文件" class="headerlink" title="0x10 设置服务端数据库文件"></a>0x10 设置服务端数据库文件</h2><p>首先确保最左边的的导航菜单选中了「软件设置」。</p>
+<p>找到「服务端 DB 文件夹」，点击后面的「浏览…」按钮，在 RO 服务端根目录下找到：</p>
+<ul>
+<li>复兴前数据库位置： <code>db/pre-re</code></li>
+<li>复兴后数据库位置： <code>db/re</code></li>
+</ul>
+<p>按服务端实际部署的是复兴前或复兴后，选择一个即可。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/04.jpg"></p>
+<h2 id="0x20-设置客户端数据库文件"><a href="#0x20-设置客户端数据库文件" class="headerlink" title="0x20 设置客户端数据库文件"></a>0x20 设置客户端数据库文件</h2><h3 id="0x21-设置-GRF-资源文件"><a href="#0x21-设置-GRF-资源文件" class="headerlink" title="0x21 设置 GRF 资源文件"></a>0x21 设置 GRF 资源文件</h3><p>找到「资源文件或文件夹」，在下方框中的空白处点击鼠标右键，在弹出的菜单中点击「Add…」按钮：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/05.jpg"></p>
+<p>然后需要根据 RO 客户端根目录的 data.ini 文件所设置的 GRF 加载顺序，逐一添加 GRF 到 SDE :</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/06.jpg"></p>
+<p>例如我这里有 5 个 GRF，需要把包含素材图档的 GRF 加载进来，否则后面在 SDE 查看道具时会出现图档缺失：</p>
+<pre class="line-numbers language-text"><code class="language-text">[Data]
+1=data.grf              // 主 GRF，必须加载
+2=data_illust.grf       // 立绘 GRF，可以不加载
+3=data_jro_201608.grf   // 头饰 GRF，新道具的素材图档，需要加载
+4=data_clothes_2022.grf // 服装 GRF，新道具的素材图档，需要加载
+5=data_maps.grf         // 地图 GRF，可以不加载<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>如果你只有 data.grf，加载这个即可。<strong>但是注意所有 GRF 都不能加密，否则 SDE 读取不了</strong>。</p>
+</blockquote>
+<p>当加载 GRF 后，下方「Text 文件」和「Lua 文件」中与 <code>data</code> 目录相关的文件会自动加载：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/07.jpg"></p>
+<h3 id="0x22-设置-System-资源文件"><a href="#0x22-设置-System-资源文件" class="headerlink" title="0x22 设置 System 资源文件"></a>0x22 设置 System 资源文件</h3><p>不难注意到右下角的「成就」和「物品说明」没有自动载入。</p>
+<p>对应点击后面的「浏览…」，在 RO 客户端的 System 目录下可以找到这两个文件：</p>
+<ul>
+<li>成就： achievement_list.lub</li>
+<li>物品说明： itemInfo.lua</li>
+</ul>
+<blockquote>
+<p>注意这两个文件是 lua 或 lub 都无所谓， SDE 会自动反编译。但是 itemInfo 需要根据实际情况选择你 <a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 时设置的文件，它有可能是 itemInfo.lua、 itemInfo_Sak.lub、 itemInfo_true.lub 等</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/08.jpg"></p>
+<hr>
+<p>也不难注意到左下角还有一个「成就」没有自动载入，但是「浏览…」不能点击。</p>
+<p>其实去掉「是否使用 lua 文件」前面的勾就能点击「浏览…」进行配置了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/09.jpg"></p>
+<p>至于是否勾选「是否使用 lua 文件」，可以自己体验一下区别，我个人感觉最明显的区别是：</p>
+<ul>
+<li>当勾选时，由于 itemInfo 生效，在物品库中是合并且关联了客户端和服务端的道具</li>
+<li>当不勾选时，由于 itemInfo 失效，在物品库中只有服务端的道具</li>
+</ul>
+<h2 id="0x30-设置编码"><a href="#0x30-设置编码" class="headerlink" title="0x30 设置编码"></a>0x30 设置编码</h2><p>最后为了避免在加载数据后出现乱码，需要设置编码：</p>
+<ul>
+<li>客户端编码： 固定选择 <code>Chinese Simplified (936 - GB2312)</code></li>
+<li>服务端编码： 根据 <code>db/pre-re</code> 或 <code>db/re</code> 下的文件编码选择，一般是 <code>Chinese Simplified (936 - GB2312)</code> 或 <code>UTF-8 (65001 - Unicode)</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/03.jpg"></p>
+<h2 id="0x40-保存工程"><a href="#0x40-保存工程" class="headerlink" title="0x40 保存工程"></a>0x40 保存工程</h2><p>由于每次都这样配置太过于麻烦，所以 SDE 提供了保存当前配置的功能：</p>
+<p>点击左上角的「文件」<code>-&gt;</code>「保存」即可存储当前工程的配置：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/10.jpg"></p>
+<p>下次运行 SDE 时，只需要在「文件」<code>-&gt;</code>「打开」选择这个配置文件即可恢复当前工程。</p>
+<h2 id="0x50-加载数据"><a href="#0x50-加载数据" class="headerlink" title="0x50 加载数据"></a>0x50 加载数据</h2><p>加载数据有两种方式：</p>
+<p>第一种方式是点击左侧导航菜单中除了「软件设置」和「控制台报错」之外的任意一个菜单即可，加载进度可以看右上角进度条：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/11.jpg"></p>
+<p>第二种方式是点击上方「编辑」<code>-&gt;</code>「重新加载数据」：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/12.jpg"></p>
+<h2 id="0x60-异常处理"><a href="#0x60-异常处理" class="headerlink" title="0x60 异常处理"></a>0x60 异常处理</h2><p>当加载数据完成后，会自动切换到「控制台报错」菜单，告诉你哪些数据加载失败了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/15.jpg"></p>
+<p>但是如果你没修改过这些文件，基本都不用管，因为现在的 SDE 版本没有随 rAthena 更新，出现不兼容的情况很正常，这部分数据不能依赖 SDE 编辑，只能人工到配置文件中修改。</p>
+<p>例如最新的四转服中，有一个新职业「魂灵师」（杜兰族的上位职业），其职业代码是 <code>Spirit_Handler</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/13.jpg"></p>
+<p>因为 SDE 中没有收录这个职业，在加载这个职业相关的数据时会不断报错：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/14.jpg"></p>
+<p>由于每一条数据都会报错一次，所以想全部跳过的话，只能在跳出报错框时「长按回车键」跳过。</p>
+<h2 id="0x70-常用功能概览"><a href="#0x70-常用功能概览" class="headerlink" title="0x70 常用功能概览"></a>0x70 常用功能概览</h2><p>至此 SDE 的基础使用就介绍完了，更多进阶的使用、后面会配合实际场景再出一份指引。</p>
+<p>这里先大概看一下 SDE 的各个菜单能力：</p>
+<h3 id="0x71-物品（服务端视角）"><a href="#0x71-物品（服务端视角）" class="headerlink" title="0x71 物品（服务端视角）"></a>0x71 物品（服务端视角）</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/16.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/item_db*.yml</code> 多个文件</p>
+</blockquote>
+<h3 id="0x72-客户端物品"><a href="#0x72-客户端物品" class="headerlink" title="0x72 客户端物品"></a>0x72 客户端物品</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/18.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>System/itemInfo.lua</code> 文件</p>
+</blockquote>
+<h3 id="0x73-任务（服务端视角）"><a href="#0x73-任务（服务端视角）" class="headerlink" title="0x73 任务（服务端视角）"></a>0x73 任务（服务端视角）</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/24.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/quest_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x74-客户端任务"><a href="#0x74-客户端任务" class="headerlink" title="0x74 客户端任务"></a>0x74 客户端任务</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/17.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>data/questid2display.txt</code> 文件</p>
+</blockquote>
+<h3 id="0x75-成就（服务端视角）"><a href="#0x75-成就（服务端视角）" class="headerlink" title="0x75 成就（服务端视角）"></a>0x75 成就（服务端视角）</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/34.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/achievement_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x76-客户端成就"><a href="#0x76-客户端成就" class="headerlink" title="0x76 客户端成就"></a>0x76 客户端成就</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/19.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>Syetem/achievement_list.lub</code> 文件</p>
+</blockquote>
+<h3 id="0x77-物品套装"><a href="#0x77-物品套装" class="headerlink" title="0x77 物品套装"></a>0x77 物品套装</h3><p>由于最新版的 rAthena 把套装数据库文件更名为 <code>item_combos.yml</code>，但是 SDE 最新版依然还在读取旧的文件名 <code>item_combo_db</code>，因此这个菜单是没有数据的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/20.jpg"></p>
+<h3 id="0x78-技能（玩家）"><a href="#0x78-技能（玩家）" class="headerlink" title="0x78 技能（玩家）"></a>0x78 技能（玩家）</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/21.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/skill_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x79-魔物"><a href="#0x79-魔物" class="headerlink" title="0x79 魔物"></a>0x79 魔物</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/22.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/mob_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x7A-魔物技能"><a href="#0x7A-魔物技能" class="headerlink" title="0x7A 魔物技能"></a>0x7A 魔物技能</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/23.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/mob_skill_db.txt</code> 文件</p>
+</blockquote>
+<h3 id="0x7B-生命体"><a href="#0x7B-生命体" class="headerlink" title="0x7B 生命体"></a>0x7B 生命体</h3><p>由于最新版的 rAthena 的人工生命体数据文件 <code>homunculus_db.yml</code> 的格式已变更，但是 SDE 最新版还在按旧格式读取，因此这个菜单是没有数据的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/25.jpg"></p>
+<h3 id="0x7C-宠物"><a href="#0x7C-宠物" class="headerlink" title="0x7C 宠物"></a>0x7C 宠物</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/26.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/pet_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x7D-城堡"><a href="#0x7D-城堡" class="headerlink" title="0x7D 城堡"></a>0x7D 城堡</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/27.jpg"></p>
+<blockquote>
+<p>此数据关联了 <code>db/re/castle_db.yml</code> 文件</p>
+</blockquote>
+<h3 id="0x7E-未实现菜单"><a href="#0x7E-未实现菜单" class="headerlink" title="0x7E 未实现菜单"></a>0x7E 未实现菜单</h3><p>不难注意到，在「技能消耗」和「常量」的菜单后面都没有标注 <code>imp</code>，说明还没实现这个菜单，因此是无数据的。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/28.jpg"></p>
+<h2 id="0x80-更多常用功能"><a href="#0x80-更多常用功能" class="headerlink" title="0x80 更多常用功能"></a>0x80 更多常用功能</h2><p>在顶部菜单的「数据」和「工具」中有更多常用的功能：</p>
+<h3 id="0x81-编辑时装索引表"><a href="#0x81-编辑时装索引表" class="headerlink" title="0x81 编辑时装索引表"></a>0x81 编辑时装索引表</h3><p>「数据」<code>-&gt;</code>「编辑 accessory」:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/30.jpg"></p>
+<blockquote>
+<p>用于辅助修正 <code>data/luafiles514/lua files/datainfo/accessoryid.lub</code> 和 <code>data/luafiles514/lua files/datainfo/accname.lub</code> 的时装头饰图档索引</p>
+</blockquote>
+<h3 id="0x82-编辑-Mapcache"><a href="#0x82-编辑-Mapcache" class="headerlink" title="0x82 编辑 Mapcache"></a>0x82 编辑 Mapcache</h3><p>「工具」<code>-&gt;</code>「Mapcache 编辑器」:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/29.jpg"></p>
+<blockquote>
+<p>用于编辑 <code>db/re/map_cache.dat</code> 地图缓存文件</p>
+</blockquote>
+<h3 id="0x83-魔物素质修改"><a href="#0x83-魔物素质修改" class="headerlink" title="0x83 魔物素质修改"></a>0x83 魔物素质修改</h3><p>「工具」<code>-&gt;</code>「魔物素质修改」:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/31.jpg"></p>
+<blockquote>
+<p>用于快速修改 <code>db/re/mob_db.yml</code> 的魔物素质倍率</p>
+</blockquote>
+<h3 id="0x84-商店编辑器"><a href="#0x84-商店编辑器" class="headerlink" title="0x84 商店编辑器"></a>0x84 商店编辑器</h3><p>「工具」<code>-&gt;</code>「商店编辑器」:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/33.jpg"></p>
+<blockquote>
+<p>只需要把任意商店的 NPC 脚本拷贝过来，即可根据其中的道具价格等信息组装成商店列表</p>
+</blockquote>
+<h3 id="0x85-物品-ID-转名称"><a href="#0x85-物品-ID-转名称" class="headerlink" title="0x85 物品 ID 转名称"></a>0x85 物品 ID 转名称</h3><p>「工具」<code>-&gt;</code>「转换文本中的物品 ID」:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-sde-zhi-yin/32.jpg"></p>
+<blockquote>
+<p>用于实时把任意文本中的 ID 转换为对应的道具名称（如果存在）</p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-sde-zhi-yin/">https://exp-blog.com/game/ro/ro-bi-ji-sde-zhi-yin/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-sde-zhi-yin/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-sde-zhi-yin%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8DSDE%20%E5%9F%BA%E7%A1%80%E4%BD%BF%E7%94%A8%E6%8C%87%E5%BC%95%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-sde-zhi-yin%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-sde-zhi-yin%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-SDE-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">0x00 SDE 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%AE%BE%E7%BD%AE%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%BA%93%E6%96%87%E4%BB%B6"><span class="toc-text">0x10 设置服务端数据库文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%AE%BE%E7%BD%AE%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%95%B0%E6%8D%AE%E5%BA%93%E6%96%87%E4%BB%B6"><span class="toc-text">0x20 设置客户端数据库文件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E8%AE%BE%E7%BD%AE-GRF-%E8%B5%84%E6%BA%90%E6%96%87%E4%BB%B6"><span class="toc-text">0x21 设置 GRF 资源文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E8%AE%BE%E7%BD%AE-System-%E8%B5%84%E6%BA%90%E6%96%87%E4%BB%B6"><span class="toc-text">0x22 设置 System 资源文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E8%AE%BE%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-text">0x30 设置编码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E4%BF%9D%E5%AD%98%E5%B7%A5%E7%A8%8B"><span class="toc-text">0x40 保存工程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%8A%A0%E8%BD%BD%E6%95%B0%E6%8D%AE"><span class="toc-text">0x50 加载数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86"><span class="toc-text">0x60 异常处理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E5%B8%B8%E7%94%A8%E5%8A%9F%E8%83%BD%E6%A6%82%E8%A7%88"><span class="toc-text">0x70 常用功能概览</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x71-%E7%89%A9%E5%93%81%EF%BC%88%E6%9C%8D%E5%8A%A1%E7%AB%AF%E8%A7%86%E8%A7%92%EF%BC%89"><span class="toc-text">0x71 物品（服务端视角）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x72-%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%89%A9%E5%93%81"><span class="toc-text">0x72 客户端物品</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x73-%E4%BB%BB%E5%8A%A1%EF%BC%88%E6%9C%8D%E5%8A%A1%E7%AB%AF%E8%A7%86%E8%A7%92%EF%BC%89"><span class="toc-text">0x73 任务（服务端视角）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x74-%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%BB%BB%E5%8A%A1"><span class="toc-text">0x74 客户端任务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x75-%E6%88%90%E5%B0%B1%EF%BC%88%E6%9C%8D%E5%8A%A1%E7%AB%AF%E8%A7%86%E8%A7%92%EF%BC%89"><span class="toc-text">0x75 成就（服务端视角）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x76-%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%88%90%E5%B0%B1"><span class="toc-text">0x76 客户端成就</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x77-%E7%89%A9%E5%93%81%E5%A5%97%E8%A3%85"><span class="toc-text">0x77 物品套装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x78-%E6%8A%80%E8%83%BD%EF%BC%88%E7%8E%A9%E5%AE%B6%EF%BC%89"><span class="toc-text">0x78 技能（玩家）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x79-%E9%AD%94%E7%89%A9"><span class="toc-text">0x79 魔物</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x7A-%E9%AD%94%E7%89%A9%E6%8A%80%E8%83%BD"><span class="toc-text">0x7A 魔物技能</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x7B-%E7%94%9F%E5%91%BD%E4%BD%93"><span class="toc-text">0x7B 生命体</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x7C-%E5%AE%A0%E7%89%A9"><span class="toc-text">0x7C 宠物</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x7D-%E5%9F%8E%E5%A0%A1"><span class="toc-text">0x7D 城堡</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x7E-%E6%9C%AA%E5%AE%9E%E7%8E%B0%E8%8F%9C%E5%8D%95"><span class="toc-text">0x7E 未实现菜单</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E6%9B%B4%E5%A4%9A%E5%B8%B8%E7%94%A8%E5%8A%9F%E8%83%BD"><span class="toc-text">0x80 更多常用功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x81-%E7%BC%96%E8%BE%91%E6%97%B6%E8%A3%85%E7%B4%A2%E5%BC%95%E8%A1%A8"><span class="toc-text">0x81 编辑时装索引表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x82-%E7%BC%96%E8%BE%91-Mapcache"><span class="toc-text">0x82 编辑 Mapcache</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x83-%E9%AD%94%E7%89%A9%E7%B4%A0%E8%B4%A8%E4%BF%AE%E6%94%B9"><span class="toc-text">0x83 魔物素质修改</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x84-%E5%95%86%E5%BA%97%E7%BC%96%E8%BE%91%E5%99%A8"><span class="toc-text">0x84 商店编辑器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x85-%E7%89%A9%E5%93%81-ID-%E8%BD%AC%E5%90%8D%E7%A7%B0"><span class="toc-text">0x85 物品 ID 转名称</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

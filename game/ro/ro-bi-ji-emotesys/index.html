@@ -1,0 +1,571 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」2023 新表情系统配置指引 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」2023 新表情系统配置指引</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-emotesys/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」2023 新表情系统配置指引</h1>
+    <p class="meta">EXP · 2025-03-29</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>新表情系统系统是 2023 年引入的新特性：</p>
+<ul>
+<li>在传统的 50 个基础表情上，扩展了 23 个新表情</li>
+<li>新增了表情包商城，目前提供了 3 套自选购买的表情包：<ul>
+<li>21 周年纪念表情包（免费）： 内含 10 个新表情</li>
+<li>2023 中秋节表情包（付费）： 内含 10 个新表情</li>
+<li>2023 感恩节表情包（付费）： 内含 10 个新表情</li>
+</ul>
+</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/00.jpg"></p>
+<h2 id="0x10-表情图档"><a href="#0x10-表情图档" class="headerlink" title="0x10 表情图档"></a>0x10 表情图档</h2><p>表情包需要图档支持，对应位置在：</p>
+<p><code>data/sprite/emotion</code><br><code>data/sprite/捞蒲飘</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/05.jpg"></p>
+<h2 id="0x20-界面图档"><a href="#0x20-界面图档" class="headerlink" title="0x20 界面图档"></a>0x20 界面图档</h2><p>表情包商城的 UI 图档位置在： </p>
+<p><code>data/texture/蜡历牢磐其捞胶/cashemotion</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/07.jpg"></p>
+<blockquote>
+<p>如果希望汉化 UI ，需要修改对应的文字图片</p>
+</blockquote>
+<h2 id="0x30-界面变量配置"><a href="#0x30-界面变量配置" class="headerlink" title="0x30 界面变量配置"></a>0x30 界面变量配置</h2><p>表情包商城的 UI 变量文字并没有写在 <code>data/msgstringtable.csv</code>，而是独立配置到 <code>data/texture/simplemsg/msg_emotion.csv</code>。</p>
+<p>但这两个配置文件存在一些异同：</p>
+<table>
+<thead>
+<tr>
+<th align="center">异同点</th>
+<th align="center">msg_emotion.csv</th>
+<th align="center">msgstringtable.csv</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">每一行格式</td>
+<td align="center">key,default,value</td>
+<td align="center">key,value</td>
+</tr>
+<tr>
+<td align="center">value 变量占位符</td>
+<td align="center"><code>{index}</code> 或 <code>{}</code></td>
+<td align="center"><code>%s</code> 或 <code>%d</code></td>
+</tr>
+<tr>
+<td align="center">加密方式</td>
+<td align="center">base64</td>
+<td align="center">base64</td>
+</tr>
+</tbody></table>
+<p>msg_emotion.csv 解密前：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/09.jpg"></p>
+<p>解密后：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/08.jpg"></p>
+<blockquote>
+<p>建议使用 python 等批量解密后修改、再重新加密为 base64 替换原文件内容</p>
+</blockquote>
+<h2 id="0x40-客户端代码"><a href="#0x40-客户端代码" class="headerlink" title="0x40 客户端代码"></a>0x40 客户端代码</h2><p>在表情包系统中，与图档关联的代码、和与服务端关联的代码，主要定义在：</p>
+<ul>
+<li><code>data/texture/luafiles514/lua files/cashemotion</code></li>
+<li><code>data/texture/luafiles514/lua files/emotion</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/10.jpg"></p>
+<p>但是不建议动这两个目录，因为表情包系统与其他系统不一样，可定制的空间很少，基本 GF 提供的表情就足够了，除非你自己要做一套表情包进去。</p>
+<p>唯一有修改价值的，可能就是 <code>cashemotionlistdefine.lub</code> 中的 <code>EMOTION_PACK_PRICE</code> ：</p>
+<pre class="line-numbers language-lua"><code class="language-lua">EMOTION_PACK_PRICE <span class="token operator">=</span> <span class="token punctuation">{</span>
+  <span class="token comment" spellcheck="true">-- 21 周年纪念（免费）</span>
+    <span class="token punctuation">[</span>EMOTION_PACK_TYPE<span class="token punctuation">.</span>EPT_21ST_ANNIVERSARY<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span>
+
+  <span class="token comment" spellcheck="true">-- 2023 中秋节（价格 99 个）</span>
+    <span class="token punctuation">[</span>EMOTION_PACK_TYPE<span class="token punctuation">.</span>EPT_2023CHUSEOK<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">99</span><span class="token punctuation">,</span>
+
+  <span class="token comment" spellcheck="true">-- 2023 感恩节（价格 99 个）</span>
+    <span class="token punctuation">[</span>EMOTION_PACK_TYPE<span class="token punctuation">.</span>EPT_2023THXGIVING<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token number">99</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/11.jpg"></p>
+<p><code>EMOTION_PACK_PRICE</code> 定义了每套的价格：玩家需要用多少个 <code>6909 喵杨桃果实</code> 才能换到对应的表情包。</p>
+<p>客户端会根据 <code>EMOTION_PACK_PRICE</code> 显示到 UI，同时会检查玩家背包是否有符合数量的 <code>6909 喵杨桃果实</code> 才会发送交易封包给服务端做进一步验证。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/03.jpg"></p>
+<blockquote>
+<p>注意：交易表情包的关键道具 <code>6909 喵杨桃果实</code> 无法在 lub 中修改成另一个道具、也无法在 Ragexe 中修改，它是固化的交易道具。</p>
+</blockquote>
+<p>除此外的其他配置项其实都没有必要太过关注了，例如 <code>EMOTION_PACK_LIMITED_TIME_START</code> 和 <code>EMOTION_PACK_LIMITED_TIME_END</code>，客户端压根不会检查这它们，都是在服务端才检查的。</p>
+<h2 id="0x50-服务端配置"><a href="#0x50-服务端配置" class="headerlink" title="0x50 服务端配置"></a>0x50 服务端配置</h2><p>前面提到的 <code>cashemotionlistdefine.lub</code> 中，在 <code>EMOTION_PACK_TYPE</code> 定义了表情包的 Id 和 Name：</p>
+<pre class="line-numbers language-lua"><code class="language-lua">EMOTION_PACK_TYPE <span class="token operator">=</span> <span class="token punctuation">{</span>
+    EPT_BASIC <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span>
+    EPT_21ST_ANNIVERSARY <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span>
+    EPT_2023CHUSEOK <span class="token operator">=</span> <span class="token number">2</span><span class="token punctuation">,</span>
+    EPT_2023THXGIVING <span class="token operator">=</span> <span class="token number">3</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这些 Id 和 Name，与服务端的配置 <code>db/emote_db.yml</code> 一一关联 ：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">Body:
+
+  # 21 周年纪念（免费）
+  - Id: 1
+    Name: EPT_21ST_ANNIVERSARY
+    Starttime: 2025-08-02
+    KeepInShop: true
+    Type: 1
+
+  # 2023 中秋节
+  - Id: 2
+    Name: EPT_2023CHUSEOK
+    Starttime: 2023-09-06
+    Endtime: 2023-10-30
+    Type: 1
+    Prices:
+      # 喵杨桃果实
+      - Material: Nyangvine_Fruit
+        Amount: 99
+
+  # 2023 感恩节
+  - Id: 3
+    Name: EPT_2023THXGIVING
+    Starttime: 2025-11-01
+    Type: 1
+    Prices:
+      # 喵杨桃果实
+      - Material: Nyangvine_Fruit
+        Amount: 99<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其格式解读如下：</p>
+<ul>
+<li><code>Starttime</code>: 表情包的上架日期，如果当前日期还未到，则不能购买（但是商城可以看到）</li>
+<li><code>Endtime</code>: 表情包的下架日期，如果当前日期已经过期，也不能购买（但是商城可以看到）</li>
+<li><code>Prices</code>: 真正决定表情包需要多少个 <code>Nyangvine_Fruit 喵杨桃果实</code> 才能交易</li>
+</ul>
+<p>需要注意的是：</p>
+<p>虽然可以在服务端修改交易物品为其他道具，例如 <code>Jellopy 杰勒比结晶</code>。</p>
+<p>但是前面说过，客户端写死了 <code>喵杨桃果实</code>，而且会先检查 <code>喵杨桃果实</code> 的数量才会发送交易封包给服务端。</p>
+<p>假如服务端修改成与客户端不一样的交易道具，就会导致： </p>
+<p>即使玩家身上带了足够数量的 <code>杰勒比结晶</code>，但是会被客户端检查到没有 <code>喵杨桃果实</code> 而触发交易拦截。</p>
+<p>只有玩家身上带了足够数量的 <code>喵杨桃果实</code> 才能绕过客户端检查，但实际交易扣除的却是 <code>杰勒比结晶</code>。</p>
+<h2 id="0x60-使用"><a href="#0x60-使用" class="headerlink" title="0x60 使用"></a>0x60 使用</h2><p>玩家通过快捷键 <code>Alt + L</code> 可以唤出新表情商城。</p>
+<p>确保身上有足够的 <code>喵杨桃果实</code> 后，选择 Tab 【未购买】兑换想要的表情包：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/06.jpg"></p>
+<p>购买后切换到 Tab 【购买】，鼠标悬浮在任意表情上，会浮现该表情的命令，如下图为 <code>/奸笑_21周年纪念</code>。</p>
+<p>点击表情系统的右上角的 ⭐，打开表情快捷命令配置界面，在任意槽位配置命令，如下图在 <code>Alt + 1</code> 配置了命令。</p>
+<p>然后玩家只要按 <code>Alt + 1</code> 快捷键，即可触发新表情：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-emotesys/12.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-emotesys/">https://exp-blog.com/game/ro/ro-bi-ji-emotesys/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-emotesys/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-emotesys%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D2023%20%E6%96%B0%E8%A1%A8%E6%83%85%E7%B3%BB%E7%BB%9F%E9%85%8D%E7%BD%AE%E6%8C%87%E5%BC%95%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-emotesys%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-emotesys%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%A1%A8%E6%83%85%E5%9B%BE%E6%A1%A3"><span class="toc-text">0x10 表情图档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E7%95%8C%E9%9D%A2%E5%9B%BE%E6%A1%A3"><span class="toc-text">0x20 界面图档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E7%95%8C%E9%9D%A2%E5%8F%98%E9%87%8F%E9%85%8D%E7%BD%AE"><span class="toc-text">0x30 界面变量配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%BB%A3%E7%A0%81"><span class="toc-text">0x40 客户端代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">0x50 服务端配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E4%BD%BF%E7%94%A8"><span class="toc-text">0x60 使用</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

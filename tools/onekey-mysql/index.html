@@ -1,0 +1,562 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Windows 一键 注册/反注册/启动/停止 mysql 脚本 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Windows 一键 注册/反注册/启动/停止 mysql 脚本</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/tools/onekey-mysql/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+      
+    </div>
+    <h1>Windows 一键 注册/反注册/启动/停止 mysql 脚本</h1>
+    <p class="meta">EXP · 2024-06-25</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>由于 Mysql 一直都有着极为严格的登录权限校验、以致不少同学都会被卡在初始化的地方，极让人抓狂。</p>
+<p>很多时候在 <a target="_blank" rel="noopener" href="https://dev.mysql.com/downloads/mysql/">Mysql 官网下载</a> 绿色版的 zip ，目的不过是想独立部署一个简单测试库进行验证，但 Mysql 不准 —— 你必须先处理各种弯弯绕绕的无关问题：</p>
+<ul>
+<li>写配置项意义不明的配置文件： Mysql8 甚至不再提供模板</li>
+<li>找到 root 用户的密码： Mysql8 竟然是随机生成的还藏起来</li>
+<li>找到密码你还不一定能登录，你一定不陌生： <code>ERROR 1130 (HY000) Host is not allowed to connect to this MySQL server</code></li>
+<li>登录后还要修改 root 密码、修改权限</li>
+<li>都做完后发现客户端还是无法连接： Mysql8 对密码做了加密</li>
+<li>…</li>
+</ul>
+<p>每次都要处理这么多工序，就很让人烦躁。</p>
+<p>针对这些痛点，我做了 4 个开箱即用的一键脚本: <a target="_blank" rel="noopener" href="https://github.com/EXP-Codes/onekey-mysql/">Github/Onekey-Mysql</a></p>
+<h2 id="0x10-脚本简介"><a href="#0x10-脚本简介" class="headerlink" title="0x10 脚本简介"></a>0x10 脚本简介</h2><p>以下脚本需要确保 Mysql 的<strong>解压路径为纯英文</strong>，并且使用<strong>管理员权限</strong>运行：</p>
+<table>
+<thead>
+<tr>
+<th align="left">脚本</th>
+<th align="left">说明</th>
+<th align="center">关键词</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><a href="./win/_svcname">_svcname</a></td>
+<td align="left">Mysql 服务名称，被所有脚本读取</td>
+<td align="center">服务名称</td>
+</tr>
+<tr>
+<td align="left"><a href="./win/01_register.bat">01_register.bat</a></td>
+<td align="left">Mysql 服务注册脚本，用于初始化或迁移位置</td>
+<td align="center">初始化，迁移</td>
+</tr>
+<tr>
+<td align="left"><a href="./win/my.tpl.ini">my.tpl.ini</a></td>
+<td align="left">Mysql 配置文件模板，配合服务注册脚本使用</td>
+<td align="center">配置模板</td>
+</tr>
+<tr>
+<td align="left"><a href="./win/02_start.bat">02_start.bat</a></td>
+<td align="left">Mysql 服务启动脚本</td>
+<td align="center">启动</td>
+</tr>
+<tr>
+<td align="left"><a href="./win/03_stop.bat">03_stop.bat</a></td>
+<td align="left">Mysql 服务停止脚本</td>
+<td align="center">停止</td>
+</tr>
+<tr>
+<td align="left"><a href="./win/04_unregister.bat">04_unregister.bat</a></td>
+<td align="left">Mysql 服务反注册脚本，用于迁移位置</td>
+<td align="center">迁移</td>
+</tr>
+</tbody></table>
+<h2 id="0x20-使用方式"><a href="#0x20-使用方式" class="headerlink" title="0x20 使用方式"></a>0x20 使用方式</h2><h3 id="0x21-安装"><a href="#0x21-安装" class="headerlink" title="0x21 安装"></a>0x21 安装</h3><ol>
+<li>从 <a target="_blank" rel="noopener" href="https://dev.mysql.com/downloads/mysql/">官网下载</a> Mysql 的 zip 压缩包，解压到<strong>纯英文路径</strong> </li>
+<li>把 <a href="./win/">win</a> 目录下所有文件复制到 Mysql 的解压后的根目录</li>
+<li>执行 <a href="./win/01_register.bat"><code>01_register.bat</code></a> 脚本初始化，过程中有两次交互：<ul>
+<li>选择数据库编码： UTF-8（默认），GBK（简中），BIG5（繁中），latin1（英文）</li>
+<li>设置 root 用户密码</li>
+</ul>
+</li>
+<li>完成后会生成：<ul>
+<li>my.ini 配置文件</li>
+<li>data 数据存储目录</li>
+</ul>
+</li>
+</ol>
+<h2 id="0x22-启停"><a href="#0x22-启停" class="headerlink" title="0x22 启停"></a>0x22 启停</h2><ul>
+<li>启动脚本： <a href="./win/02_start.bat"><code>02_start.bat</code></a></li>
+<li>停止脚本： <a href="./win/03_stop.bat"><code>03_stop.bat</code></a></li>
+</ul>
+<h2 id="0x23-迁移"><a href="#0x23-迁移" class="headerlink" title="0x23 迁移"></a>0x23 迁移</h2><p>如果要迁移 Mysql 到别的位置，依次执行：</p>
+<ol>
+<li>停止并反注册服务： <a href="./win/04_unregister.bat"><code>04_unregister.bat</code></a></li>
+<li>移动整个 Mysql 到新位置</li>
+<li>执行 <a href="./win/01_register.bat"><code>01_register.bat</code></a> 脚本重新注册：<ul>
+<li>此时因为检测到 data 目录已存在，并不会重新初始化</li>
+<li>但是会自动备份 my.ini 配置文件，然后根据新位置重新生成一个</li>
+</ul>
+</li>
+</ol>
+<h2 id="0x24-卸载"><a href="#0x24-卸载" class="headerlink" title="0x24 卸载"></a>0x24 卸载</h2><p>如果要完全卸载 Mysql 服务，执行 <a href="./win/04_unregister.bat"><code>04_unregister.bat</code></a> 即可。</p>
+<blockquote>
+<p>此脚本只是停止服务 + 反注册，不会删除 data 目录，数据并不会丢失</p>
+</blockquote>
+<h2 id="0x30-注册脚本解读"><a href="#0x30-注册脚本解读" class="headerlink" title="0x30 注册脚本解读"></a>0x30 注册脚本解读</h2><p>这些脚本中，核心是注册脚本，这里为大家解读一下脚本逻辑：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/00.jpg"></p>
+<ol>
+<li>检查 Mysql 服务是否已注册，若已注册不执行任何动作</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/01.jpg"></p>
+<ol start="2">
+<li>检查 <code>data</code> 目录是否为空，若不为空则仅重新注册；若为空则进入初始化流程</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/02.jpg"></p>
+<ol start="3">
+<li>用户交互：要求选择【数据库编码】</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/03.jpg"></p>
+<ol start="4">
+<li>自动备份旧的 <code>my.ini</code> 配置</li>
+<li>根据【脚本所在位置】和【数据库编码】，利用 <code>my.tpl.ini</code> 配置模板生成新的 <code>my.ini</code> 配置</li>
+<li>执行 <code>mysqld --initialize-insecure</code> 命令以无密码方式初始化 <code>data</code> 目录</li>
+<li>执行 <code>mysqld --install</code> 命令注册 Mysql 服务</li>
+<li>执行 <code>net start mysql</code> 命令启动 Mysql 服务</li>
+<li>用户交互：要求输入 root 用户【密码】</li>
+<li>执行 <code>mysqladmin -u root password ${密码}</code> 设置 root 密码</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/04.jpg"></p>
+<ol start="11">
+<li>随后任意终端或客户端，即可登录 Mysql</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/05.jpg"></p>
+<h2 id="0x40-其他过程记录"><a href="#0x40-其他过程记录" class="headerlink" title="0x40 其他过程记录"></a>0x40 其他过程记录</h2><h3 id="0x41-初始化没有打印-root-密码"><a href="#0x41-初始化没有打印-root-密码" class="headerlink" title="0x41 初始化没有打印 root 密码"></a>0x41 初始化没有打印 root 密码</h3><p>假如不使用无密码方式 <code>mysqld --initialize-insecure</code> 初始化数据库，而是使用 <code>mysqld --initialize</code> 初始化，会为 root 用户生成一个随机密码。</p>
+<p>但如果在初始化时没有使用 <code>--console</code> 参数输出到控制台，很多同学就因为不知道密码而无法登录。</p>
+<p>此时可以在 <code>data/{主机名}.err</code> 日志文件中查找关键字 <code>A temporary password</code> 得到初始密码:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/06.jpg"></p>
+<h3 id="0x42-初始化后本地连接无法通过权限检查"><a href="#0x42-初始化后本地连接无法通过权限检查" class="headerlink" title="0x42 初始化后本地连接无法通过权限检查"></a>0x42 初始化后本地连接无法通过权限检查</h3><p>我在刚开始做这 4 个脚本的时候发现，初始化后无论如何也无法登录进去，不管有密码还是没密码初始化，甚至 mysqladmin 超管也无法连接，一直报错 <code>ERROR 1130</code> （权限检查不通过）:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/tools/onekey-mysql/07.jpg"></p>
+<p>查了 2 天才发现原因是我把用于 docker 的 mysql 配置项复制到 my.ini 了：</p>
+<pre class="line-numbers language-ini"><code class="language-ini">skip-host-cache     ; 禁用主机 DNS 缓存，解决某些 DNS 解析问题
+skip-name-resolve   ; 禁用 DNS 解析，只使用 IP 地址进行权限检查<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>这两个配置项在 docker 环境是正常的，但是到了物理机就会出问题，删除后恢复正常。</p>
+<h3 id="0x43-一键脚本无法获取服务名"><a href="#0x43-一键脚本无法获取服务名" class="headerlink" title="0x43 一键脚本无法获取服务名"></a>0x43 一键脚本无法获取服务名</h3><p>实测某些 win 系统无法正常通过 <code>set /p SVC_NAME=&lt;_svcname</code> 命令获取服务名，此时批量把 01 ~ 04 四个 bat 脚本中的这条命令、都替换成 <code>set "SVC_NAME=MysqlSvc_By_EXP"</code> 即可。</p>
+<blockquote>
+<p>服务名 <code>MysqlSvc_By_EXP</code> 可随意改，四个脚本保持一致即可，但是修改后就不要动了，尤其是旧服务还没停止 + 反注册的前提下，否则会因为端口被占用导致更名后的服务无法启动</p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/tools/onekey-mysql/">https://exp-blog.com/tools/onekey-mysql/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/tools/onekey-mysql/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Ftools%2Fonekey-mysql%2F&amp;body=Windows%20%E4%B8%80%E9%94%AE%20%E6%B3%A8%E5%86%8C%2F%E5%8F%8D%E6%B3%A8%E5%86%8C%2F%E5%90%AF%E5%8A%A8%2F%E5%81%9C%E6%AD%A2%20mysql%20%E8%84%9A%E6%9C%AC%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Ftools%2Fonekey-mysql%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Ftools%2Fonekey-mysql%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E8%84%9A%E6%9C%AC%E7%AE%80%E4%BB%8B"><span class="toc-text">0x10 脚本简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-text">0x20 使用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E5%AE%89%E8%A3%85"><span class="toc-text">0x21 安装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x22-%E5%90%AF%E5%81%9C"><span class="toc-text">0x22 启停</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x23-%E8%BF%81%E7%A7%BB"><span class="toc-text">0x23 迁移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x24-%E5%8D%B8%E8%BD%BD"><span class="toc-text">0x24 卸载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E6%B3%A8%E5%86%8C%E8%84%9A%E6%9C%AC%E8%A7%A3%E8%AF%BB"><span class="toc-text">0x30 注册脚本解读</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%85%B6%E4%BB%96%E8%BF%87%E7%A8%8B%E8%AE%B0%E5%BD%95"><span class="toc-text">0x40 其他过程记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x41-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%B2%A1%E6%9C%89%E6%89%93%E5%8D%B0-root-%E5%AF%86%E7%A0%81"><span class="toc-text">0x41 初始化没有打印 root 密码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x42-%E5%88%9D%E5%A7%8B%E5%8C%96%E5%90%8E%E6%9C%AC%E5%9C%B0%E8%BF%9E%E6%8E%A5%E6%97%A0%E6%B3%95%E9%80%9A%E8%BF%87%E6%9D%83%E9%99%90%E6%A3%80%E6%9F%A5"><span class="toc-text">0x42 初始化后本地连接无法通过权限检查</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x43-%E4%B8%80%E9%94%AE%E8%84%9A%E6%9C%AC%E6%97%A0%E6%B3%95%E8%8E%B7%E5%8F%96%E6%9C%8D%E5%8A%A1%E5%90%8D"><span class="toc-text">0x43 一键脚本无法获取服务名</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,615 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>浅出狼人杀 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">浅出狼人杀</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/qian-chu-lang-ren-sha/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>浅出狼人杀</h1>
+    <p class="meta">EXP · 2021-10-25</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>在姐妹篇《<a href="https://exp-blog.com/algorithm/shen-ru-bo-yi-lun/">深入博弈论</a>》中，通过一些简单的案例带大家认识博弈的过程和方法。</p>
+<p>这个篇章正式聊一下怎么用博弈论玩狼人杀。</p>
+<h2 id="0x10-狼人博弈"><a href="#0x10-狼人博弈" class="headerlink" title="0x10 狼人博弈"></a>0x10 狼人博弈</h2><p>首先我们要知道，狼人杀的规则是什么，他是一个什么样的博弈。</p>
+<p>以狼人杀最简单的桌游规则为例，我们除去法官之外，一共有 2 个阵营 3 种身份牌 10 个玩家：</p>
+<ul>
+<li>坏人阵营：狼 4 个</li>
+<li>好人阵营：神职 2 个（女巫和预言家）</li>
+<li>好人阵营：村民 4 个（无身份无技能）</li>
+</ul>
+<p>狼彼此知道身份，所有玩家需要彼此猜测身份。</p>
+<p>每轮对局为 1 天，行动顺序为：</p>
+<ul>
+<li>狼晚上杀 1 人</li>
+<li>神晚上验 / 救 / 杀 1 人，被杀无遗言</li>
+<li>全员白天按顺序发言</li>
+<li>全员白天必须投票并投死 1 人，投死有遗言</li>
+</ul>
+<p>胜利条件：任一阵营团灭，另一阵营获胜。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/01.jpg"></p>
+<p>从游戏规则上可知，因为不同身份掌握的信息量不一致，而且每个人的行动具有顺序，因此狼人杀属于<strong>不完全信息的动态博弈</strong>。</p>
+<p>既然是博弈游戏，那么最终答案必然是纳什均衡解，但由于狼人杀规则复杂，导致每一个对局都是极其复杂的混合决策，这个解并不是简单推演就能计算出来的。</p>
+<h2 id="0x20-推演身份概率"><a href="#0x20-推演身份概率" class="headerlink" title="0x20 推演身份概率"></a>0x20 推演身份概率</h2><p>为了方便说明推演的方法，不妨用一些符号简化这个游戏。</p>
+<p>10 个玩家，每个玩家的身份他自己是知道的，而在外人看来则是一个 <code>p&lt;W, G, V&gt;</code> 向量（即概率函数），其中：</p>
+<ul>
+<li>W 表示 wolf 狼</li>
+<li>G 表示 God 神</li>
+<li>V 表示 Village 村民</li>
+</ul>
+<p>那么狼人杀就是在已知自己身份的前提下，通过猜测其他人的身份概率，使得己方阵营胜率最大化的游戏。</p>
+<p>刚开局，因为所有人身份不明，每个玩家都有一份自己视角的概率向量：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/02.jpg"></p>
+<blockquote>
+<p>第 N 行表示第 N 号玩家看其他玩家时，每个玩家的身份概率向量<br>第 M 列表示第 M 号玩家在其他玩家看他时，别人认为他是什么身份的概率向量</p>
+</blockquote>
+<p>例如：</p>
+<ul>
+<li>1 号玩家，是狼，他清楚狼队友是谁，只是不清楚神职是谁，因此在他眼中其他玩家身份的概率向量就是第 1 行</li>
+<li>10 号玩家，是村民，他除了自己，不清楚其他任何人的身份，因此他眼中其他玩家身份的概率向量是第 10 行</li>
+</ul>
+<p>这张分布网络就是各个玩家初始的身份概率分布。</p>
+<p>随着游戏对局的进行，根据不同玩家的行为和发言，这些概率向量会不断地发生变化。</p>
+<p>游戏中途也会因为某些玩家自爆的原因，有些向量会提前固定，有些则一直还是概率值，但是最终游戏结束后，所有人的身份都必然是确认的。</p>
+<p>游戏的难点在于，玩家的视角不仅仅要关注自己的概率向量，还要猜测其他玩家心中的概率向量。</p>
+<p>随着参与人数的增多，这张概率分布图会形成成 2 阶、3 阶、4 阶 ，甚至无穷阶的<strong>狄利克雷</strong>分布。</p>
+<p>虽然理论上是存在这么一个算法，在已知各个玩家身份的概率向量和关系的情况下，根据每一轮对局的信息分布标识出每个玩家最合理的身份结果，但很明显计算量极其庞大，在短时间甚至在对局中即时演算基本上是不可能的，因此求狼人杀的纳什均衡解是不现实的。</p>
+<p>那么我们在游戏对局中应该怎样维护利用这张表呢？</p>
+<h2 id="0x30-策略语言"><a href="#0x30-策略语言" class="headerlink" title="0x30 策略语言"></a>0x30 策略语言</h2><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/03.jpg"></p>
+<p>其实狼人杀在对局过程中的发言和行为都会构成很多小的逻辑链，这些逻辑链都会影响局部的概率向量。</p>
+<p>因此我们可以通过有效的策略语言，尽早地锁定某些概率向量，在算法上也叫剪枝。</p>
+<p>通俗来讲就是尽快猜测别人的身份、塑造自己的身份，使得对局往己方阵营有利的方向加速收敛。</p>
+<p>那么什么样的语言才算是有效的策略语言呢？</p>
+<p>在发言的时候：</p>
+<ul>
+<li>首先报出我的视角的概率向量</li>
+<li>然后报出我接着会执行的动作</li>
+</ul>
+<p>只要这两个信息可以形成逻辑关系链，那么这个发言就存在置信度，它就可以影响别人视角的概率向量，从而引导其他人根据你的发言做出调整。</p>
+<p>所有不符合策略语言的发言都是没有意义的，我们可以举一些例子：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/04.jpg"></p>
+<p>【1 号这次发言没有用人格担保，我怀疑他是狼】</p>
+<p>像这种发言因为没有理论依据，一般来讲是无效的，尤其是在第 1 天。</p>
+<p>因为它要有意义其实是需要一个大前提的，例如经常一起玩彼此比较熟悉对方的发言风格。</p>
+<p>不过在某些特定的场景它也可以发挥一定的作用，这个后面会详细说明。</p>
+<p>这里特别提一下【我是有身份的人】其实是很尴尬的发言。</p>
+<p>因为这个发言对塑造你的身份意义不大，有身份的人，可以是神，可以是狼，</p>
+<p>视乎对局的进度，其实是很危险的:</p>
+<ul>
+<li>对坏人阵营而言，因为你既然有身份，那只能是神职，对狼威胁最大，当天必死。</li>
+<li>对好人阵营而言，你也可能很危险，尤其在对局中途有没有其他明显可针对的身份的时候，根据黑暗森林法则，有可能其他人试着捅你一刀，那就被投死了。</li>
+</ul>
+<p>因此除非是要挡刀，类似这种发言一定要看时机去使用。</p>
+<h2 id="0x40-隐含数据"><a href="#0x40-隐含数据" class="headerlink" title="0x40 隐含数据"></a>0x40 隐含数据</h2><p>另外还有一些隐含通识，不论好人还是坏人阵营都是必须要清楚的，还是以 10 人局为例：</p>
+<p><strong>【最大对局数 &lt;= 5】</strong></p>
+<p>1 天为 1 轮对局，晚上和白天各死 1 人，换而言之每天死 2 人。</p>
+<p>因此一次游戏的对局数最多只有 <code>10 / 2 = 5</code> 轮。</p>
+<p>另外因为神职只有预言家和女巫，这时会有一个隐含胜利条件：如果 坏人阵营 人数多于 好人阵营 人数，好人必败。</p>
+<blockquote>
+<p>至于为什么，后面会分析</p>
+</blockquote>
+<p><strong>【发言次数 ≈ 3】</strong></p>
+<p>回想一下我们之前玩的时候，实际对局数很少能到 5 轮，一般第 3 ~ 4 轮游戏就结束了。</p>
+<p>换言之每人发言的次数平均不过 3 次左右。</p>
+<p>我们玩一局看似要花半小时很久，其实只是发言时间比较长导致的错觉。</p>
+<p>清楚对局轮数，会对发言的决策时机有很大影响。</p>
+<p>有很多人玩到第 3 轮还在隐藏身份担心暴露，表现的行为和身份格格不入，其实别人早就猜出你的身份了，只有你自己还在自欺欺人。</p>
+<p>为了掩饰身份错过许多极佳的决策点，甚至把有用的信息带到棺材里，那就得不偿失了。</p>
+<h2 id="0x50-好人阵营策略"><a href="#0x50-好人阵营策略" class="headerlink" title="0x50 好人阵营策略"></a>0x50 好人阵营策略</h2><p>接下来我们分析一下好人阵营应该怎么玩。</p>
+<p>好人阵营相对于坏人阵营而言，其实是处于不利的位置的：</p>
+<ul>
+<li>首先好人掌握的信息最少而且不准确</li>
+<li>其次好人没有先手优势</li>
+<li>其三好人的有效活动时间只有白天</li>
+</ul>
+<p>好人唯一的优势就是人数优势，他们只能通过白天的发言和投票去保持这个人数优势，维系对局进展。</p>
+<p>这个时候如何发言就很重要了。</p>
+<p>一个是前面提到的策略发言，要懂得如何隐藏或者获取更多信息。</p>
+<p>还需关注的，就是发言的顺序，尤其是上下位关系，经常会被忽略掉。</p>
+<p>因为先发言的人掌握信息是最少的，而且他不能反驳后发言的人的观点，因此排位越靠前的人会越沉默，而排位越靠后的人则会相对活跃。</p>
+<p>那么在信息缺乏的情况下，尤其是第 1 天，排位靠前的人如果想要提高自己的存活率，他应该怎么做呢？</p>
+<ul>
+<li>不要过早站队：在狼人杀里面第一印象很重要，因为身份概率分布过于复杂，许多玩家并不会深入推演你后面的行为是怎样的（可以联想一下前面的旅行者困境），那么在普通玩家的眼中，你的第一印象很可能就形成了你是好人还是坏人的身份，过早站队就会失去你后面塑造身份的主动权，可以再联想一下前面三国的例子，你在别人视角的信息越模糊，越有利于提高你的存活率。</li>
+<li>不要塑造神职的身份：还是可以联想前面三国的例子，狼神民好比曹孙刘，神对狼威胁最大，不是被投死就是被杀死，反正活不长。</li>
+<li>不要怼你的下家：在有一定信息的前提下，可以适当怼你的上家，拉拢你的下家</li>
+</ul>
+<hr>
+<p>但是狼人杀并不是一个防守游戏，因为狼每晚是固定杀 1 人的，通过谨慎发言所获得的存活率收益，会随着对局进行急速下滑，如果好人都追求存活率，最终结果是必败的。</p>
+<p>这个时候 神 和 民 就要思考自己的在阵营的作用是什么，最迟从第 2 轮对局开始就要调整策略了：</p>
+<ul>
+<li>神：收集身份信息（俗称带节奏） =&gt; 扩大阵营</li>
+<li>民：优先确保神存活（俗称挡刀）、其次确保自己存活 =&gt; 保持人数优势</li>
+</ul>
+<p>只要清楚自己的作用，后面的行动策略就应该围绕它进行。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/05.jpg"></p>
+<p>举个例子：</p>
+<p>假如你是 4 号预言家，你在在第 1 天晚上验到 1 号是狼，而且好人阵营都是聪明 和 理性 的，那你在想隐藏身份的情况下，应该怎么带节奏呢弄死 1 号呢？ </p>
+<hr>
+<p>你可以说 【1 号这次发言没有用人格担保，我怀疑他是狼】。</p>
+<p>这是一种没有理论依据的发言，在信息不明确的第 1 天说这种话，其实是不明智的。</p>
+<p>但如果好人阵营都是聪明和理性的，其他村民就有理由推测 4 号玩家有可能掌握了信息才会这样发言，进一步推测他有可能是预言家。</p>
+<p>既然好人能想到，那么坏人也能想到，如果这个预言家想要活下来，其他好人应该怎么办？</p>
+<p>可能有人想到女巫，没错，但是随着对局的进行，预言家会越来越危险，女巫的解药是保底用的。</p>
+<p>在对局最开始，村民应该尽可能避免解药被使用，这个时候村民就可以适当站出来挡刀：</p>
+<p>例如你是 6 号村民，这个时候就可以站出来说【我没有更多信息，但我是有身份的人】。</p>
+<p>这样说就可以转移狼对 4 号的注意力，因为在狼的视角，好人阵营只有 神和民 的区别。你既然有身份，那肯定是神，相对于 4 号模棱两可的身份，神对狼的威胁更大，因此你更容易成为狼的目标。</p>
+<blockquote>
+<p>不过这些发言并不是每次都有用的，是不是经常一起玩狼人杀、当前对局已有信息的多寡，都会让这些发言有不同的效果，不能照搬使用，这里这是提供了一个思路。</p>
+</blockquote>
+<h2 id="0x60-坏人阵营策略"><a href="#0x60-坏人阵营策略" class="headerlink" title="0x60 坏人阵营策略"></a>0x60 坏人阵营策略</h2><p>在狼人杀中好人是相对难玩的，因为信息少，而且缺乏主动权。</p>
+<p>而坏人阵营则相对会简单一些，开局信息多，而且有先手优势。</p>
+<p>严格来说，在这种 10 人局（4 狼 2 神 4 民）的配置下，两个神还都是没什么用的，如果不考虑什么听声辩位、微表情管理，狼的胜率是极高的。</p>
+<p>因为其实狼人的优势是很多的：</p>
+<ul>
+<li>信息多而精准</li>
+<li>有先手优势：好人阵营只能根据狼人的决策行动</li>
+<li>每轮对局可额外活动 1 次（晚上杀人）</li>
+<li>默认处于共谋状态</li>
+</ul>
+<p>我们如果以正常的方式去玩这个游戏，狼人完全可以在第 1 轮对局结束的时候就锁定胜局的。</p>
+<p>什么是正常的方式呢？ 就是大家都不应该在开局没有任何信息的情况下，给某些玩家套身份牌、或者做针对性的行动。</p>
+<blockquote>
+<p>例如有好几次，当某人是好人的时候，他第一天晚上就死了，这就是不正常的开局。<br>因为狼人们认为某人很会玩，威胁性很大，甚至大过神职，优先把某人先杀死，其实这样决策是不对的。<br>如果按这种逻辑推论，如果某人第 1 天早上还活着，是不是说明他就是狼呢？<br>况且从以往对局来看，有自刀行为的只有我而已，某人没有自刀的爱好。</p>
+</blockquote>
+<p>那么基于当前游戏角色配置的情况下，狼人如何在第 1 轮对局结束的时候就赢得游戏呢？</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/qian-chu-lang-ren-sha/06.jpg"></p>
+<p>要知道好人阵营唯一的优势就是人数，这是他们掌握白天投票主动权的关键，因为只要某人被投超过半数（不含半数），那么这个人就会死。</p>
+<p>那狼只要尽快消除人数差距，追平人数，使得好人阵营没有办法掌握白天投票的主动权，那么好人必败。</p>
+<p>因此狼人还有一条隐含的胜利方式： 只要某一天投票环节结束后，<code>坏人阵营人数 &gt;= 好人阵营人数</code>， 坏人必胜。</p>
+<p>既然要在第 1 天就锁定胜局，说明狼要想办法杀掉好人阵营里的 2 个人，而杀人时机只有 2 个：</p>
+<ul>
+<li>晚上点杀</li>
+<li>白天投票</li>
+</ul>
+<p>首晚 6 个好人身份不明，那是不是可以随机点杀呢？</p>
+<p>其实不是的。 6 个好人是有区别的，他们有发言顺序。</p>
+<p>顺位越靠后的人，在白天掌握的信息越多，他的发言越有分量，对狼人的威胁也就更大。</p>
+<p>因此<strong>首晚点杀最优决策是末位的好人</strong>，而不是在前面对局中看起来玩得最厉害的人。</p>
+<hr>
+<p>有人会问，那女巫救人怎么办？</p>
+<p>确实女巫救人就没办法第 1 天获胜了，正常继续玩就好。</p>
+<p>但是在身份不明的情况下，如果女巫不知道狼人的企图，他救人的概率是低于 50% 的。</p>
+<p>因为女巫会更倾向把解药留给自己或预言家，使得阵营利益最大化，毕竟把狼人自刀也考虑进来的话，首晚预言家被杀的几率只有 <code>1/10</code>，女巫是不会冒这个风险的。</p>
+<p>顺便一提女巫首晚杀人的几率也是趋近于 0 的：看似有 <code>4/9</code> 的几率杀掉 1 匹狼，但是误杀好人的几率会更高（<code>5/9</code>），再算上狼杀掉 1 人，首晚一旦误杀好人阵营人数直接被坏人阵营追平，好人失去白天投票的人数优势，直接落败，女巫是不敢冒这个风险的。</p>
+<hr>
+<p>回到正题，假设女巫首晚放弃救人，现在来到第 1 天的白天发言环节，两个阵营的人数是 <code>4:5</code> ，换言之，狼要做的就是拉拢好人阵营的 1 个人去投死 1 个好人。</p>
+<p>前面分析好人阵营的时候说过，在第 1 轮的时候，神职为了在后面获取更多信息，不会倾向自曝身份。</p>
+<p>所以狼最有拉拢效果的方式就是跳预言家，因为预言家可以查验身份，他说的话在村民的心中的置信度会更高。</p>
+<p>但是狼跳预言家之后，最担心就是真的预言家也跳出来，这样就会因此村民质疑。</p>
+<p>所以最适合跳预言家的是发言顺序排在末位的狼，因为末位狼身后的人会比他前面的人要少，真预言家跳出来的几率会更低。</p>
+<p>而且首晚点杀，之所以要杀掉末位好人，也是为了削减末位狼身后的人数。</p>
+<p>狼跳预言家之后，也不是随便指死一个好人的。</p>
+<p>优先考虑指死的是在前面发言过程中，起了争执的 2 个好人中的 1 个，因为另 1 个支持你的概率是很大的，只要拉拢到 1 个好人就成功。</p>
+<p>如果没有好人起争执，那么就选择排在首位的好人，因为这个人掌握的信息最少，他的身份在其他人的视角看来最模糊，所有人对他并不存在【第一印象】，一旦有关于他不好的言论，都会试着捅他一刀。</p>
+<p>而且因为他排在首位已经发过言了，并不能反驳末位狼的发言。</p>
+<p>在这个情况下，只要末位狼跳出来说【我是预言家，我昨晚验了 4 号的身份是狼，大家待会可以先把他投死，麻烦女巫晚上救我一下】，这句话在村民没有掌握任何信息的情况下，置信度是很高的。</p>
+<p>只要在投票时有 1 个村民被成功拉拢，加上 4 匹狼同时指认，他就必死无疑。</p>
+<p>于是在第 1 天投票结束后，双方阵营形成了 <code>4:4</code> 的人数分布，好人阵营已经失去投票主动权了。</p>
+<p>因为狼每天晚上会固定杀 1 人，女巫晚上只能二选一（救 1 人或毒 1 人），只要狼在白天都共谋投 1 人，好人阵营就没有任何手段杀掉狼，必败无疑。</p>
+<h2 id="0x70-后记"><a href="#0x70-后记" class="headerlink" title="0x70 后记"></a>0x70 后记</h2><p>以上就是全部内容，算是抛砖引玉，给不怎么会玩狼人杀的同学一点思路。</p>
+<p>上下两篇都集成到这个 PPT 内《<a href="./%E6%B7%B1%E5%85%A5%E6%B5%85%E5%87%BA%E7%8B%BC%E4%BA%BA%E6%9D%80%E2%80%94%E2%80%94%E5%8D%9A%E5%BC%88%E7%AF%87.pdf">深入浅出狼人杀——博弈篇</a>》，有兴趣的同学可以下载分享。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/qian-chu-lang-ren-sha/">https://exp-blog.com/algorithm/qian-chu-lang-ren-sha/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/qian-chu-lang-ren-sha/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fqian-chu-lang-ren-sha%2F&amp;body=%E6%B5%85%E5%87%BA%E7%8B%BC%E4%BA%BA%E6%9D%80%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fqian-chu-lang-ren-sha%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fqian-chu-lang-ren-sha%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%8B%BC%E4%BA%BA%E5%8D%9A%E5%BC%88"><span class="toc-text">0x10 狼人博弈</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E6%8E%A8%E6%BC%94%E8%BA%AB%E4%BB%BD%E6%A6%82%E7%8E%87"><span class="toc-text">0x20 推演身份概率</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E7%AD%96%E7%95%A5%E8%AF%AD%E8%A8%80"><span class="toc-text">0x30 策略语言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E9%9A%90%E5%90%AB%E6%95%B0%E6%8D%AE"><span class="toc-text">0x40 隐含数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%A5%BD%E4%BA%BA%E9%98%B5%E8%90%A5%E7%AD%96%E7%95%A5"><span class="toc-text">0x50 好人阵营策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E5%9D%8F%E4%BA%BA%E9%98%B5%E8%90%A5%E7%AD%96%E7%95%A5"><span class="toc-text">0x60 坏人阵营策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E5%90%8E%E8%AE%B0"><span class="toc-text">0x70 后记</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

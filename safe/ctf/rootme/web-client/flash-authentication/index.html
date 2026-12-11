@@ -1,0 +1,597 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>【Root-Me】 Flash - Authentication | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">【Root-Me】 Flash - Authentication</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/safe/ctf/rootme/web-client/flash-authentication/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/CTF/">CTF</a>
+      
+    </div>
+    <h1>【Root-Me】 Flash - Authentication</h1>
+    <p class="meta">EXP · 2019-02-06</p>
+    
+      <div class="prose" id="article-body"><h2 id="挑战题目"><a href="#挑战题目" class="headerlink" title="挑战题目"></a>挑战题目</h2><ul>
+<li>来源：<a target="_blank" rel="noopener" href="https://www.root-me.org/">Root-Me</a></li>
+<li>题型：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Client/">Web-Client</a></li>
+<li>题目：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Client/Flash-Authentication">Flash - Authentication</a></li>
+<li>分数：40 Points</li>
+</ul>
+<p>此题需要临时把浏览器对 Flash 限制关掉<strong>（完成后务必重新打开）</strong>。</p>
+<p>打开 <a target="_blank" rel="noopener" href="http://challenge01.root-me.org/web-client/ch20/ch20.html">http://challenge01.root-me.org/web-client/ch20/ch20.html</a> 页面，只有一个 flash 动画，里面只有 1、2、3、4 四个数字，通过点击数字猜测真正的密码：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/flash-authentication/imgs/00.png"></p>
+<h2 id="解题过程"><a href="#解题过程" class="headerlink" title="解题过程"></a>解题过程</h2><p>推理题。没错，这题的答案我是推理出来的。</p>
+<p>通过连续输入某同一个数字测试发现，输入的规律如下：</p>
+<ul>
+<li>最多输入 6 个数字，就会自动触发密码校验</li>
+<li>数字 1、2、3 是有效输入</li>
+<li>数字 4 从输入手感上像一个操作符</li>
+</ul>
+<p>查看网页源码，可以发现在最后面隐藏了一段 JS 代码， 其作用是判断 Flash 的输出值是否等于 <code>dbbcd6ee441aa6d2889e6e3cae6adebe</code> ，很明显，只要我们输入某组数字得到这个值，那么这组数字就是最终密码。换言之，我们最终目标是反推 <code>dbbcd6ee441aa6d2889e6e3cae6adebe</code> 对应的输入值。</p>
+<p>不难发现 <code>dbbcd6ee441aa6d2889e6e3cae6adebe</code> 很像一个 MD5 码，使用 <a target="_blank" rel="noopener" href="https://www.md5online.org/md5-decrypt.html">MD5Online</a> 进行解码，果然得到 6 个十六进制数 <code>41 41 95 51 95 AA</code> 。</p>
+<p>只要对这段 JS 代码增加一个断点进行 DEBUG，可以在每次输入数字后，得到其对应的 MD5输出。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/flash-authentication/imgs/01.png"></p>
+<p>然后再使用 MD5 解码平台（即彩虹表，如 <a target="_blank" rel="noopener" href="https://www.md5online.org/md5-decrypt.html">MD5Online</a> ）对每一次 DEBUG 得到的输出进行解码，最终我记录了这样的一个表（注意某些 MD5 码因为未被录入到彩虹表，无法解码，所以某些组合无法进行记录）：</p>
+<table>
+<thead>
+<tr>
+<th align="right">Flash输入</th>
+<th align="center">有效输入长度</th>
+<th align="center">DEBUG得到的Flash输出（MD5码）</th>
+<th align="left">MD5解码（Hex）</th>
+<th align="center">输出长度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">111111</td>
+<td align="center">6</td>
+<td align="center">fb86fbf268caac98db28f43acf074761</td>
+<td align="left">BA BA BA BA BA BA</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">14111111</td>
+<td align="center">6.5</td>
+<td align="center">ebf17f28a242305db18bb9fbc69117c0</td>
+<td align="left">BA BA BA BA BA BA A</td>
+<td align="center">13</td>
+</tr>
+<tr>
+<td align="right">141411111</td>
+<td align="center">6</td>
+<td align="center">c730a2449b24b5e5f0eb85d475b69338</td>
+<td align="left">BA BA BA BA BA AA</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">144111111</td>
+<td align="center">6.5</td>
+<td align="center">ebf17f28a242305db18bb9fbc69117c0</td>
+<td align="left">BA BA BA BA BA BA A</td>
+<td align="center">13</td>
+</tr>
+<tr>
+<td align="right">1444111111</td>
+<td align="center">6.5</td>
+<td align="center">ebf17f28a242305db18bb9fbc69117c0</td>
+<td align="left">BA BA BA BA BA BA A</td>
+<td align="center">13</td>
+</tr>
+<tr>
+<td align="right">4111111</td>
+<td align="center">6</td>
+<td align="center">fb86fbf268caac98db28f43acf074761</td>
+<td align="left">BA BA BA BA BA BA</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">44111111</td>
+<td align="center">6</td>
+<td align="center">fb86fbf268caac98db28f43acf074761</td>
+<td align="left">BA BA BA BA BA BA</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">222222</td>
+<td align="center">6</td>
+<td align="center">35e479a04fc03bb46654894acf742eea</td>
+<td align="left">41 41 41 41 41 41</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">24222222</td>
+<td align="center">6.5</td>
+<td align="center">5aadf0f50aede2610eeb761bf3d52ea9</td>
+<td align="left">41 41 41 41 41 41 1</td>
+<td align="center">13</td>
+</tr>
+<tr>
+<td align="right">333333</td>
+<td align="center">6</td>
+<td align="center">7e137ba035238babe49ef64259e26513</td>
+<td align="left">95 95 95 95 95 95</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">123321</td>
+<td align="center">6</td>
+<td align="center">3f25d525a24dad071f17b93a2e1896d2</td>
+<td align="left">BA 41 95 95 41 BA</td>
+<td align="center">12</td>
+</tr>
+<tr>
+<td align="right">123123</td>
+<td align="center">6</td>
+<td align="center">4fc9d8d098b30fd9e3a1f8042b7f38c7</td>
+<td align="left">95 41 BA 95 41 BA</td>
+<td align="center">12</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>用于分析的输入的数字组合，只能使用 MD5 解码平台已收录的组合，因此无法直接穷举得到任意数字组合的 MD5 解码后的十六进制串。</p>
+</blockquote>
+<p>通过分析输入和输出，可以得到这样的规律：</p>
+<ul>
+<li>输入 <code>数字1</code> 会得到十六进制输出 <code>BA</code></li>
+<li>输入 <code>数字2</code> 会得到十六进制输出 <code>41</code></li>
+<li>输入 <code>数字3</code> 会得到十六进制输出 <code>95</code></li>
+<li>改变的是输入头部，输出变化的位置是尾部，说明输出是输入的逆序</li>
+<li><code>数字4</code> 会与前一个数字进行某种运算，改变其十六进制输出</li>
+<li><code>数字4</code> 前面如果没有其他数字，相当于没有 <code>数字4</code> （即一开始就输入数字 4 是没意义的）</li>
+<li>连续输入 <code>数字4</code>，等价于一个 <code>数字4</code></li>
+<li>输出长度默认是 12 ，当输入中存在的 <code>数字4</code> 为奇数个时（连续的 <code>数字4</code> 看成一个），输出长度会突破到 13</li>
+<li>输入 <code>数字14</code> 会得到十六进制输出 <code>A</code></li>
+<li>输入 <code>数字1414</code> 会得到十六进制输出 <code>AA</code></li>
+<li>输入 <code>数字24</code> 会得到十六进制输出 <code>1</code></li>
+</ul>
+<p>由于最终的目标输出是 <code>41 41 95 51 95 AA</code>，根据此规律已经可以知道对应的输入数字串是 <code>2 2 3 ? 3 1414</code> 。</p>
+<p>又由于输入和输出顺序是相反的，逆转输入数字串顺序得到 <code>1414 3 ? 3 2 2</code> 。</p>
+<p>现在剩下的问题是：输出中的十六进制 <code>51</code> 应该对应输入的 <code>?</code> 是什么。 到这里开始只能靠脑洞联想，幸好组合情况不多。</p>
+<p>从现象上看， <code>数字4</code> 的功能是截取前一个数字的十六进制数的 【低位】 ，而当 【低位】 有两个时，在输出中又会自动合并成一个完整的十六进制数，不然无法解释输出的十六进制位数的变化情况，因此我又有以下猜测：</p>
+<ul>
+<li>（已知）输入 <code>数字14</code> 会得到十六进制输出 <code>A</code></li>
+<li>（已知）输入 <code>数字1414</code> 会得到十六进制输出 <code>AA</code></li>
+<li>（已知）输入 <code>数字24</code> 会得到十六进制输出 <code>1</code></li>
+<li>（推测）输入 <code>数字2424</code> 会得到十六进制输出 <code>11</code></li>
+<li>（推测）输入 <code>数字34</code> 会得到十六进制输出 <code>5</code></li>
+<li>（推测）输入 <code>数字3434</code> 会得到十六进制输出 <code>55</code></li>
+<li>（猜测）实际上 <code>数字14</code> = <code>A</code>，<code>数字24</code> = <code>1</code>，<code>数字34</code> = <code>5</code></li>
+<li>（猜测）因有顺逆序逻辑（但不清楚影响全局还是局部），输入 <code>数字2434</code> 或 <code>数字3424</code> 会得到十六进制输出 <code>51</code></li>
+</ul>
+<p>至此可推测，真正的密码只有两种可能： <code>1414 3 2434 3 2 2</code> 或 <code>1414 3 3424 3 2 2</code> 。</p>
+<p>输入测试发现，前者 <code>141432434322</code> 就是正确答案，完成挑战！</p>
+<blockquote>
+<p>其实这种解法有点取巧，因为刚好真正的密码组合比较简单而已，若是更复杂一点就会因为可能性过多而无法推测了。这题更靠谱的解法是反编译 Flash 的源码进行分析：可以下载题中的 Flash 得到 <a href="./RootMe.swf.zip"><code>RootMe.swf</code></a> 文件，然后使用 SWF 反编译工具 <a target="_blank" rel="noopener" href="https://github.com/jindrapetrik/jpexs-decompiler/releases">jpexs-decompiler</a> 查看其源码进行加密原理分析，具体分析步骤见 <a target="_blank" rel="noopener" href="https://offsecresearch.com/blog/2017/03/flash-authentication-brigandage/">这里</a> （注意里面部分截图的说明是错的，例如 XOR 的原理，参考下思路就好） 。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-client/flash-authentication/imgs/02.png"></p>
+<h2 id="答案下载"><a href="#答案下载" class="headerlink" title="答案下载"></a>答案下载</h2><ul>
+<li>payload: <a href="#">无</a></li>
+<li>flag: <a href="./flagzip">下载</a></li>
+</ul>
+<blockquote>
+<p>flag 下载后的 flagzip 的文件需要手动更改后缀为 <code>*.zip</code>，然后解压即可（为了避免直接刷答案）</p>
+</blockquote>
+<h2 id="配套-PPT"><a href="#配套-PPT" class="headerlink" title="配套 PPT"></a>配套 PPT</h2><p>《[<a target="_blank" rel="noopener" href="https://docs.google.com/presentation/d/e/2PACX-1vQmpph0Wrvgf53x8gPIwSfi43XwT--GvOiMEckNLYF0P39QhzLNFtI05pnjXSixSaJoZC0iqajnZWMS/pub?start=false&amp;loop=false&amp;delayms=3000">[CTF 解题报告] Flash - Authentication.pptx</a>》</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/safe/ctf/rootme/web-client/flash-authentication/">https://exp-blog.com/safe/ctf/rootme/web-client/flash-authentication/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/safe/ctf/rootme/web-client/flash-authentication/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fflash-authentication%2F&amp;body=%E3%80%90Root-Me%E3%80%91%20Flash%20-%20Authentication%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fflash-authentication%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fsafe%2Fctf%2Frootme%2Fweb-client%2Fflash-authentication%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%91%E6%88%98%E9%A2%98%E7%9B%AE"><span class="toc-text">挑战题目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="toc-text">解题过程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%94%E6%A1%88%E4%B8%8B%E8%BD%BD"><span class="toc-text">答案下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E5%A5%97-PPT"><span class="toc-text">配套 PPT</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

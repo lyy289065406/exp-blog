@@ -1,0 +1,734 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>弹无虚发？视觉 AI 杀疯了！ | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">弹无虚发？视觉 AI 杀疯了！</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>弹无虚发？视觉 AI 杀疯了！</h1>
+    <p class="meta">EXP · 2022-05-04</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-配套讲解视频"><a href="#0x00-配套讲解视频" class="headerlink" title="0x00 配套讲解视频"></a>0x00 配套讲解视频</h2><blockquote>
+<p>视频内容与下文基本一致，按需食用（因需遵守本地法律法规，视频在 <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=J2u1CMmaLQo">Youtube</a> 上有限公开）</p>
+</blockquote>
+<iframe width="800" height="600" src="https://www.youtube.com/embed/J2u1CMmaLQo" title="弹无虚发？视觉 AI 杀疯了！" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+<p>配套资料：</p>
+<ul>
+<li>PPT : 《<a href="./%E5%BC%B9%E6%97%A0%E8%99%9A%E5%8F%91%EF%BC%9F%E8%A7%86%E8%A7%89%20AI%20%E6%9D%80%E7%96%AF%E4%BA%86%EF%BC%81.pdf">弹无虚发？视觉 AI 杀疯了！</a>》</li>
+<li>成品: 《<a target="_blank" rel="noopener" href="https://youtu.be/JTz827S-fow">视觉 AI : 多平台实机演示视频</a>》（因需遵守本地法律法规，视频在 <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=JTz827S-fow">Youtube</a> 上有限公开）</li>
+<li>源码: <a target="_blank" rel="noopener" href="https://github.com/Visuals-AI/AI-visual-training-cheater">Github: AI-visual-training-cheater</a> （因需遵守本地法律法规，源码暂不公开）</li>
+</ul>
+<hr>
+<h2 id="0x10-声明"><a href="#0x10-声明" class="headerlink" title="0x10 声明"></a>0x10 声明</h2><p>本文会抛砖引玉地浅谈视觉 AI 的原理，但这并非是教大家如何制作外挂，而是希望可以针对性地提供一些反制视觉 AI 的思路。</p>
+<p>所以在这里先严正声明：</p>
+<ul>
+<li>本人坚决<strong>反对使用任何形式的游戏辅助</strong>去破坏游戏的公平性</li>
+<li>贩卖游戏外挂，<strong>是涉嫌严重的违法犯罪行为</strong></li>
+</ul>
+<p>我仅仅是出于学习目的才研究这个主题，希望大家千万不要铤而走险以身试法。</p>
+<h2 id="0x20-背景"><a href="#0x20-背景" class="headerlink" title="0x20 背景"></a>0x20 背景</h2><p>大概去年（2021）年中的时候，有一个外挂团队制作了一款名为 User Vision Pro 的视觉 AI 软件，并且在 <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=S36BMeWVMDY">Youtube</a> 发布了一个宣传视频，视频的内容主要是针对<a target="_blank" rel="noopener" href="https://www.callofduty.com/cn/zh/">使命召唤</a>的 AI 自瞄辅助，而且号称是世界第一的、跨平台的 “无法检测” 和 “无法封禁” 的 AI 外挂。</p>
+<iframe width="800" height="600" src="https://www.youtube.com/embed/S36BMeWVMDY" title="Demo : User Vision Pro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<p>这个视频刚出没多久，原作者就被<a target="_blank" rel="noopener" href="https://www.activision.com/">动视</a>请去喝茶了，回来之后就宣布 “不干了”（其实黑市还在卖），相关的宣传视频也被要求全部下架。</p>
+<blockquote>
+<p>目前只能从 <a target="_blank" rel="noopener" href="https://twitter.com/">Twitter</a> 的 <a target="_blank" rel="noopener" href="https://twitter.com/AntiCheatPD">@Anti-Cheat Police Department</a>（反作弊警察局） 找到<a target="_blank" rel="noopener" href="https://twitter.com/anticheatpd/status/1412024189561851904">这段视频的存档</a>。</p>
+</blockquote>
+<h2 id="0x30-现状"><a href="#0x30-现状" class="headerlink" title="0x30 现状"></a>0x30 现状</h2><p>到现在（2022）已经时隔一年了，不难发现<strong>国内外各种模仿视觉 AI 的外挂层出不穷</strong>，可以说最初的 User Vision Pro 彻底打开了潘多拉魔盒。</p>
+<p>再回想起当时动视的反应这么迅速，确实是有其先见之明。</p>
+<h2 id="0x40-特点"><a href="#0x40-特点" class="headerlink" title="0x40 特点"></a>0x40 特点</h2><p>视觉 AI 外挂之所以刚出现就能引起轩然大波，主要还是因为它跟传统的外挂不一样：</p>
+<table>
+<thead>
+<tr>
+<th align="center">-</th>
+<th align="left">运行模式</th>
+<th align="left">作弊手段</th>
+<th align="left">操作反馈</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">传统外挂</td>
+<td align="left">一般需要依附于游戏进程运行</td>
+<td align="left">篡改游戏的内存或者文件数据</td>
+<td align="left">向服务器发送作弊指令，例如子弹追踪、穿墙、透视等<br>（在游戏的规则之外）</td>
+</tr>
+<tr>
+<td align="center">视觉 AI</td>
+<td align="left">完全独立于游戏之外运行</td>
+<td align="left">纯粹分析游戏画面</td>
+<td align="left">交互方式和的范围和人类一样<br>（在游戏的规则之内）</td>
+</tr>
+</tbody></table>
+<p>所以从理论上来说，在没有针对 AI 外挂的对抗手段之前，传统的反外挂程序确实没法检测和封禁 AI 外挂。</p>
+<p>但理论终究是理论，实际上视觉 AI 外挂的效果到底是不是真的如此变态呢？</p>
+<h2 id="0x50-视觉-AI-原理"><a href="#0x50-视觉-AI-原理" class="headerlink" title="0x50 视觉 AI 原理"></a>0x50 视觉 AI 原理</h2><p>其实前面演示的 AI 外挂的思路并不复杂，我很快就依葫芦画瓢写了一个 MVP 框架，下面是在 CSGO 靶场测试的实机演示：</p>
+<iframe width="800" height="600" src="https://www.youtube.com/embed/Rbe4Q8XP7KE" title="Demo : CSGO" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<blockquote>
+<p>左边是 AI 在分析的画面，右边就是实际操作，基本是枪枪爆头。</p>
+</blockquote>
+<p>现在就从我的代码框架开始，去分析整个视觉 AI 的逻辑：</p>
+<ol>
+<li>截取游戏帧（当前画面）</li>
+<li>把游戏帧送入视觉 AI</li>
+<li>分析游戏帧中的人体姿态、识别预设部位的坐标</li>
+<li>自动移动准星到目标坐标并射击</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/08.jpg"></p>
+<h3 id="0x51-截取游戏帧"><a href="#0x51-截取游戏帧" class="headerlink" title="0x51 截取游戏帧"></a>0x51 截取游戏帧</h3><p>第一步，截取游戏帧，这个其实一般的第三方库都可以实现，例如开源视觉库 <a target="_blank" rel="noopener" href="https://opencv.org/">OpenCV</a> 。</p>
+<p>同时为了降低之后视觉 AI 分析游戏帧时给显卡带来的压力，我在实现时只截取准星附近一定范围内的游戏画面，而且只有当我按住键盘 <code>Alt</code> 时才会触发（类似人工识别关键帧）。</p>
+<p>具体的原因可以通过这张图片大概讲解一下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/01.jpg"></p>
+<p>其实 FPS 游戏很多帧画面都是没人的，尤其像吃鸡（<a target="_blank" rel="noopener" href="https://na.battlegrounds.pubg.com/">绝地求生 PUBG</a>），有一大半时间都在跑图，即使有敌人也是相对集中于视野的中心。</p>
+<p>即准星附近敌人是要优先处理的，越在外围的敌人、处理优先级越低，所以我们只需要让 AI 分析中心画面的若干关键帧即可，这样做可以大大降低 AI 检测带来的延迟。</p>
+<p>同时分析的图片越接近人体的大小，精度就越高。</p>
+<blockquote>
+<p>当 AI 程序和游戏都跑在同一台机器上的时候，这种优化会特别明显。</p>
+</blockquote>
+<h3 id="0x51-把游戏帧送入视觉-AI"><a href="#0x51-把游戏帧送入视觉-AI" class="headerlink" title="0x51 把游戏帧送入视觉 AI"></a>0x51 把游戏帧送入视觉 AI</h3><p>第二步，把游戏帧送入视觉 AI，这里需要购置一个硬件设备：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/339430637">视频采集卡</a>。</p>
+<p>如果有做过直播推流的同学可能会比较熟悉这个东西，它就是把电脑、或者手机、掌机主机画面等等同步串流到另一台电脑上的一个硬件设备。</p>
+<p>没用过视频采集卡的同学可能不知道是这是什么，这里画了一个示意图给大家大概了解一下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/03.jpg"></p>
+<p>那为什么需要视频采集卡呢？ </p>
+<p>因为如果要一边玩游戏、一边录屏推流，显卡就要分出一部分算力去做游戏渲染之外的事情。</p>
+<p>若显卡性能不太好，直接表现出来的效果就是游戏画面会掉帧。</p>
+<p>而视频采集卡最重要的作用就是<strong>把录屏推流的工作交给另一台电脑去执行</strong>，原本的电脑就专心渲染游戏即可。</p>
+<p>类比到视觉 AI，它对显卡算力的消耗，相比录屏推流有过之而无不及。</p>
+<p>因为视觉 AI 分析画面的过程，其实就是<strong>模型推理</strong>的过程，模型推理不像模型训练：</p>
+<ul>
+<li>训练的时候显卡性能低一点没所谓，大不了等长一点时间</li>
+<li>而<strong>模型推理</strong>是有硬指标规定的：人眼识别连续画面的最低帧数是 <code>24 FPS</code>，一般要求游戏运行时至少保持在 <code>30 FPS</code> 以上，那么神经网络一次推理的时间就不能大于 <code>33 ms</code> （<code>1s = 1000 ms</code>， <code>1000 ms / 30 F = 33 ms</code>），太慢就会让人感觉到掉帧。尤其是在没有视频采集卡的情况下，显卡就要在渲染游戏的基础上、去跑视觉 AI 推理，这对显卡的要求是非常高的。</li>
+</ul>
+<blockquote>
+<p>我的 <a target="_blank" rel="noopener" href="https://www.nvidia.cn/geforce/graphics-cards/rtx-2080-ti/">RTX 2080 Ti</a> 就是这样报废了 … T^T</p>
+</blockquote>
+<p>视频采集卡的另一个作用就是<strong>跨（游戏）平台</strong>，比如你用手机玩<a target="_blank" rel="noopener" href="https://na.battlegrounds.pubg.com/">吃鸡</a>，或者用 PS4 玩 <a target="_blank" rel="noopener" href="https://www.rockstargames.com/zh/gta-v">GTA</a>，这些游戏平台是没法直接跑视觉 AI 的，但是把画面串流到电脑上，就可以利用视觉 AI 分析画面了。</p>
+<h3 id="0x53-分析游戏帧中的人体姿态-amp-坐标"><a href="#0x53-分析游戏帧中的人体姿态-amp-坐标" class="headerlink" title="0x53 分析游戏帧中的人体姿态 &amp; 坐标"></a>0x53 分析游戏帧中的人体姿态 &amp; 坐标</h3><p>第三步，也是最核心的，利用视觉 AI 分析游戏帧。</p>
+<p>在 User Vision Pro 的 Demo 中，很明显是使用了<a target="_blank" rel="noopener" href="https://www.jianshu.com/p/8c0e0d19399b"><strong>基于方框的目标检测算法</strong></a>。</p>
+<p>其实像这种需要定位人体部位的游戏场景，除了方框之外还有很多选择，这里提供几个开箱即用的开源框架：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://github.com/CMU-Perceptual-Computing-Lab/openpose">OpenPose</a>: 第一代联合检测人体/面部/手部/足部的实时多人姿态估计框架</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/open-mmlab/mmpose">MMPose</a>: 基于 PyTorch 的姿态估计算法库</li>
+<li><a target="_blank" rel="noopener" href="https://github.com/google/mediapipe">MediaPipe</a>: 跨平台的多媒体机器学习模型应用框架</li>
+</ul>
+<p>这些框架提供了已经训练好的人体姿态模型数据，不需要自己做模型训练（但精度就因环境而异了）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/04.gif"></p>
+<p>另外目前用于定位人体部位的、比较常用的姿态模型是 BODY25 ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/BODY_25.jpg"></p>
+<p>这个模型还提供了<strong>面部/手部/足部</strong>特征点，但是可以不管它，毕竟在 FPS 游戏中并不需要对敌人做人脸识别，也不需要手势识别，我们只需要知道他的头在哪就可以了。</p>
+<p>但是有可能敌人会被掩体遮挡，以防万一，实际上我的代码用了三个位置坐标，哪里露出来打哪里：</p>
+<ul>
+<li>头（KeyPoint: 0）</li>
+<li>躯干（KeyPoint: 1）</li>
+<li>屁股（KeyPoint: 8）</li>
+</ul>
+<p>但是现成的模型框架的数据基本都是用现实世界的图像去训练的，直接应用在游戏环境上，精度还是不够高。</p>
+<p>所以要想提高精度的话，必须要<strong>自己训练模型数据</strong>，即做一下迁移学习、往游戏世界里去训练一下：一般准备三四百张游戏图像、进行人工<a target="_blank" rel="noopener" href="https://jameslahm.github.io/labelme/">数据标注</a> 后喂给神经网络学习就可以了。</p>
+<blockquote>
+<p>用游戏视频亦可训练，但需要抽取关键帧后再进行<a target="_blank" rel="noopener" href="https://jameslahm.github.io/labelme/">数据标注</a>，标注方法此处不做展开</p>
+</blockquote>
+<h3 id="0x54-自动移动准星到目标坐标并射击"><a href="#0x54-自动移动准星到目标坐标并射击" class="headerlink" title="0x54 自动移动准星到目标坐标并射击"></a>0x54 自动移动准星到目标坐标并射击</h3><p>最后一步，要根据视觉 AI 的分析结果，把准星移动到目标位置（其实就是要想办法把输入送进去游戏）。</p>
+<p>如果只是纯粹在 PC 平台上面，有键鼠就够了，甚至可能连键鼠都不需要。</p>
+<p>如果是跨平台，则需要借助输入控制器，例如这两款：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.consoletuner.com/products/titan-two/">Titan Two</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cronusmax.com/">Cronus Zen</a></li>
+</ul>
+<p>这里有输入控制器大概的接线图（知道一下就可以了）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/05.jpg"></p>
+<p>输入控制器主要是用来适配其他平台的输入的，例如手机是没有输入设备的、或者希望把 PS4 手柄映射到键鼠，都可以借助输入控制器。</p>
+<p>当然了，用输入控制器最终的目的不是为了做键位映射，而是为了从<strong>驱动层</strong>往游戏里输送 AI 的信号，去模拟键鼠操作。</p>
+<p>这里录制了通过写入驱动实现自动移动准星追踪敌人的片段：</p>
+<iframe width="800" height="600" src="https://www.youtube.com/embed/sFPoVhtGE0k" title="Demo: Input By Driver" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<h2 id="0x60-成品演示"><a href="#0x60-成品演示" class="headerlink" title="0x60 成品演示"></a>0x60 成品演示</h2><p>通过前面 4 步，我相信大部分人都了解了视觉 AI 是如何工作的，现在来看一下最终的完成效果（因需遵守本地法律法规，视频在 <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=JTz827S-fow">Youtube</a> 上有限公开）：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1JL2RY5EtV" width="100%" height="460" title="视觉 AI Demo : OpenPose 人体姿态识别" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe width="800" height="600" src="https://www.youtube.com/embed/JTz827S-fow" title="视觉 AI : 多平台实机演示视频" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+<blockquote>
+<p>视频的风格我是山寨 User Vision Pro 的，但这并不重要</p>
+</blockquote>
+<p>有了实现依据，现在就可以真正地分析一下：</p>
+<ul>
+<li>视觉 AI 有什么优缺点</li>
+<li>如何针对性地进行反制</li>
+</ul>
+<h2 id="0x70-优点"><a href="#0x70-优点" class="headerlink" title="0x70 优点"></a>0x70 优点</h2><p>此前 B 站有个 UP 主已经总结出了视觉 AI 几个特点，这里借鉴了一下：</p>
+<p><strong>【通用性好】</strong></p>
+<p>刚刚的演示视频中出现了 3 个 FPS 游戏，我没改过一行代码就全跑下来了。</p>
+<p>这是因为视觉 AI “看” 游戏的方式和人一样，都是识别画面作出反应的，这就意味着它可以攻陷大部分的 FPS 游戏平台。</p>
+<p><strong>【精准度高】</strong></p>
+<p>计算机比较擅长处理低级信息，在这种定位人体部位的事情上，AI 从识别头部到移动鼠标压根花不了几毫秒。</p>
+<p>而人体反射弧相对而言就太长了，就算专业的电竞玩家，反应速度和精度也比不过计算机。</p>
+<p>能影响计算机反应的因素只有 IO，但影响人类反应的因素则有无数的可能。</p>
+<p><strong>【隐蔽性强】</strong></p>
+<p>视觉 AI “看” 游戏的方式和人一样，它不需要读取内存再修改数据（绕过了传统反作弊程序检测的必要条件）。</p>
+<p>换言之，AI 是完全游离在游戏数据之外进行作弊的。这好像就是三维的人在看二维的蚂蚁 —— 对传统反作弊程序而言简直就是降维打击。</p>
+<h2 id="0x80-缺点"><a href="#0x80-缺点" class="headerlink" title="0x80 缺点"></a>0x80 缺点</h2><p>所以有人就说，视觉 AI 的出现是 FPS 游戏世界的末日。</p>
+<p>但是经我这么一整套地把视觉 AI 外挂套复原出来，其实还真未必是末日，毕竟凡事都有两面，有好必有坏：</p>
+<p><strong>【流行性差】</strong></p>
+<p>要搭建这样的一套视觉 AI，光是硬件成本就高的离谱：</p>
+<ul>
+<li>低档的显卡都无法跑视觉 AI，中高档的显卡在至少要 8000</li>
+<li>视频采集卡最低 200（不然掉帧很明显）</li>
+<li>输入控制器最低 650（不跨平台可选）</li>
+</ul>
+<p>硬件一套下来差不多 1W 。</p>
+<p>而且深度学习这类的程序，目前还是科研为主，少数可以商用，远远还没普及到民用的程度，因而它对硬件的型号版本要求极其严格，尤其是显卡。</p>
+<p>它不像其他 APP 一样，给个安装包就能到处用了，典型如 <a target="_blank" rel="noopener" href="https://github.com/CMU-Perceptual-Computing-Lab/openpose">OpenPose</a>，它必须依赖当前的硬件环境重新编译安装才能运行。</p>
+<blockquote>
+<p>User Vision Pro 在国外的黑市还能交易，可是购买的人都因为安装极为繁琐而怨声载道。</p>
+</blockquote>
+<p><strong>【局限性高】</strong></p>
+<p>视觉 AI 的高精准度是基于很多限制条件的前提下才成立的：</p>
+<ul>
+<li>视觉 AI 看不到画面外有没有人，即使有枪声也不会做出任何反应</li>
+<li>中远距离也会导致识别效果变差，甚至完全识别不了（所以我录制的演示视频基本都是倍镜不离手）</li>
+<li>视觉 AI 也不会通过武器的射程、弹道等因素做瞄准的调整</li>
+</ul>
+<p>换言之，单一的视觉 AI 缺乏对高层次信息的演绎归纳能力，而这恰恰是人脑所擅长的东西。</p>
+<p><strong>【有迹可循】</strong></p>
+<p>视觉 AI 隐蔽性其实不强，我们都被表象迷惑了。</p>
+<p>主要问题就出在视觉 AI 采用的是游戏规则之内的输入方式，这也是我们可以最简单地识别它的途径。</p>
+<h2 id="0x90-游戏输入原理"><a href="#0x90-游戏输入原理" class="headerlink" title="0x90 游戏输入原理"></a>0x90 游戏输入原理</h2><p>为了能反制视觉 AI，这里先了解一下游戏输入的大概原理：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/06.jpg"></p>
+<p>Intel 把 CPU 的特权等级由高到低划分分为 R0 ~ R3 四个等级， 而 Windows 只用了两个等级，</p>
+<ul>
+<li>内核层 R0: 这层只给操作系统的程序运行，设备驱动就运行在 R0</li>
+<li>应用层 R3: 这层任何人的程序都可以运行，游戏就运行在 R3</li>
+</ul>
+<blockquote>
+<p>此外 R0 还提供的一个接口 <code>win32api</code> 让 R3 可以调用 R0 的部分功能</p>
+</blockquote>
+<h3 id="0x91-消息队列"><a href="#0x91-消息队列" class="headerlink" title="0x91 消息队列"></a>0x91 消息队列</h3><p>每个应用程序在启动的时候，Windows 都会为其分配一个专属的消息队列。</p>
+<p>在 DirectX 诞生之前，游戏获取输入的方式就是通过消息队列：键鼠通过驱动程序往队列里面写，游戏从队列里面读。</p>
+<p>这个时候外挂要模拟键鼠的输入其实就很简单了，只需要从 R3 层模拟一个按键消息送到队列就可以了。</p>
+<h3 id="0x92-DirectInput"><a href="#0x92-DirectInput" class="headerlink" title="0x92 DirectInput"></a>0x92 DirectInput</h3><p>可是因为有些游戏对实时性控制的要求比较高，而消息队列不仅仅有键鼠的输入消息，导致操作会存在延迟。</p>
+<p>于是 DirectX 就创造了 DirectInput 的输入方式 —— 直接与键鼠打交道，从此消息队列就被大部分游戏屏蔽了。</p>
+<h3 id="0x93-模拟游戏输入"><a href="#0x93-模拟游戏输入" class="headerlink" title="0x93 模拟游戏输入"></a>0x93 模拟游戏输入</h3><p>DirectInput 出现之后，在 R3 要模拟一个输入信号，就必须要经过 R0 才能送进游戏里。</p>
+<p>一般而言有两种方法：</p>
+<ol>
+<li>通过 <code>win32api</code> 调用 R0 的接口（简单但容易被针对）</li>
+<li>驱动开发（终极魔法）：</li>
+</ol>
+<p>要知道在 Windows 的分层驱动模型中，一个物理设备对应着一个驱动程序，一个驱动程序可以注册多个设备对象，每个设备对象会指向下一个设备对象，形成一条设备链。</p>
+<p>应用程序与驱动程序通信时，应用程序会发出 I/O 请求，操作系统将 I/O 请求转化为相应的 IRP 数据包，这个 IRP 会在设备链中依次流转处理。</p>
+<p>此时就可以在<strong>设备链的末端</strong>创建一个自定义设备，当 IRP 流转过来时，对其进行篡改： <strong>改变鼠标视觉 AI 识别到人物头部坐标</strong>。</p>
+<h2 id="0xA0-反制"><a href="#0xA0-反制" class="headerlink" title="0xA0 反制"></a>0xA0 反制</h2><p>由于视觉 AI 必须在游戏规则之内模拟输入指令，因此输入方式离不开上述的范围。</p>
+<p>只要沿着其必经之路，就可以对其进行有效的反制。</p>
+<p><strong>【游戏厂商】</strong></p>
+<ul>
+<li>在游戏中屏蔽所有 R3 的输入： DirectX 已经可以同时屏蔽消息队列和 <code>win32api</code> 了</li>
+<li>针对 R0 的设备链做一个设备白名单（魔法 vs 魔法）： 现在各大游戏厂商一直对输入控制器都是睁一只眼闭一只眼，如果视觉 AI 真的触碰到底线，只要搞一个白名单，就能 100% 杜绝这类型的外挂。</li>
+</ul>
+<p><strong>【玩家】</strong></p>
+<ul>
+<li>迅速找掩体撤后，拉开距离</li>
+<li>若不能拉开距离就尽量绕后，离开敌人的画面范围</li>
+<li>直接打死然后举报</li>
+</ul>
+<blockquote>
+<p>视觉 AI 无非就是一个反应快一点的 聋子 + 近视眼</p>
+</blockquote>
+<h2 id="0xB0-写在最后"><a href="#0xB0-写在最后" class="headerlink" title="0xB0 写在最后"></a>0xB0 写在最后</h2><p>前面的内容其实只有一个大概的思路，真要深入进去细节，内容还是很多的（我差不多研究了半年）。</p>
+<p>所以这篇文章没教过大家什么东西，你要是从这里学到了什么，完全是你自己领悟的。</p>
+<p>我的程序源码也会永远封存，不会让它外传。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/07.jpg"></p>
+<blockquote>
+<p>最后忠告大家：千万不要制作、出售外挂，不然后果很严重，切勿面向监狱编程！</p>
+</blockquote>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>《<a href="https://exp-blog.com/deeplearn/openpose-bian-yi-zhi-yin/">OpenPose 编译指引</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/113635317">基于深度学习的目标检测技术演进：R-CNN、Fast R-CNN、Faster R-CNN、YOLO</a>》</li>
+</ul>
+<details>
+<summary><b>更多资料</b></summary>
+<br>
+
+<h3 id="0xF1-OpenPose-使用"><a href="#0xF1-OpenPose-使用" class="headerlink" title="0xF1 OpenPose 使用"></a>0xF1 OpenPose 使用</h3><ul>
+<li>《<a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/article/1396321">OpenPose 参数说明</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://cloud.tencent.com/developer/article/1396323">OpenPose 关键点输出格式</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://cmu-perceptual-computing-lab.github.io/openpose/web/html/doc/md_doc_02_output.html">OpenPose Doc - Output</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://linuxtut.com/en/9afe46be287316e8bb58/">How to use OpenPose’s Python API</a>》</li>
+</ul>
+<h3 id="0xF2-视频采集卡配置"><a href="#0xF2-视频采集卡配置" class="headerlink" title="0xF2 视频采集卡配置"></a>0xF2 视频采集卡配置</h3><ul>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_41175905/article/details/80560429">VS2017 配置 OpenCV 教程</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.i4k.xyz/article/m0_51645163/117561456">HDMI 采集卡 + Python + OpenCV 实时显示画面</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/61761183">Python 实时视频采集</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.pythonf.cn/read/80895">使用 OpenCV-Python 外接摄像头打不开</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="http://www.noobyard.com/article/p-kdkhtxuw-nq.html">OpenCV 读取摄像头卡顿</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://vimsky.com/examples/detail/python-attribute-cv2.CAP_PROP_FOURCC.html">Python cv2.CAP_PROP_FOURCC 属性代码示例</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="http://www.codebaoku.com/it-python/it-python-227277.html">python OpenCV 处理视频流局部区域像素值</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.jb51.net/article/218484.htm">python OpenCV 实现目标区域裁剪功能</a>》</li>
+</ul>
+<h3 id="0xF3-模拟游戏输入"><a href="#0xF3-模拟游戏输入" class="headerlink" title="0xF3 模拟游戏输入"></a>0xF3 模拟游戏输入</h3><p>【事件级模拟】</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_35221523/article/details/79324653">Python 监控鼠标事件的压枪脚本</a>》</li>
+</ul>
+<p>【驱动级模拟】</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/wyq1153/article/details/53026137">C# Win32API 模拟鼠标移动及点击事件</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://its201.com/article/lbh199466/88817398">Python 驱动级模拟按键</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_35221523/article/details/79324653">Python 监控鼠标事件的压枪脚本</a>》</li>
+</ul>
+<p>【RawInput 与 DirectInput】</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://www.zhihu.com/question/68458175">python 模拟鼠标移动，无法在游戏中生效，这是为啥呢？</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/25485119">CSGO 深度教学 —— 解密鼠标与分辨率设置</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.csdn.net/tags/MtjaIgysOTYyNTMtYmxvZwO0O0OO0O0O.html">directinput</a>》</li>
+</ul>
+<p>【DirectX 原理】</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://www.cxyzjd.com/article/yanxin007/7846391">windows 模拟键盘鼠标事件 DirectX</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/liulianglin/article/details/14449577">深入理解 windows 消息机制</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://blog.csdn.net/qinlicang/article/details/4433236">最简单的分层驱动程序模型（汇编语言描述）</a>》</li>
+</ul>
+<p>【驱动外挂检测】</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://blog.wuhao13.xin/2920.html">驱动外挂的原理及检测手段</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.52pojie.cn/thread-1218621-1-1.html">驱动外挂的原理及检测手段（吾爱破解）</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/419135593">驱动反外挂另辟蹊径，让游戏避免看不见的漏洞攻击</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.10qianwan.com/articledetail/554371.html">Win32 API 编程</a>》</li>
+</ul>
+</details><script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/">https://exp-blog.com/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fshi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi%2F&amp;body=%E5%BC%B9%E6%97%A0%E8%99%9A%E5%8F%91%EF%BC%9F%E8%A7%86%E8%A7%89%20AI%20%E6%9D%80%E7%96%AF%E4%BA%86%EF%BC%81%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fshi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fshi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E9%85%8D%E5%A5%97%E8%AE%B2%E8%A7%A3%E8%A7%86%E9%A2%91"><span class="toc-text">0x00 配套讲解视频</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%A3%B0%E6%98%8E"><span class="toc-text">0x10 声明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%83%8C%E6%99%AF"><span class="toc-text">0x20 背景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E7%8E%B0%E7%8A%B6"><span class="toc-text">0x30 现状</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E7%89%B9%E7%82%B9"><span class="toc-text">0x40 特点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E8%A7%86%E8%A7%89-AI-%E5%8E%9F%E7%90%86"><span class="toc-text">0x50 视觉 AI 原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E6%88%AA%E5%8F%96%E6%B8%B8%E6%88%8F%E5%B8%A7"><span class="toc-text">0x51 截取游戏帧</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E6%8A%8A%E6%B8%B8%E6%88%8F%E5%B8%A7%E9%80%81%E5%85%A5%E8%A7%86%E8%A7%89-AI"><span class="toc-text">0x51 把游戏帧送入视觉 AI</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E5%88%86%E6%9E%90%E6%B8%B8%E6%88%8F%E5%B8%A7%E4%B8%AD%E7%9A%84%E4%BA%BA%E4%BD%93%E5%A7%BF%E6%80%81-amp-%E5%9D%90%E6%A0%87"><span class="toc-text">0x53 分析游戏帧中的人体姿态 &amp; 坐标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x54-%E8%87%AA%E5%8A%A8%E7%A7%BB%E5%8A%A8%E5%87%86%E6%98%9F%E5%88%B0%E7%9B%AE%E6%A0%87%E5%9D%90%E6%A0%87%E5%B9%B6%E5%B0%84%E5%87%BB"><span class="toc-text">0x54 自动移动准星到目标坐标并射击</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%88%90%E5%93%81%E6%BC%94%E7%A4%BA"><span class="toc-text">0x60 成品演示</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E4%BC%98%E7%82%B9"><span class="toc-text">0x70 优点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E7%BC%BA%E7%82%B9"><span class="toc-text">0x80 缺点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x90-%E6%B8%B8%E6%88%8F%E8%BE%93%E5%85%A5%E5%8E%9F%E7%90%86"><span class="toc-text">0x90 游戏输入原理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x91-%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97"><span class="toc-text">0x91 消息队列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x92-DirectInput"><span class="toc-text">0x92 DirectInput</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x93-%E6%A8%A1%E6%8B%9F%E6%B8%B8%E6%88%8F%E8%BE%93%E5%85%A5"><span class="toc-text">0x93 模拟游戏输入</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xA0-%E5%8F%8D%E5%88%B6"><span class="toc-text">0xA0 反制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xB0-%E5%86%99%E5%9C%A8%E6%9C%80%E5%90%8E"><span class="toc-text">0xB0 写在最后</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF1-OpenPose-%E4%BD%BF%E7%94%A8"><span class="toc-text">0xF1 OpenPose 使用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF2-%E8%A7%86%E9%A2%91%E9%87%87%E9%9B%86%E5%8D%A1%E9%85%8D%E7%BD%AE"><span class="toc-text">0xF2 视频采集卡配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF3-%E6%A8%A1%E6%8B%9F%E6%B8%B8%E6%88%8F%E8%BE%93%E5%85%A5"><span class="toc-text">0xF3 模拟游戏输入</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

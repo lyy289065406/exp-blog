@@ -1,0 +1,649 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>深入博弈论 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">深入博弈论</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/shen-ru-bo-yi-lun/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>深入博弈论</h1>
+    <p class="meta">EXP · 2021-10-25</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>博弈论最初只是用来研究象棋、赌博等游戏的一些胜负问题，它发展至今其实已经衍生出很多理论分支。简单归纳博弈的原理，其实就是两点：</p>
+<ul>
+<li>预测行为： 在游戏对局中，预测个体的行为是怎样的</li>
+<li>策略优化： 这些个体又如何利用对方的策略优化自身策略，最终达到取胜目的</li>
+</ul>
+<p>这次分开两个篇章，教大家如何利用博弈论玩狼人杀。</p>
+<p>为了给部分同学补盲，在这个篇章《<a href="https://exp-blog.com/algorithm/shen-ru-bo-yi-lun/">深入博弈论</a>》中，先通过一些简单的案例带大家认识博弈的过程和方法，在下个篇章再谈狼人杀。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/01.jpg"></p>
+<h2 id="0x10-静态博弈（纳什均衡）"><a href="#0x10-静态博弈（纳什均衡）" class="headerlink" title="0x10 静态博弈（纳什均衡）"></a>0x10 静态博弈（纳什均衡）</h2><h3 id="0x11-囚徒困境"><a href="#0x11-囚徒困境" class="headerlink" title="0x11 囚徒困境"></a>0x11 囚徒困境</h3><p>这里拿博弈论中最著名的例子 《囚徒困境》 来让大家感受一下博弈的过程。</p>
+<p><strong>【题目】</strong></p>
+<p>囚徒困境描述了这样的一件事情：</p>
+<ul>
+<li>有 A B 两个小偷同时被警察抓住了，分别关在两个审讯室单独审问</li>
+<li>两个小偷只能选择坦白或者抗拒，而且这两个小偷没有串供的机会</li>
+</ul>
+<p><strong>【规则】</strong></p>
+<p>警察就分别跟他们说：</p>
+<ul>
+<li>如果你们 2 人都坦白，那就坦白从宽，都关 8 年</li>
+<li>如果你们都抗拒，那我也没什么证据，只能意思意思，每人都关 1 年</li>
+<li>但如果 1 个坦白 1 个 抗拒，那抗拒的那个就从严，关 10 年； 坦白的那个因为是污点证人，直接释放</li>
+</ul>
+<p><strong>【问题】</strong></p>
+<p>这个时候 A 和 B 会做如何选择呢？</p>
+<hr>
+<p>我们不妨画一个表，看看 A 和 B 在不同选择下会有什么样的收益。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/02.jpg"></p>
+<ul>
+<li>假如 A 和 B 都坦白，两人都判 8 年，收益就是 <code>(-8, -8)</code></li>
+<li>假如 A 和 B 都抗拒，两人都判 1 年，收益就是 <code>(-1，-1)</code></li>
+<li>假如 A 坦白 B 抗拒，那么 A 释放，B 判 10 年，收益就是 <code>(0, -10)</code></li>
+<li>假如 A 抗拒 B 坦白，那么 A 判 10 年，B 释放，收益就是 <code>(-10, 0)</code></li>
+</ul>
+<p>显然全局最大收益是两人都抗拒，各判 1 年。</p>
+<p>但是个人最大收益并不在这里，因为 A 和 B 都没有串供：</p>
+<ul>
+<li>所以在 A 看来： 坦白判 8 年，抗拒判 10 年，A 会选择坦白</li>
+<li>对 B 也是一样： 坦白判 8 年，抗拒判 10 年，B 也会选择坦白</li>
+</ul>
+<p>所以最终 A 和 B 都会选择坦白，都关 8 年，而这个在博弈里面称之为 <strong>纳什均衡</strong>。</p>
+<p>那究竟什么是  <strong>纳什均衡</strong> 呢？这里再通过一个经济学模型详细分析一下：</p>
+<h3 id="0x12-旅行者困境"><a href="#0x12-旅行者困境" class="headerlink" title="0x12 旅行者困境"></a>0x12 旅行者困境</h3><p>在 1994 年的时候，印度的经济学家 巴苏 提出了这么一个 旅行者困境 模型：</p>
+<p><strong>【题目】</strong></p>
+<p>有两个旅行者 A 和 B，他们在旅游的时候各买了一件相同的瓷器，但坐飞机回家的时候都弄丢了。</p>
+<p>于是他们就找航空公司索赔，但是他们俩声称不记得瓷器的价格是多少，只知道是在 2 ~ 100 元之间。</p>
+<p><strong>【规则】</strong></p>
+<p>航空公司就说，好，我们可以赔，但是你们要分别在纸上写出这个瓷器的价格：</p>
+<ul>
+<li>如果两人写的价格都是一样的，那么航空公司就认为这个价格是真实的，按这个价格赔偿</li>
+<li>如果两人写的价格是不同的，那么肯定有一个人在说谎，航空公司只会按低的价格赔偿</li>
+</ul>
+<p>同时，写高价的人要罚 2 元； 写低价的人会奖 2 元。</p>
+<p><strong>【问题】</strong></p>
+<p>那么问题就来了：假设 A 和 B 都是理性派，就是只会考虑自己的利益最大化，不会考虑别人。在 A 和 B 不串谋的前提下，两人分别会写下什么样的价格呢？</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/03.jpg"></p>
+<p>首先很明显地，全局最优是 A 和 B 都填 100 元，但是个人最优并不在这里。</p>
+<p>不妨来推演一下两个人会怎么想：</p>
+<ol>
+<li>假如 A 想写 100 元</li>
+<li>B 这个时候就会想我该写多少钱：<ul>
+<li>如果 我也写 100 元，因为价格相同，那我也拿 100</li>
+<li>但如果我写 99 元，因为我比 A 低，虽然只赔 99 元，但我还会奖励 2 元，实际可以拿到 101 元</li>
+<li>所以 B 会写 99 元</li>
+</ul>
+</li>
+<li>A 也考虑到这个情况，他就会想，如果 B 写 99 我该写多少？<ul>
+<li>如果我写 100 元，因为我比 B 高，即使赔 99 但还要罚 2 元，实际只能拿 97 元</li>
+<li>如果我写 99 元，因为价格相同，那我也只能拿 99 元</li>
+<li>但如果我写 98 元，因为我比 B 低，虽然只赔 98 但会奖励 2 元，我还是能够拿 100 元</li>
+<li>所以 A 会写 98 元</li>
+</ul>
+</li>
+<li>但是 B 也考虑到 A 会想到这个情况，那么 B 就会改成 97 元</li>
+<li>这个时候 A 再深入一想，他也考虑到 B 会想到他会想到这个情况，于是 A 又改成了 96 元</li>
+</ol>
+<p>循环往复，两个人都想着要比对方低 1 块钱，最终两人都会写下多少钱呢？</p>
+<p>两个人都会写下 2 元，因为瓷器估值最低就是 2 块，不然他们还得往下写。</p>
+<p>最后这 2 元就是纳什均衡解。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/04.jpg"></p>
+<p>它描述的其实就是在博弈中的各方，如果都没有串谋的前提下，那么就会按照自己利益最大化的方向去决策，而这个决策行为所导致最终收敛的结果，就是纳什均衡。</p>
+<p>但是纳什均衡解不一定是全局最优解。</p>
+<hr>
+<p>其实这个结果看上去，一般人第一感觉上都会觉得经不起推敲，因为它不是符合我们生活经验的。</p>
+<p>在当时也有很多人对这个模型提出质疑，于是就有人做了实验：</p>
+<p>首先还是 2 元奖罚的，有一大堆人参与了实验，但是写 2 元的人微乎其微，大部分人都是写了 90 多块钱。</p>
+<p>事后问他们为什么，他们承认是因为实验的时候并没有深入地去思考这个问题，反正奖罚也就 2 块钱，对总体收益影响不大。</p>
+<p>于是他们又找另一批人做了另一个实验，这次奖罚力度是 50 块，这个时候大部分人都写了 2 元。</p>
+<p>因为很多人都会想到，如果别人写 49 我写 50 ，那我最终一块钱都拿不到，写 2 元至少还有 2 元。</p>
+<p>其实这也说明了，做人有时候不要算计得太厉害，不然聪明反被聪明误，什么都得不到；</p>
+<p>当你没什么想法的时候，可能会傻人有傻福，会得到更多。</p>
+<h2 id="0x20-静态博弈（不-完全信息博弈）"><a href="#0x20-静态博弈（不-完全信息博弈）" class="headerlink" title="0x20 静态博弈（不/完全信息博弈）"></a>0x20 静态博弈（不/完全信息博弈）</h2><p>介绍完纳什均衡之后，再来聊一下静态博弈的另外两个分支： 完全信息博弈 和 不完全信息博弈。</p>
+<p>这里引申一下三国时期的一场著名战役，赤壁之战。</p>
+<p>众所周知，在三国时期论综合实例排名，那是： 曹操 &gt; 孙权 &gt; 刘备。</p>
+<p>在赤壁之战的时候，曹操一个不小心把孙权摁在地上打得半死，</p>
+<p>所以为了对抗 曹操，当时 孙权 和 刘备 就结成同盟， 成就了以少胜多的经典一战。</p>
+<p>虽然赤壁之战孙刘好不容易打赢了曹操，刘备也拦住了曹操，本来可以补刀补死曹操的，但是偏偏却派关羽守华容道，关羽这个 “二五仔” 就义薄云天把曹操放了。</p>
+<p>刘备为什么要这么做呢，其实这个是可以用博弈论去解释的。</p>
+<h3 id="0x21-赤壁之战（完全信息博弈）"><a href="#0x21-赤壁之战（完全信息博弈）" class="headerlink" title="0x21 赤壁之战（完全信息博弈）"></a>0x21 赤壁之战（完全信息博弈）</h3><p><strong>【题目】</strong></p>
+<p>首先我们简化一下这段历史，曹孙刘 对应 甲乙丙三国，这三个国家轮流交战，其中：</p>
+<ul>
+<li>甲进攻任意一方的成功率是 80%</li>
+<li>乙进攻任意一方的成功率是 60%</li>
+<li>丙进攻任意一方的成功率是 40%</li>
+</ul>
+<p><strong>【规则】</strong></p>
+<p>为了方便推演，我们再定一些规则：</p>
+<ul>
+<li>三个国家都互相清楚每一方的进攻能力</li>
+<li>每一轮交战的时候，每方只能选择一方进攻</li>
+<li>只要某个国家的主城被攻占，就属战败被灭国，不考虑是否还有剩余兵力</li>
+<li>若一轮交战结束后，被进攻方还存活，他就可以通过补兵恢复进攻能力，进攻成功率不变</li>
+</ul>
+<p><strong>【问题】</strong></p>
+<p>那么问题来了，在第一轮交战结束后，谁的生存几率最大？</p>
+<hr>
+<p>为了解决这个问题，我们可以分析一下三者之间的策略：</p>
+<ul>
+<li>对于甲来讲，只有 乙 或 丙 会攻击他，但是 乙 的成功率是 60%，丙 只有 40%，显然 乙的威胁更大，所以甲希望把乙干掉，因此甲一定会进攻乙</li>
+<li>类似地，对于 乙 来讲，甲的威胁最大，他一定会选择进攻甲</li>
+<li>对于丙来说，甲乙都是威胁，但是甲的威胁最大，他也会选择进攻甲</li>
+</ul>
+<p>所以 乙 和 丙 自然而然就会结成同盟, 可以算一下在这个情境下三者的存活率:</p>
+<ul>
+<li>甲被乙丙同时进攻，他想存活必须是乙丙均进攻失败，所以甲存活率是 24%</li>
+<li>乙只被甲进攻，甲进攻失败率是 20%，所以乙存活率是 20%</li>
+<li>丙没有人进攻他，存活率是 100%</li>
+</ul>
+<p>反而是能力最差的丙存活几率最高。 </p>
+<p>联想三国的情形，曹操的能力最强，孙权和刘备都联合起来对抗曹操，而曹操和孙权都不会把刘备当作进攻的主要目标，反而刘备是最安全的。</p>
+<p>刘备很清楚自己是最弱的，选择把曹操放走，目的就是保持三足鼎立之势，避免在曹操死后直面第二大集团孙权，从而提高自己的存活率。</p>
+<p>只要曹操不死，刘备就可以看着曹操和孙权互掐，开心的时候还能背后捅一刀。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/05.jpg"></p>
+<p>在现实生活中这也是很常见的，甲就是特别优秀的一类人，会遭到其他人的嫉妒，而丙因为没什么能力，大家都不把他放在眼里，这也就是所谓的英雄创造历史，庸人繁衍子孙。</p>
+<p>有人就觉得这很消极，难道我明明实力很强，为了活下来一定要做丙吗？ </p>
+<p>其实不是的，这个三足之势有一个前提条件，就是信息对所有人都是公开透明的，大家彼此知道所有人的进攻成功率。</p>
+<p>在现实生活中很多时候其实并不清楚别人的进攻成功率，也就是所谓的 不完全信息博弈。</p>
+<p>那么在不完全信息的情况下，这个博弈会发生什么变化呢？</p>
+<h3 id="0x22-赤壁之战（不完全信息博弈）"><a href="#0x22-赤壁之战（不完全信息博弈）" class="headerlink" title="0x22 赤壁之战（不完全信息博弈）"></a>0x22 赤壁之战（不完全信息博弈）</h3><p>比如说，甲为了防止乙和丙联合进攻他，于是大放烟雾弹，宣称自己很弱。</p>
+<p>乙和丙也这么干，都宣称自己很弱鸡。</p>
+<p>于是三方都不清楚彼此的真正实力。</p>
+<p>那么这个时候甲乙丙会选择什么呢？ 会选择随机进攻。</p>
+<p>在这个情况下，在第一轮的交战就会有 <code>2^3 = 8</code> 种可能：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/06.jpg"></p>
+<p>对每一种情况甲乙丙的存活率加权求和，得到他们这一轮交战结束的存活率。</p>
+<p>显然在信息不透明的情况下，甲的存活率可以从 24% 提升到 56%， 而丙的存活率则下降到最低的 42%</p>
+<p>说明我们优秀的同时还低调的话，就不容易被淘汰。</p>
+<h2 id="0x30-动态博弈"><a href="#0x30-动态博弈" class="headerlink" title="0x30 动态博弈"></a>0x30 动态博弈</h2><p>介绍完静态博弈，接下来再简单聊一下动态博弈。</p>
+<p>在静态博弈的时候，各方的决策都是同时的，所以相对会更容易做推演。</p>
+<p>而在动态博弈的时候，各方的决策是有顺序性的，这时候对局会开始变得复杂。</p>
+<h3 id="0x31-三姬分金"><a href="#0x31-三姬分金" class="headerlink" title="0x31 三姬分金"></a>0x31 三姬分金</h3><p>这里还是通过一个叫 “三姬分金” 的故事来解说。</p>
+<p><strong>【题目】</strong></p>
+<p>有一天韩非子到大王那里想要军饷，刚好发现有三个妃子在分 100 个金币。</p>
+<p><strong>【规则】</strong></p>
+<p>韩非子就说你们三个人这么玩没意思，咱们玩点更刺激的，我们可以定一个规则：</p>
+<ul>
+<li>你们 A B C 三个人，按顺序提议每个人拿多少个金币（A 先提议，然后 B 提议，C 最后提议）</li>
+<li>如果提议未获半数以上通过（不包括半数），那么提议就无效，而且提议人要处死</li>
+<li>如果提议通过，那就按这个规则分金币</li>
+</ul>
+<p>然后我们做一些假设：</p>
+<ul>
+<li>首先这三个人都是理性的：她们都知道如何选择会使得自己的收益最大化</li>
+<li>其次就是她们都是邪恶的：就是在自己的收益最大化的前提下，如果还可以多杀人，那就多杀人，这样其他人死了金币还是我的，还可以得到大王宠幸</li>
+</ul>
+<p><strong>【问题】</strong></p>
+<p>那么在这个前提下， A 会做什么提议呢？</p>
+<hr>
+<p>一般来说， A 先选，B 次之，C 最后选，那么 A 是不是很危险？</p>
+<p>因为不论 A 怎么选，只要 B 和 C 都不同意，B 和 C 都可以拿到更多钱，还可以杀死 A，对不对？</p>
+<p>其实不是这样子的，我们可以来分析一下为什么。</p>
+<p>假如现在只剩下 B 和 C 两个人：</p>
+<ul>
+<li>在这种情况下 A 已经被杀了，不论 B 怎么提议， C 都会杀掉 B </li>
+<li>因为只要 C 否决，那么 B 的提议就未获半数以上通过，B 就得死，然后 C 就可以拿到全部的金币</li>
+<li>B 说那我把全部的金币都给你不行吗？</li>
+<li>C 说你可以给我，但我还是要把你杀掉，这样我不单能拿到所有金币，还能杀掉你，还能得到大王宠幸，毕竟人性本恶。</li>
+</ul>
+<p>B 知道这个结果，所以她为了保命，会无条件支持 A 的所有提议。</p>
+<p>然后 A 也知道 B 一定会支持自己，所以 A 就可以随便提议了。</p>
+<p>于是 A 可以这么提议：我拿 100 个金币， B 和 C 你们就不要拿了。</p>
+<p>B 会不会同意？ 会同意，因为如果 B 不同意，她就要死。</p>
+<p>C 会不会同意？ A 才不管 C 同不同意，因为只要 A B 同意就已经超过半数了，方案就会通过。</p>
+<hr>
+<p>然后我们不妨再假设再来一个人 M，他要在 A 之前先选，那么情况会有什么变化呢？</p>
+<p>现在大王 M 发现这个游戏也挺好玩的，他也知道这个游戏规则，知道 A 怎么选。</p>
+<p>M 会想，如果我死了，A 就会独吞 100 个金币，那我怎么让自己的收益最大化呢？</p>
+<p>现在 B 和 C 只有 0 个金币，但如果我给他们各 1 个金币，他们是不是得感激我？</p>
+<p>所以 M 会这样分： 我拿 98 个金币， B 和 C 各拿 1 个金币， A 你就不要拿了。</p>
+<p>这种情况下 B 和 C 会不会同意 ？ </p>
+<p>会同意，因为如果他们不同意， A 就会把 M 杀掉，那他们就什么也没有。同意的话他们至少还能拿到 1 个金币。</p>
+<p>因为这个时候提议已经超过半数通过了，A 同不同意就已经没所谓了。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/shen-ru-bo-yi-lun/07.jpg"></p>
+<p>其实这个现象在生活中是很常见的，我们把 M 称为 先手优势。</p>
+<p>M 为什么可以拿 98 个金币？ 因为他先选，他可以在一定的规则下使得自己的收益最大化，所以他就有先手优势。</p>
+<p>B 和 C 呢？ 他们最后选择，没有什么决策力，但是他们是低端人群。低端人群有什么好处呢？他们是 M 的拉拢对象。</p>
+<p>为什么 M 要拉拢 B 和 C ？ 因为他们好拉拢，如果没有 M 的话，他们什么也没有，但是现在 M 可以给他们一些好处，虽然收益低，但是也没有风险。</p>
+<p>A 就很尴尬了，他夹在中间，既没有先手优势，得不到最大利益；同时他又不是 M 的拉拢对象，连保底都做不到。</p>
+<p>我们不妨联想一下，为什么特朗普可以赢了大选，就是因为他拉拢了低端人群，特别是乡村选民，长期被主流社会淘汰、呼声得不到重视，特朗普就抓住这个点斩获了大量的选票。</p>
+<p>同样的很多电影也会看到这种现象，黑帮的二把手把老大弄死了自己当老大，为什么，就是为了争取先手优势使得自己利益最大化。</p>
+<hr>
+<p>但是我们知道，这个现象只在一定规则下才会成立的，那有没有办法打破这个规则呢？</p>
+<p>事实上， A B C 三个人可以背着 M 坐下来喝酒尬聊：</p>
+<p>你看只要有 M 在，我们都三个只能拿这么点钱，不如我们不管 M 说什么都否决，一起把 M 弄死，然后我们每人均分 33 个金币，剩下 1 个扔海里，这样我们每人的收益就最大化了。</p>
+<p>这种现象在博弈里面称之为 共谋 或 串谋。</p>
+<p>当 ABC 共谋之后，他们收益确实可以提高。</p>
+<p>但是有一个问题就是，他们共谋把 M 弄死了，A 会不会反悔呢？ 如果 A 反悔了，B 和 C 还是什么都得不到。</p>
+<p>所以 B 和 C 必须想清楚这件事情：</p>
+<ul>
+<li>如果这个游戏是 一遍又一遍 地玩，那么可以共谋，因为如果 A 反悔了，下次就不跟 A 玩了。</li>
+<li>但如果这个游戏只能玩一次，那么 A 就一定会反悔，B 和 C 不敢冒这个风险，这时他们一定会同意 M 的方案。</li>
+</ul>
+<h2 id="0x40-后话"><a href="#0x40-后话" class="headerlink" title="0x40 后话"></a>0x40 后话</h2><p>关于博弈论，在这里先说这么多。</p>
+<p>之后进入姐妹篇《<a href="https://exp-blog.com/algorithm/qian-chu-lang-ren-sha/">浅出狼人杀</a>》，开始聊一下如何利用博弈论玩狼人杀这个游戏。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/shen-ru-bo-yi-lun/">https://exp-blog.com/algorithm/shen-ru-bo-yi-lun/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/shen-ru-bo-yi-lun/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fshen-ru-bo-yi-lun%2F&amp;body=%E6%B7%B1%E5%85%A5%E5%8D%9A%E5%BC%88%E8%AE%BA%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fshen-ru-bo-yi-lun%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fshen-ru-bo-yi-lun%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%9D%99%E6%80%81%E5%8D%9A%E5%BC%88%EF%BC%88%E7%BA%B3%E4%BB%80%E5%9D%87%E8%A1%A1%EF%BC%89"><span class="toc-text">0x10 静态博弈（纳什均衡）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E5%9B%9A%E5%BE%92%E5%9B%B0%E5%A2%83"><span class="toc-text">0x11 囚徒困境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E6%97%85%E8%A1%8C%E8%80%85%E5%9B%B0%E5%A2%83"><span class="toc-text">0x12 旅行者困境</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E9%9D%99%E6%80%81%E5%8D%9A%E5%BC%88%EF%BC%88%E4%B8%8D-%E5%AE%8C%E5%85%A8%E4%BF%A1%E6%81%AF%E5%8D%9A%E5%BC%88%EF%BC%89"><span class="toc-text">0x20 静态博弈（不&#x2F;完全信息博弈）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E8%B5%A4%E5%A3%81%E4%B9%8B%E6%88%98%EF%BC%88%E5%AE%8C%E5%85%A8%E4%BF%A1%E6%81%AF%E5%8D%9A%E5%BC%88%EF%BC%89"><span class="toc-text">0x21 赤壁之战（完全信息博弈）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E8%B5%A4%E5%A3%81%E4%B9%8B%E6%88%98%EF%BC%88%E4%B8%8D%E5%AE%8C%E5%85%A8%E4%BF%A1%E6%81%AF%E5%8D%9A%E5%BC%88%EF%BC%89"><span class="toc-text">0x22 赤壁之战（不完全信息博弈）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%8A%A8%E6%80%81%E5%8D%9A%E5%BC%88"><span class="toc-text">0x30 动态博弈</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E4%B8%89%E5%A7%AC%E5%88%86%E9%87%91"><span class="toc-text">0x31 三姬分金</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%90%8E%E8%AF%9D"><span class="toc-text">0x40 后话</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

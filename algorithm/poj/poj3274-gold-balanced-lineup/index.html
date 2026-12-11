@@ -1,0 +1,693 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>POJ 3274 - Gold Balanced Lineup | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">POJ 3274 - Gold Balanced Lineup</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/poj/poj3274-gold-balanced-lineup/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>POJ 3274 - Gold Balanced Lineup</h1>
+    <p class="meta">EXP · 2011-08-11</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li><a target="_blank" rel="noopener" href="http://poj.org/problem?id=3274">POJ 3274 - Gold Balanced Lineup</a></li>
+<li>Time: 2000MS</li>
+<li>Memory: 65536K</li>
+<li>难度: 初级</li>
+<li>分类: 高效查找法</li>
+</ul>
+<h2 id="0x00-POJ-原题"><a href="#0x00-POJ-原题" class="headerlink" title="0x00 POJ 原题"></a>0x00 POJ 原题</h2><h3 id="Description"><a href="#Description" class="headerlink" title="Description"></a>Description</h3><p>Farmer John’s <em>N</em> cows (1 ≤ <em>N</em> ≤ 100,000) share many similarities. In fact, FJ has been able to narrow down the list of features shared by his cows to a list of only <em>K</em> different features (1 ≤ <em>K</em> ≤ 30). For example, cows exhibiting feature #1 might have spots, cows exhibiting feature #2 might prefer C to Pascal, and so on.</p>
+<p>FJ has even devised a concise way to describe each cow in terms of its “feature ID”, a single K-bit integer whose binary representation tells us the set of features exhibited by the cow. As an example, suppose a cow has feature ID = 13. Since 13 written in binary is 1101, this means our cow exhibits features 1, 3, and 4 (reading right to left), but not feature 2. More generally, we find a 1 in the 2^(<em>i</em>-1) place if a cow exhibits feature <em>i</em>.</p>
+<p>Always the sensitive fellow, FJ lined up cows 1..<em>N</em> in a long row and noticed that certain ranges of cows are somewhat “balanced” in terms of the features the exhibit. A contiguous range of cows <em>i</em>..<em>j</em> is balanced if each of the <em>K</em> possible features is exhibited by the same number of cows in the range. FJ is curious as to the size of the largest balanced range of cows. See if you can determine it.</p>
+<h3 id="Input"><a href="#Input" class="headerlink" title="Input"></a>Input</h3><p>Line 1: Two space-separated integers, <em>N</em> and <em>K</em>.</p>
+<p>Lines 2..<em>N</em>+1: Line <em>i</em>+1 contains a single <em>K</em>-bit integer specifying the features present in cow <em>i</em>. The least-significant bit of this integer is 1 if the cow exhibits feature #1, and the most-significant bit is 1 if the cow exhibits feature #<em>K</em>.</p>
+<h3 id="Output"><a href="#Output" class="headerlink" title="Output"></a>Output</h3><p>Line 1: A single integer giving the size of the largest contiguous balanced group of cows.</p>
+<h3 id="Sample-Input"><a href="#Sample-Input" class="headerlink" title="Sample Input"></a>Sample Input</h3><pre class="line-numbers language-text"><code class="language-text">7 3
+7
+6
+7
+2
+1
+4
+2<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="Sample-Output"><a href="#Sample-Output" class="headerlink" title="Sample Output"></a>Sample Output</h3><pre class="line-numbers language-text"><code class="language-text">4<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<h3 id="Hint"><a href="#Hint" class="headerlink" title="Hint"></a>Hint</h3><p>In the range from cow #3 to cow #6 (of size 4), each feature appears in exactly 2 cows in this range</p>
+<h3 id="Source"><a href="#Source" class="headerlink" title="Source"></a>Source</h3><p><a target="_blank" rel="noopener" href="http://poj.org/searchproblem?field=source&amp;key=USACO+2007+March+Gold">USACO 2007 March Gold</a></p>
+<h2 id="0x10-题目概述"><a href="#0x10-题目概述" class="headerlink" title="0x10 题目概述"></a>0x10 题目概述</h2><p>农夫约翰的 N（1≤N≤100000）头奶牛有很多相同之处。其实，约翰己经将每头奶牛的不同之处归纳成为 K（1≤K≤30）种特性，比如说，1 号特性可以代表她身上有斑点，2 号特性代表她更喜欢用 Pascal 而不是 C 来写程序等等。</p>
+<p>约翰使用“特性标识符”来描述奶牛的各种特性：一个特性标识符就是一个二进制长度 为 K 的整数，每位比特可以标识一头奶牛的一个特性。比如一头奶牛的特性标识符是 13,将 13 写成二进制：1101, 从右向左看，就表示这头奶牛具冇 1、3、4 号特性，但没有 2 号特性。</p>
+<p>约翰把 N 头奶牛排成了一排，发现在有些连续区间里的奶牛，每种特性出现的次数是一样的，约翰把这样的区间称为“平衡的”。作为一个喜欢研究的人，约翰希望你能帮忙找出平衡区间的最大长度。</p>
+<h2 id="0x20-解题思路"><a href="#0x20-解题思路" class="headerlink" title="0x20 解题思路"></a>0x20 解题思路</h2><p>经典题，不转化问题很难做，先根据官方的方法转化问题，</p>
+<p>把“求最远的两行间各个特征出现次数相等”<strong>转化为</strong>“求最远的相同两行”，再用 Hash 查找。</p>
+<p>这是<strong>官方解题报告</strong>——</p>
+<pre><code>Consider the partial sum sequence of each of the k features built by taking the sum of all the values up to position i. The problem is equivalent to:
+Given an array s[n][k], find i,j, with the biggest separation for which s[ i ][l]-s[j][l] is constant for all.
+
+The problem is now to do this efficiently. Notice that s[ i ][l]-s[j][l] being
+constant for all is equivalent to s[ i ][l]-s[j][l]=s[ i ][1]-s[j][1] for all, which can be rearranged to become s[ i ][l]-s[ i ][1]=s[j][l]-s[j][1] for all. Therefore, we can construct another array a[n][k] where a[ i ][j]=s[ i ][j]-s[ i ][1] and the goal is to find i and j with the biggest separation for which　a[ i ][l]=a[j][l] for all l.
+
+This can be done by sorting all the a[ i ] entries, which takes O(nklogn) time
+(although in practice rarely will all k elements be compared). Another　alternative is to go by hashing, giving an O(nk) solution. Both solutions are　fairly straightforward once the final array is constructed.</code></pre>
+<p><strong>大概意思就是</strong>：</p>
+<p>数组 <code>sum[i][j]</code> 表示从第 1 到第 i 头 cow 属性 j 的出现次数。</p>
+<p>所以题目要求等价为:</p>
+<p>求满足公式 <code>sum[i][0]-sum[j][0]=sum[i][1]-sum[j][1]=.....=sum[i][k-1]-sum[j][k-1] (j&lt;i)</code> 中最大的 <code>i-j</code>。</p>
+<p>将上式变换可得到：</p>
+<pre><code>sum[i][1]-sum[i][0] = sum[j][1]-sum[j][0]
+sum[i][2]-sum[i][0] = sum[j][2]-sum[j][0]
+......
+sum[i][k-1]-sum[i][0] = sum[j][k-1]-sum[j][0]</code></pre>
+<p>令 <code>C[i][y]=sum[i][y]-sum[i][0] (0&lt;y&lt;k)</code></p>
+<p>初始条件 <code>C[0][0~k-1]=0</code></p>
+<p>所以只需求满足 <code>C[i][]==C[j][]</code> 中最大的 <code>i-j</code>，其中 <code>0&lt;=j&lt;i&lt;=n</code>。</p>
+<p><code>C[i][]==C[j][]</code> 即二维数组 <code>C[][]</code> 第 i 行与第 j 行对应列的值相等，</p>
+<p>那么原题就转化为求 C 数组中 相等且相隔最远的两行的距离 <code>i-j</code>。</p>
+<p><strong>以样例为例</strong></p>
+<pre><code>　　7 3
+　　7
+　　6
+　　7
+　　2
+　　1
+　　4
+　　2</code></pre>
+<p>先把 7 个十进制特征数转换为二进制，并<strong>逆序</strong>存放到<strong>特征数组</strong> <code>feature[][]</code>，得到：</p>
+<p>（行数为 cow 编号，自上而下从 1 开始；列数为特征编号，自左到右从 0 开始）</p>
+<pre><code>　　7 ： 1 1 1
+　　6 ： 0 1 1
+　　7 ： 1 1 1
+　　2 ： 0 1 0
+　　1 ： 1 0 0
+　　4 ： 0 0 1
+　　2 ： 0 1 0</code></pre>
+<p>再求 <strong>sum 数组</strong>，逐行累加得，sum 数组为</p>
+<p>（数组 <code>sum[i][j]</code> 表示从第 1 到第 i 头 cow 属性 j 的出现次数）</p>
+<pre><code>　　1 1 1
+　　1 2 2
+　　2 3 3
+　　2 4 3
+　　3 4 3
+　　3 4 4
+　　3 5 4</code></pre>
+<p>再利用 <code>C[i][y]=sum[i][y]-sum[i][0]</code> 求 C 数组，即所有列都减去第一列<br>  （注意 C 数组有第 0 行，为全 0）</p>
+<pre><code>　　0 0 0
+　　0 0 0
+　　0 1 1
+　　0 1 1
+　　0 2 1
+　　0 1 0
+　　0 1 1
+　　0 2 1</code></pre>
+<p>显然第 2 行与第 6 行相等，均为 011，且距离最远，距离为 <code>6-2=4</code>，这就是所求。</p>
+<p>但是最大数据有 10W 个，即 10W 行，因此<strong>不能直接枚举找最大距离，必须用 Hash 查找相同行，找到相同行再比较最大距离</strong>。</p>
+<blockquote>
+<p><strong>注意：</strong> <strong>C 数组的值可能为负数，因此生成 key 值时要注意保证 key 为非负数</strong>。</p>
+</blockquote>
+<h2 id="0x30-Hint"><a href="#0x30-Hint" class="headerlink" title="0x30 Hint"></a>0x30 Hint</h2><p><strong>官方对 Hint 的解释：</strong></p>
+<pre><code>INPUT DETAILS:
+
+The line has 7 cows with 3 features; the table below summarizes the　correspondence:
+　　Feature 3:   1   1   1   0   0   1   0
+　　Feature 2:   1   1   1   1   0   0   1
+　　Feature 1:   1   0   1   0   1   0   0
+　　Key: 　　　7   6   7   2   1   4   2
+　　Cow #:　　1   2   3   4   5   6   7
+
+OUTPUT FORMAT:
+
+\* Line 1: A single integer giving the size of the largest contiguous balanced group of cows.
+
+OUTPUT DETAILS:
+
+In the range from cow \#3 to cow \#6 (of size 4), each feature appears in exactly 2 cows in this range:
+　　Feature 3:     1   0   0   1  -&gt; two total
+　　Feature 2:     1   1   0   0  -&gt; two total
+　　Feature 1:     1   0   1   0  -&gt; two total
+　　Key:　　　　7   2   1   4
+　　Cow #:　　　3   4   5   6</code></pre>
+<h2 id="0x40-测试数据"><a href="#0x40-测试数据" class="headerlink" title="0x40 测试数据"></a>0x40 测试数据</h2><ul>
+<li>来源（已失效）：<a target="_blank" rel="noopener" href="http://www.cppblog.com/Felicia/archive/2007/12/29/39923.html">USACO 2007 March Gold</a></li>
+<li>输入：<a href="https://exp-blog.com/algorithm/poj/poj3274-gold-balanced-lineup/testdata/input.dat">input</a></li>
+<li>输出：<a href="https://exp-blog.com/algorithm/poj/poj3274-gold-balanced-lineup/testdata/output.dat">output</a></li>
+</ul>
+<h2 id="0x50-AC-源码"><a href="#0x50-AC-源码" class="headerlink" title="0x50 AC 源码"></a>0x50 AC 源码</h2><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">//Memory  Time</span>
+<span class="token comment" spellcheck="true">//44152K 1141MS </span>
+
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;cmath></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token keyword">int</span> size<span class="token operator">=</span><span class="token number">100001</span><span class="token punctuation">;</span>
+<span class="token keyword">const</span> <span class="token keyword">int</span> mod<span class="token operator">=</span><span class="token number">99991</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> feature<span class="token punctuation">[</span>size<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//feature[i][j]标记第i只牛是否有特征j</span>
+<span class="token keyword">int</span> sum<span class="token punctuation">[</span>size<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//从第1到第i只牛，特征j总共出现了sum[i][j]次</span>
+<span class="token keyword">int</span> c<span class="token punctuation">[</span>size<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">30</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//c[i][j]=sum[i][j]-sum[i][0] , 即所有列都减去第一列后，值保存在c[][]</span>
+<span class="token keyword">int</span> N<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//牛数量</span>
+<span class="token keyword">int</span> K<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//特征数</span>
+<span class="token keyword">int</span> MaxLen<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//最大距离</span>
+
+<span class="token keyword">typedef</span> <span class="token keyword">class</span> <span class="token class-name">HASH</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">public</span><span class="token operator">:</span>
+        <span class="token keyword">int</span> pi<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//保存c[i][j]的行地址c[i]的下标i</span>
+        <span class="token keyword">class</span> <span class="token class-name">HASH</span><span class="token operator">*</span> next<span class="token punctuation">;</span>
+        <span class="token function">HASH</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            next<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>HashTable<span class="token punctuation">;</span>
+
+HashTable<span class="token operator">*</span> hash<span class="token punctuation">[</span>mod<span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/*检查c[ai][]与c[bi][]是否对应列相等*/</span>
+<span class="token keyword">bool</span> <span class="token function">cmp</span><span class="token punctuation">(</span><span class="token keyword">int</span> ai<span class="token punctuation">,</span><span class="token keyword">int</span> bi<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span>K<span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>c<span class="token punctuation">[</span>ai<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">!=</span>c<span class="token punctuation">[</span>bi<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">)</span>
+            <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">Hash</span><span class="token punctuation">(</span><span class="token keyword">int</span> ci<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> key<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//生成关键字</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span>K<span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        key<span class="token operator">+</span><span class="token operator">=</span>c<span class="token punctuation">[</span>ci<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">*</span>j<span class="token punctuation">;</span>
+    key<span class="token operator">=</span><span class="token function">abs</span><span class="token punctuation">(</span>key<span class="token punctuation">)</span><span class="token operator">%</span>mod<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//由于c[][]有正有负，因此key值可能为负数</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>hash<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//新key</span>
+    <span class="token punctuation">{</span>
+        HashTable<span class="token operator">*</span> pn<span class="token operator">=</span><span class="token keyword">new</span> HashTable<span class="token punctuation">;</span>
+
+        pn<span class="token operator">-</span><span class="token operator">></span>pi<span class="token operator">=</span>ci<span class="token punctuation">;</span>
+        hash<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token operator">=</span>pn<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">else</span>  <span class="token comment" spellcheck="true">//key值冲突</span>
+    <span class="token punctuation">{</span>
+        HashTable<span class="token operator">*</span> pn<span class="token operator">=</span>hash<span class="token punctuation">[</span>key<span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">cmp</span><span class="token punctuation">(</span>pn<span class="token operator">-</span><span class="token operator">></span>pi<span class="token punctuation">,</span>ci<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">int</span> dist<span class="token operator">=</span>ci<span class="token operator">-</span><span class="token punctuation">(</span>pn<span class="token operator">-</span><span class="token operator">></span>pi<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>MaxLen<span class="token operator">&lt;</span>dist<span class="token punctuation">)</span>
+                MaxLen<span class="token operator">=</span>dist<span class="token punctuation">;</span>
+            <span class="token keyword">return</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//由于pi与ci对应列数字相等，且pi地址必定比ci小</span>
+        <span class="token punctuation">}</span>            <span class="token comment" spellcheck="true">//而要求的是最大距离，因此不需要保存ci，判断距离后直接返回</span>
+        <span class="token keyword">else</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">while</span><span class="token punctuation">(</span>pn<span class="token operator">-</span><span class="token operator">></span>next<span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">cmp</span><span class="token punctuation">(</span>pn<span class="token operator">-</span><span class="token operator">></span>next<span class="token operator">-</span><span class="token operator">></span>pi<span class="token punctuation">,</span>ci<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token punctuation">{</span>
+                    <span class="token keyword">int</span> dist<span class="token operator">=</span>ci<span class="token operator">-</span><span class="token punctuation">(</span>pn<span class="token operator">-</span><span class="token operator">></span>next<span class="token operator">-</span><span class="token operator">></span>pi<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token keyword">if</span><span class="token punctuation">(</span>MaxLen<span class="token operator">&lt;</span>dist<span class="token punctuation">)</span>
+                        MaxLen<span class="token operator">=</span>dist<span class="token punctuation">;</span>
+                    <span class="token keyword">return</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                pn<span class="token operator">=</span>pn<span class="token operator">-</span><span class="token operator">></span>next<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+
+            <span class="token comment" spellcheck="true">//地址冲突但c[][]各列的值不完全相同</span>
+
+            HashTable<span class="token operator">*</span> temp<span class="token operator">=</span><span class="token keyword">new</span> HashTable<span class="token punctuation">;</span>
+            temp<span class="token operator">-</span><span class="token operator">></span>pi<span class="token operator">=</span>ci<span class="token punctuation">;</span>
+            pn<span class="token operator">-</span><span class="token operator">></span>next<span class="token operator">=</span>temp<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token function">freopen</span><span class="token punctuation">(</span><span class="token string">"in.txt"</span><span class="token punctuation">,</span><span class="token string">"r"</span><span class="token punctuation">,</span><span class="token constant">stdin</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>cin<span class="token operator">>></span>N<span class="token operator">>></span>K<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token comment" spellcheck="true">/*Initial*/</span>
+
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> p<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>p<span class="token operator">&lt;</span>K<span class="token punctuation">;</span>p<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            c<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//第0只牛的特征默认为全0</span>
+            sum<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token function">memset</span><span class="token punctuation">(</span>hash<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>hash<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">Hash</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//把第0只牛先放入哈希表</span>
+        MaxLen<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">/*Input*/</span>
+
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>i<span class="token operator">&lt;=</span>N<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">int</span> Dexf<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//十进制特征数</span>
+            cin<span class="token operator">>></span>Dexf<span class="token punctuation">;</span>
+
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span>K<span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                feature<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span>Dexf<span class="token operator">%</span><span class="token number">2</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//Dexf转换为逆序二进制</span>
+                Dexf<span class="token operator">/</span><span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">;</span>
+
+                sum<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span>sum<span class="token punctuation">[</span>i<span class="token number">-1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">+</span>feature<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                c<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span>sum<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">-</span>sum<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+
+            <span class="token function">Hash</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment" spellcheck="true">/*Output*/</span>
+
+        cout<span class="token operator">&lt;&lt;</span>MaxLen<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="相关资料"><a href="#相关资料" class="headerlink" title="相关资料"></a>相关资料</h2><ul>
+<li><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">北大 ACM - POJ 试题分类 </a></li>
+<li><a target="_blank" rel="noopener" href="http://poj.org/">北大 POJ 题库（官网在线）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/POJ%E7%A6%BB%E7%BA%BF%E7%89%88%E9%A2%98%E7%9B%AE.chm">北大 POJ 题库（离线版）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AF%BC%E5%BC%95%E5%8F%8A%E5%9C%A8%E7%BA%BF%E5%AE%9E%E8%B7%B5.pdf">POJ 封面书《程序设计导引及在线实践》</a></li>
+<li><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/articles/tags/ACM/">ACM 资料 </a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/poj/poj3274-gold-balanced-lineup/">https://exp-blog.com/algorithm/poj/poj3274-gold-balanced-lineup/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/poj/poj3274-gold-balanced-lineup/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fpoj%2Fpoj3274-gold-balanced-lineup%2F&amp;body=POJ%203274%20-%20Gold%20Balanced%20Lineup%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fpoj%2Fpoj3274-gold-balanced-lineup%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fpoj%2Fpoj3274-gold-balanced-lineup%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-POJ-%E5%8E%9F%E9%A2%98"><span class="toc-text">0x00 POJ 原题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Description"><span class="toc-text">Description</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Input"><span class="toc-text">Input</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Output"><span class="toc-text">Output</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sample-Input"><span class="toc-text">Sample Input</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sample-Output"><span class="toc-text">Sample Output</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Hint"><span class="toc-text">Hint</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Source"><span class="toc-text">Source</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%A2%98%E7%9B%AE%E6%A6%82%E8%BF%B0"><span class="toc-text">0x10 题目概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">0x20 解题思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-Hint"><span class="toc-text">0x30 Hint</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%B5%8B%E8%AF%95%E6%95%B0%E6%8D%AE"><span class="toc-text">0x40 测试数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-AC-%E6%BA%90%E7%A0%81"><span class="toc-text">0x50 AC 源码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%96%99"><span class="toc-text">相关资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

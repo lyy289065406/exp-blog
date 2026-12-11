@@ -1,0 +1,1066 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「Gym 课程笔记 06」经典控制 - Pendulum 摆锤 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「Gym 课程笔记 06」经典控制 - Pendulum 摆锤</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/gym-bi-ji-06-pendulum/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「Gym 课程笔记 06」经典控制 - Pendulum 摆锤</h1>
+    <p class="meta">EXP · 2024-03-26</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-问题描述"><a href="#0x00-问题描述" class="headerlink" title="0x00 问题描述"></a>0x00 问题描述</h2><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a> 是一个倒立摆问题：</p>
+<p>该系统由一个摆锤组成，摆锤的一端连接到固定点，另一端绕着固定点自由摆动。</p>
+<p>摆锤从一个随机位置开始，目标是在自由端施加扭矩，使其摆动到重心位于固定点的正上方的垂直位置（最高点），然后坚持得越久越好。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_0.gif"></p>
+<h2 id="0x10-问题解读"><a href="#0x10-问题解读" class="headerlink" title="0x10 问题解读"></a>0x10 问题解读</h2><p>从 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a> 页面的描述中，可以得到以下信息：</p>
+<h3 id="0x11-环境说明"><a href="#0x11-环境说明" class="headerlink" title="0x11 环境说明"></a>0x11 环境说明</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/04.jpg"></p>
+<p>首先看到这个这个表，它的含义是：</p>
+<ol>
+<li>在 python 通过以下语句可以创建 Pendulum（版本 v0）的预设环境：<ul>
+<li><code>import gymnasium</code></li>
+<li><code>env = gymnasium.make("Pendulum-v1")</code></li>
+</ul>
+</li>
+<li>而在这个预设环境中：<ul>
+<li>执行 <code>env.action_space</code> 可以得到动作空间（Action Space）为 <code>Box(-2.0, 2.0, (1,), float32)</code></li>
+<li>执行 <code>env.observation_space</code> 可以得到观测空间（Observation Space）为 <code>Box([-1. -1. -8.], [1. 1. 8.], (3,), float32)</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="0x12-动作空间"><a href="#0x12-动作空间" class="headerlink" title="0x12 动作空间"></a>0x12 动作空间</h3><p>文档中给出的动作空间为 <code>[-2.0, 2.0]</code> 的连续空间，表示施加在摆锤自由端上的扭矩，正值表示顺时针方向、负值表示逆时针方向。</p>
+<h3 id="0x13-观测空间"><a href="#0x13-观测空间" class="headerlink" title="0x13 观测空间"></a>0x13 观测空间</h3><p>观测空间 <code>observation_space</code> 的 3 个独立的观察值分别代表：</p>
+<ul>
+<li>0: <code>x = cos(theta)</code>： 摆锤自由端的 x 坐标，范围 <code>[-1.0, 1.0]</code></li>
+<li>1: <code>y = sin(theta)</code>： 摆锤自由端的 y 坐标，范围 <code>[-1.0, 1.0]</code></li>
+<li>2: <code>Angular Velocity</code>: 摆锤自由端的角速度，范围 <code>[-8.0, 8.0]</code>，顺时针为负、逆时针为正</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum.jpg"></p>
+<p>从官方示意图中不难注意到：</p>
+<ul>
+<li>整个坐标系与数学上的二维坐标系相比，整体向右旋转了 90°，因此 x 轴的正向指向北方、y 轴的正向指向西方</li>
+<li>theta（即 <code>θ</code>） 就是摆锤与 x 轴正向的夹角</li>
+<li>tau（即 <code>τ</code>） 就是智能体每一步对摆锤施加的扭力</li>
+</ul>
+<h3 id="0x14-奖励"><a href="#0x14-奖励" class="headerlink" title="0x14 奖励"></a>0x14 奖励</h3><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a> 的目标是尽快到达垂直向上的位置、并维持最长的步数。</p>
+<blockquote>
+<p>v0 版本步数的上限值为 200。</p>
+</blockquote>
+<p>默认情况下，摆锤每一步获得的奖励，可以用以下公式计算：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/05.jpg"></p>
+<p>公式显示：</p>
+<ol>
+<li>只要摆锤未到达垂直向上位置，它的每一步都会受到负值惩罚，最大的惩罚值为垂直向下 -16.2736044</li>
+<li>当且进度摆锤到达垂直向上位置，它才不会受到惩罚，即垂直向上的奖励值为 0</li>
+</ol>
+<h3 id="0x15-初始状态"><a href="#0x15-初始状态" class="headerlink" title="0x15 初始状态"></a>0x15 初始状态</h3><p>初始状态中，摆锤可以出现在随机的任意位置。</p>
+<h3 id="0x16-回合终止"><a href="#0x16-回合终止" class="headerlink" title="0x16 回合终止"></a>0x16 回合终止</h3><p>当且仅当回合步数大于 200 才终止。</p>
+<h2 id="0x20-要点分析"><a href="#0x20-要点分析" class="headerlink" title="0x20 要点分析"></a>0x20 要点分析</h2><p>在这个问题中，目标是让智能体控制摆锤在到达垂直位置后、能维持更长的步数。</p>
+<p>看似描述很简单，但作为经典控制的最后一个大 BOSS，它其实隐含了不少难点：</p>
+<ol>
+<li>操作摆锤所施加的扭矩是连续的</li>
+<li>需要通过来回摆动抵抗重力、并加速至接近垂直向上位置</li>
+<li>接近垂直向上位置时减速</li>
+<li>精准控制摆锤在垂直向上位置（与 x 轴重叠）、并保持 200 步</li>
+</ol>
+<p>这些难点我们在 Gym 经典控制中的前 4 题其实都分别解决过：</p>
+<ol>
+<li><a href="../gym-bi-ji-02-acrobot/">Acrobot</a>： 学会抵抗重力摆动</li>
+<li><a href="../gym-bi-ji-03-cartpole/">Cart Pole</a>： 学会维持状态</li>
+<li><a href="../gym-bi-ji-04-mountaincar/">Mountain Car</a>： 学会借力（为了接近目标，先远离目标）</li>
+<li><a href="../gym-bi-ji-05-mountaincarcontinuous/">Mountain Car Continuous</a>： 学会连续动作空间</li>
+</ol>
+<p>在这基础上，<a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a> 还新引入了一个难点： 学会精准控制。所以这是一道综合挑战。</p>
+<h2 id="0x30-训练算法"><a href="#0x30-训练算法" class="headerlink" title="0x30 训练算法"></a>0x30 训练算法</h2><p>由于这题是连续动作空间、连续状态空间问题，沿用 <a href="../gym-bi-ji-05-mountaincarcontinuous/">Mountain Car Continuous</a> 的 TD3 算法进行训练即可。</p>
+<h2 id="0x40-奖励分析"><a href="#0x40-奖励分析" class="headerlink" title="0x40 奖励分析"></a>0x40 奖励分析</h2><p>本题环境可以设置重力值，如模拟真实环境可设置 <code>gym.make('Pendulum-v1', g=9.81)</code>（默认情况下 <code>g = 10</code>）。</p>
+<p>因为重力的存在，若不施加任何扭矩，摆锤会自然垂直向下，而通过默认奖励公式可知：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/05.jpg"></p>
+<p>摆锤只要不是精准处于垂直向上位置，每一步都会得到一个负面奖励。</p>
+<p>分析这个奖励公式，影响每一步的奖励有三个因素：</p>
+<ol>
+<li>角度 theta 的平方</li>
+<li>角速度 theta_dt 的平方</li>
+<li>扭矩 torque 的平方</li>
+</ol>
+<blockquote>
+<p>扭矩就是施加在摆锤中心点的扭力、亦即智能体当前步的的动作，可以想象成摆锤中心是通过一台电机去驱动的</p>
+</blockquote>
+<p>之所以取平方，是为了消除负值：</p>
+<ul>
+<li>角速度 theta_dt（下文亦为 v）： 顺时针为负数、逆时针为正数</li>
+<li>扭矩 torque（亦为 tau）： 顺时针为负数、逆时针为正数</li>
+</ul>
+<p>故而可知：</p>
+<ul>
+<li>角度 theta 越大、奖励越少</li>
+<li>角速度 theta_dt 越大、奖励越少</li>
+<li>扭矩 torque 越大、奖励越少</li>
+</ul>
+<p>而公式中系数的大小说明了三个因素对奖励的影响大小： <code>角度 &gt; 角速度 &gt; 扭矩</code></p>
+<ul>
+<li>当摆锤越往上、角度越少、惩罚越少 —— 鼓励智能体向上摆</li>
+<li>角速度越大、惩罚越少 —— 鼓励智能体快速往上摆</li>
+<li>扭矩越大、惩罚越少 —— 加速智能体往上摆</li>
+</ul>
+<p>但如果摆过头、角度就会快速变大，惩罚就会增加越快。</p>
+<h2 id="0x50-奖励重塑"><a href="#0x50-奖励重塑" class="headerlink" title="0x50 奖励重塑"></a>0x50 奖励重塑</h2><h3 id="0x51-状态维持"><a href="#0x51-状态维持" class="headerlink" title="0x51 状态维持"></a>0x51 状态维持</h3><p>这种奖励模式和 <a href="../gym-bi-ji-02-acrobot/">Acrobot</a> 挑战是一样的，它适用于快速脱离 DEBUFF 的状态达到目标位置（一次性），但并不适合保持状态。</p>
+<p>我最初认为摆锤是可以通过训练自主摆到垂直向上位置的，难点在于维持住该状态。</p>
+<p>于是我参考此前用在 <a href="../gym-bi-ji-03-cartpole/">Cart Pole</a> 的维持做法，在原有奖励机制的基础上追加维持诱导：</p>
+<ol>
+<li>根据原奖励公式，当 <code>reward == 0</code> 时说明摆锤处于垂直向上位置</li>
+<li>此时判断摆锤的角速度是否接近 0，如果时则追加正向奖励</li>
+<li>如果摆锤连续多步都处于这个状态，则奖励持续递增，以激励维持状态</li>
+</ol>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>obs<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> continue_cnt<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    x <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的 x 坐标</span>
+    y <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的 y 坐标</span>
+    v <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的角速度</span>
+
+    <span class="token comment" spellcheck="true"># 如果这一步的奖励为 0，说明达到垂直状态</span>
+    <span class="token keyword">if</span> reward <span class="token operator">==</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+        continue_cnt <span class="token operator">+=</span> <span class="token number">1</span>   <span class="token comment" spellcheck="true"># 连续维持的步数 +1</span>
+
+        <span class="token comment" spellcheck="true"># 检查当前角速度是否接近 0，若是则说明可以维持在这个状态更久，给予更大奖励</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> <span class="token punctuation">(</span>continue_cnt <span class="token operator">*</span> <span class="token number">10</span><span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 否则仅仅给予少量奖励，因为极可能无法维持在这个状态</span>
+        <span class="token keyword">else</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> continue_cnt
+
+    <span class="token comment" spellcheck="true"># 不在垂直状态，重置连续维持的步数</span>
+    <span class="token keyword">else</span> <span class="token punctuation">:</span>
+        continue_cnt <span class="token operator">=</span> <span class="token number">0</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> continue_cnt<span class="token punctuation">)</span>
+
+
+<span class="token keyword">def</span> <span class="token function">is_close_to_zero</span><span class="token punctuation">(</span>num<span class="token punctuation">,</span> threshold<span class="token operator">=</span><span class="token number">1e</span><span class="token operator">-</span><span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> abs<span class="token punctuation">(</span>num<span class="token punctuation">)</span> <span class="token operator">&lt;</span> threshold<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>但是我草率了，训练下来发现，摆锤从来就没有在垂直向上的位置停留过：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_4.gif"></p>
+<p>我猜想：除了垂直向上位置之外、每一步都是负面惩罚，导致智能体很难发现哪种行为才会导致正面奖励。尤其是摆锤的运动环境是一个圆，一旦速度刹不住就会过界、往复循环，与垂直向上位置重合的几率几乎为 0，又何谈持续激励智能体保持在这个位置呢？于是智能体只是在疯狂打转、因为它发现怎么做都是错的。</p>
+<h2 id="0x52-梯度逼近"><a href="#0x52-梯度逼近" class="headerlink" title="0x52 梯度逼近"></a>0x52 梯度逼近</h2><p>由此我决定把默认的奖励机制完全推翻，重新设计如下：</p>
+<ul>
+<li>每步先重置奖励为 0，以舍弃默认的奖励机制</li>
+<li>当摆锤进入绿色区域时可获得奖励</li>
+<li>绿色区域内部根据摆锤的 位置和角速度 设定梯度奖励</li>
+<li>梯度范围设计稍微大一些，使得摆锤有更多机会发现奖励、逐步逼近目标</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/01.jpg"></p>
+<pre class="line-numbers language-python"><code class="language-python">THRESHOLDS <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">0.01</span><span class="token punctuation">,</span> <span class="token number">0.05</span><span class="token punctuation">,</span> <span class="token number">0.1</span> <span class="token punctuation">]</span>    <span class="token comment" spellcheck="true"># 对于垂直向上位置的接近程度，或角速度与 0 的接近程度</span>
+REWARD_XY <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">100</span><span class="token punctuation">,</span> <span class="token number">50</span><span class="token punctuation">,</span> <span class="token number">10</span> <span class="token punctuation">]</span>         <span class="token comment" spellcheck="true"># 根据位置距离设定梯度奖励</span>
+REWARD_V <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">1000</span><span class="token punctuation">,</span> <span class="token number">500</span><span class="token punctuation">,</span> <span class="token number">100</span> <span class="token punctuation">]</span>       <span class="token comment" spellcheck="true"># 角速度越接近 0 的梯度奖励</span>
+
+<span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>obs<span class="token punctuation">,</span> reward<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    x <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的 x 坐标</span>
+    y <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的 y 坐标</span>
+    v <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 自由端的角速度</span>
+    reward <span class="token operator">=</span> <span class="token number">0</span>      <span class="token comment" spellcheck="true"># 舍弃默认的奖励机制</span>
+
+    <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>THRESHOLDS<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>x <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>y<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> REWARD_XY<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>        <span class="token comment" spellcheck="true"># 根据位置接近程度给予奖励</span>
+            reward <span class="token operator">+=</span> _adjust<span class="token punctuation">(</span>reward<span class="token punctuation">,</span> v<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># 只有当位置接近时、追加角速度接近 0 的奖励（速度越小越容易维持在这个状态）</span>
+            <span class="token keyword">break</span>
+    <span class="token keyword">return</span> reward
+
+<span class="token keyword">def</span> <span class="token function">_adjust</span><span class="token punctuation">(</span>reward<span class="token punctuation">,</span> v<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>THRESHOLDS<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> REWARD_V<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>
+            <span class="token keyword">break</span>
+    <span class="token keyword">return</span> reward<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>但是我又失策了，训练下来成功率仅有 40% ，和我心里预期相差太远：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/06.jpg"></p>
+<p>主要应该是因为忽略了重力在环境中的影响，摆锤更倾向在底部晃悠：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_6.gif"></p>
+<h3 id="0x53-滞留惩罚"><a href="#0x53-滞留惩罚" class="headerlink" title="0x53 滞留惩罚"></a>0x53 滞留惩罚</h3><p>为此我进一步添加了摆锤在三四象限的滞留惩罚，而且随着步数增长，惩罚越来越大，促使摆锤可以尽快进入一二象限获取奖励：</p>
+<pre class="line-numbers language-python"><code class="language-python">    <span class="token comment" spellcheck="true"># x 小于 0 说明摆锤在下方的三四象限</span>
+    <span class="token keyword">if</span> x <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+        reward <span class="token operator">-=</span> <span class="token punctuation">(</span>step <span class="token operator">*</span> <span class="token number">0.1</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>即黄色区域是惩罚区，白色部分不惩罚，绿色部分是奖励区：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/02.jpg"></p>
+<p>但是因为我在绿色区域设计的奖励较高、而黄色区域设计的滞留惩罚较低，智能体为了抵消滞留惩罚，反而学会了无限转圈：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_1.gif"></p>
+<h3 id="0x54-速度惩罚"><a href="#0x54-速度惩罚" class="headerlink" title="0x54 速度惩罚"></a>0x54 速度惩罚</h3><p>虽然智能体意识到要脱离惩罚区域，但是和我预期的行为存在出入：光学会了转圈、没学会停留在奖励区域。</p>
+<p>除了平衡奖惩数值之外，我还想到了一个原因：会不会是因为摆锤的角速度太大了、导致智能体刹不住车呢？有没有一个中间速度，既让摆锤能够离开三四象限范围、又无法转圈呢？</p>
+<p>我捡起我粗糙的物理学大概算了一下：</p>
+<p>已知环境最大的角速度为 <code>[-8, 8]</code>，扭矩为 <code>[-2, 2]</code>，要计算满足脱离三四象限的最大速度，就需要计算摆锤从最低点摆动到水平位置、至少需要多大的速度。</p>
+<p>根据动能和势能公式：</p>
+<ul>
+<li>动能： <code>Ek = 1/2 * mv^2</code></li>
+<li>势能： <code>Ep = mgh</code></li>
+</ul>
+<p>摆锤从最低点开始出发、消耗动能 Ek 摆动到水平位置获得势能 Ep，假设摆锤的运动忽略空气阻力和摩擦力，使得动能 Ek 和势能 Ep 相互转化没有消耗，则可以得到 <code>Ek = Ep</code>， 即 <code>1/2 * mv^2 = mgh</code>，亦即 <code>v = √(2gh)</code>。</p>
+<p>本题环境中重力 <code>g = 9.81</code>、摆锤长度为 <code>L = 1</code>，即最低点到水平位置的高度 <code>h = L = 1</code>，</p>
+<p>代入公式算得 <code>v = 4.43</code>，换言之，摆锤从最低点摆动到水平位置（刚刚够脱离三四象限）、角速度至少需要 4.43 就可以了</p>
+<p>于是我想法是，在角速度大于 5 的时候，引入梯度速度惩罚，避免智能体放飞自我地去转圈圈：</p>
+<pre class="line-numbers language-python"><code class="language-python">THRESHOLD_V <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">10</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">,</span> <span class="token number">81</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+REWARD_V <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token operator">-</span>i <span class="token keyword">for</span> i <span class="token keyword">in</span> THRESHOLD_V <span class="token punctuation">]</span>
+
+<span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>THRESHOLD_V<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> REWARD_V<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>
+        <span class="token keyword">break</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这次成功率提升到 64% ，但还是和我心理预期存在差距：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/09.jpg"></p>
+<p>我验证模型时发现，在引入速度限制后，智能体害怕速度过高带来的额外惩罚。</p>
+<p>既然都要被处罚，智能体干脆就“咸鱼”不干了，还是趋向重新滞留在三四象限：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_2.gif"></p>
+<h3 id="0x55-死局"><a href="#0x55-死局" class="headerlink" title="0x55 死局"></a>0x55 死局</h3><p>智能体的行为让我陷入了进退两难的地步： </p>
+<ul>
+<li>如果引导它走出三四象限，必须给予它速度，但一旦控制不住就会转圈</li>
+<li>如果限制它速度，它又会滞留在三四象限</li>
+</ul>
+<p>难道真的是个死局？</p>
+<p>死局 … 死局 … 我好像抓住了什么 …</p>
+<p>是不是发现智能体行为不对时，我可以马上给一个 terminate 的状态让它马上失败呢？</p>
+<p>那什么情况下的行为明显不对呢：</p>
+<ul>
+<li>长时间滞留三四象限</li>
+<li>一直转圈</li>
+</ul>
+<p>滞留三四象限很好判断，至于要计算摆锤自由端 <code>x &lt; 0</code> 的步数即可。</p>
+<p>但是转圈不好判断，无法通过摆锤当前所在的象限或方向准确判断，因为摆锤来回借力时也会经过所有象限、运动过程中智能体也会时不时调整力矩方向，毫无规律。</p>
+<p>但是我观察到，摆锤一旦发生转圈行为，速度都是比较大的。</p>
+<p>根据动能和势能的计算公式，摆锤转圈需要最小的速度为 6.26，因此我可以间接判断： 当角速度 <code>&gt; 6</code> 超过一定步数时，马上失败。</p>
+<p>相关代码如下：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>obs<span class="token punctuation">,</span> action<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> td<span class="token punctuation">:</span> TerminateDetector<span class="token punctuation">,</span> step<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    terminated <span class="token operator">=</span> <span class="token boolean">False</span>
+    x <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的 x 坐标</span>
+    y <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的 y 坐标</span>
+    v <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的角速度，顺时针为- 逆时针为+ </span>
+    a <span class="token operator">=</span> action<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 对自由端施加的扭矩，顺时针为- 逆时针为+ </span>
+
+    <span class="token comment" spellcheck="true"># 判断是否触发终止条件</span>
+    td<span class="token punctuation">.</span>update<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">,</span> v<span class="token punctuation">,</span> a<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> td<span class="token punctuation">.</span>is_terminate<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        reward <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1000</span>
+        terminated <span class="token operator">=</span> <span class="token boolean">True</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> terminated<span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># ... ... 之前的奖励逻辑</span>
+
+
+<span class="token comment" spellcheck="true"># 判断摆锤是否触发终止状态</span>
+<span class="token keyword">class</span> <span class="token class-name">TerminateDetector</span> <span class="token punctuation">:</span>
+
+    <span class="token comment" spellcheck="true"># 若浪费步数在 三四 象限徘徊，明显不是最优解</span>
+    MAX_WANDER <span class="token operator">=</span> MAX_STEP <span class="token operator">/</span> <span class="token number">4</span>
+
+    <span class="token comment" spellcheck="true"># 限制最大角速度</span>
+    MAX_V <span class="token operator">=</span> <span class="token number">6</span>
+
+    <span class="token comment" spellcheck="true"># 若超过一定步数都是最大速度，说明摆锤在转圈</span>
+    MAX_SPEED <span class="token operator">=</span> MAX_STEP <span class="token operator">/</span> <span class="token number">4</span>
+
+    <span class="token keyword">def</span> <span class="token function">__init__</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        self<span class="token punctuation">.</span>quadrants <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token boolean">False</span><span class="token punctuation">]</span> <span class="token operator">*</span> <span class="token number">4</span>    <span class="token comment" spellcheck="true"># 摆锤经过的象限</span>
+        self<span class="token punctuation">.</span>cnt34 <span class="token operator">=</span> <span class="token number">0</span>                  <span class="token comment" spellcheck="true"># 三四象限徘徊计数</span>
+        self<span class="token punctuation">.</span>cnt_maxv <span class="token operator">=</span> <span class="token number">0</span>               <span class="token comment" spellcheck="true"># 最大角速度计数</span>
+
+
+    <span class="token comment" spellcheck="true"># 更新摆锤状态</span>
+    <span class="token keyword">def</span> <span class="token function">update</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> x<span class="token punctuation">,</span> y<span class="token punctuation">,</span> v<span class="token punctuation">,</span> a<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">if</span> x <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+            self<span class="token punctuation">.</span>cnt34 <span class="token operator">+=</span> <span class="token number">1</span>
+
+        <span class="token keyword">if</span> abs<span class="token punctuation">(</span>v<span class="token punctuation">)</span> <span class="token operator">>=</span> self<span class="token punctuation">.</span>MAX_V <span class="token punctuation">:</span>
+            self<span class="token punctuation">.</span>cnt_maxv <span class="token operator">+=</span> <span class="token number">1</span>
+
+
+    <span class="token keyword">def</span> <span class="token function">is_wander</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>cnt34 <span class="token operator">></span> self<span class="token punctuation">.</span>MAX_WANDER
+
+
+    <span class="token keyword">def</span> <span class="token function">is_overspeed</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>cnt_maxv <span class="token operator">></span> self<span class="token punctuation">.</span>MAX_SPEED
+
+
+    <span class="token keyword">def</span> <span class="token function">is_terminate</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>is_wander<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">or</span> self<span class="token punctuation">.</span>is_overspeed<span class="token punctuation">(</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>但重新训练 10000 次，成功率也只是提升到 70%。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/08.jpg"></p>
+<p>而且所谓的“成功”也仅仅是总奖励不为负，摆锤并没有和 x 轴完全重合：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_3.gif"></p>
+<p>而剩下的 30% 是由于智能体害怕失败而过早刹车减速，导致在 200 步内还没进入奖励区域：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_7.gif"></p>
+<h3 id="0x56-精度控制"><a href="#0x56-精度控制" class="headerlink" title="0x56 精度控制"></a>0x56 精度控制</h3><p>先解决 x 轴没有完全重合问题。</p>
+<p>这个问题的原因其实不难猜到，是因为我前面设计的精度阈值 <code>THRESHOLDS = [ 0.01, 0.05, 0.1 ]</code> 只有百分之一，确实太低了。</p>
+<p>我重新调整阈值，在绿色区域中：</p>
+<ol>
+<li>修改垂直向上位置附近的奖励梯度为千分之一，使摆锤在目标位置的重合度更高</li>
+<li>同时在该位置追加角速度接近 0 的梯度奖励，同样也是千分之一精度，使摆锤在目标位置的不容易离开</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/02.jpg"></p>
+<p>对应的精度设置代码为：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true"># 在垂直向上附近 0 - 0.009 范围内微调，越接近 0 奖励越大</span>
+TTOP_XY <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">1000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>      <span class="token comment" spellcheck="true"># 距离递增</span>
+RTOP_XY <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">100</span> <span class="token operator">-</span> i <span class="token operator">*</span> <span class="token number">10000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> TTOP_XY <span class="token punctuation">]</span>  <span class="token comment" spellcheck="true"># 奖励递减</span>
+
+<span class="token comment" spellcheck="true"># 在垂直向上附近 0 - 0.009 范围内微调，越接近 0 奖励越大</span>
+TTOP_V <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">1000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>       <span class="token comment" spellcheck="true"># 速度递增</span>
+RTOP_V <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">100</span> <span class="token operator">-</span> i <span class="token operator">*</span> <span class="token number">10000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> TTOP_V <span class="token punctuation">]</span>    <span class="token comment" spellcheck="true"># 奖励递减</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>引入精度控制后，摆锤通过训练已经能完美重合 x 轴：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_5.gif"></p>
+<h3 id="0x57-范围与方向"><a href="#0x57-范围与方向" class="headerlink" title="0x57 范围与方向"></a>0x57 范围与方向</h3><p>但是即使可以控制精度，现在的成功率也只有 70%，过早刹车的问题还未解决。</p>
+<p>我判断是因为没有足够的激励让智能体攀升至最高点，首先想到的是把距离梯度的范围扩大到所有象限：</p>
+<ol>
+<li>添加蓝色区域：把奖励梯度延伸到整个一二象限范围（低精度）</li>
+<li>修改黄色区域：三四象限也设置对应的惩罚梯度（低精度）</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/03.jpg"></p>
+<p>但是这个做法我隐隐觉得效果不大，因为默认的奖励机制也是全象限的。</p>
+<p>福灵心至地，我想到了“趋势” 。</p>
+<p>我一直的想法都是只考虑当前的状态处于哪个象限、一二则奖，三四则罚。</p>
+<p>但是却忽略了一个因素： 智能体是否在向着目标努力 ？</p>
+<ul>
+<li>如果智能体处于三四象限，但是它的方向是向着最高点的，为什么要罚？</li>
+<li>如果智能体处于一二象限，但是它的方向是向着最低点的，为什么要奖？</li>
+</ul>
+<p>为了引入“趋势”，我观测了不少训练数据，终于发现：</p>
+<ul>
+<li>当智能体在左半侧向上运动时，即顺时针摆动，此时角速度 v 为负数、y 轴坐标为正数，故 <code>y * v &lt; 0</code> </li>
+<li>当智能体在右半侧向上运动时，即逆时针摆动，此时角速度 v 为正数、y 轴坐标为负数，故 <code>y * v &lt; 0</code> </li>
+</ul>
+<p>因此摆锤向着垂直向上的方向运动时，<code>y * v</code> 必定 <code>&lt; 0</code>。 </p>
+<p>用摆锤的“方向”，就能反映出它下一步行为的“趋势”！</p>
+<p>于是我在奖励函数由追加了一条： 只要智能体运动方向是往最高点去的，不管在哪个象限都取消处罚。</p>
+<p>最终的奖励代码如下：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true">#============================</span>
+<span class="token comment" spellcheck="true"># 1. 全局奖惩（目标方向控制）</span>
+<span class="token comment" spellcheck="true">#============================</span>
+<span class="token comment" spellcheck="true"># 1.1. 三四象限的坐标阶段阈值和奖励（越接近垂直向下，惩罚越重）</span>
+T34_XY <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">100</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">101</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+R34_XY <span class="token operator">=</span> <span class="token punctuation">[</span> i <span class="token operator">*</span> <span class="token number">10</span> <span class="token operator">-</span> <span class="token number">30</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> T34_XY <span class="token punctuation">]</span>
+
+<span class="token comment" spellcheck="true"># 1.2. 一二象限的坐标阶段阈值和奖励（越接近垂直向上，奖励越大）</span>
+T12_XY <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">100</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">101</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+R12_XY <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">20</span> <span class="token operator">-</span> i <span class="token operator">*</span> <span class="token number">10</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> T12_XY <span class="token punctuation">]</span>
+
+<span class="token comment" spellcheck="true"># 1.3. 角速度绝对值，避免速度过快刹不住。 小于 5 不奖不罚， 大于 5 惩罚</span>
+<span class="token comment" spellcheck="true">#      速度计算依据：摆锤从最低点摆动至脱离三四象限，至少需要 4.43 的角速度，所以更大的角速度是没必要的，可以避免摆锤刹不住而转圈</span>
+T1234_V <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">10</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">,</span> <span class="token number">81</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+R1234_V <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token operator">-</span>i <span class="token keyword">for</span> i <span class="token keyword">in</span> T1234_V <span class="token punctuation">]</span>
+
+<span class="token comment" spellcheck="true">#============================</span>
+<span class="token comment" spellcheck="true"># 2. 局部极致奖惩（精准控制）</span>
+<span class="token comment" spellcheck="true">#============================</span>
+<span class="token comment" spellcheck="true"># 2.1. 在垂直向上附近 0 - 0.009 范围内微调，越接近 0 奖励越大</span>
+TTOP_XY <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">1000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+RTOP_XY <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">100</span> <span class="token operator">-</span> i <span class="token operator">*</span> <span class="token number">10000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> TTOP_XY <span class="token punctuation">]</span>
+
+<span class="token comment" spellcheck="true"># 2.2. 在垂直向上附近 0 - 0.009 范围内微调，越接近 0 奖励越大</span>
+TTOP_V <span class="token operator">=</span> <span class="token punctuation">[</span> i<span class="token operator">/</span><span class="token number">1000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> range<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">11</span><span class="token punctuation">)</span> <span class="token punctuation">]</span>
+RTOP_V <span class="token operator">=</span> <span class="token punctuation">[</span> <span class="token number">100</span> <span class="token operator">-</span> i <span class="token operator">*</span> <span class="token number">10000</span> <span class="token keyword">for</span> i <span class="token keyword">in</span> TTOP_V <span class="token punctuation">]</span>
+
+
+<span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>obs<span class="token punctuation">,</span> action<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> td<span class="token punctuation">:</span> TerminateDetector<span class="token punctuation">,</span> step<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    奖励重塑。
+    :params: obs 当前智能体处于的状态
+    :params: action 当前智能体准备执行的动作
+    :params: reward 执行当前 action 后、智能体当前步获得的奖励
+    :params: td 终止计算器
+    :params: step 当前步数
+    :return: 重塑后的 (reward, min_x, max_x)
+    '''</span>
+    terminated <span class="token operator">=</span> <span class="token boolean">False</span>
+    x <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的 x 坐标</span>
+    y <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的 y 坐标</span>
+    v <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 自由端的角速度，顺时针为- 逆时针为+ </span>
+    a <span class="token operator">=</span> action<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>           <span class="token comment" spellcheck="true"># 对自由端施加的扭矩，顺时针为- 逆时针为+ </span>
+    _y <span class="token operator">=</span> <span class="token number">1</span> <span class="token keyword">if</span> y <span class="token operator">>=</span> <span class="token number">0</span> <span class="token keyword">else</span> <span class="token operator">-</span><span class="token number">1</span>
+    _v <span class="token operator">=</span> <span class="token number">1</span> <span class="token keyword">if</span> v <span class="token operator">>=</span> <span class="token number">0</span> <span class="token keyword">else</span> <span class="token operator">-</span><span class="token number">1</span>
+    direction <span class="token operator">=</span> _y <span class="token operator">*</span> _v     <span class="token comment" spellcheck="true"># &lt; 0 向着垂直向上的方向， > 0 向着垂直向下的方向</span>
+
+    <span class="token comment" spellcheck="true"># 判断是否触发终止条件</span>
+    td<span class="token punctuation">.</span>update<span class="token punctuation">(</span>x<span class="token punctuation">,</span> y<span class="token punctuation">,</span> v<span class="token punctuation">,</span> a<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> td<span class="token punctuation">.</span>is_terminate<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        reward <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1000</span>
+        terminated <span class="token operator">=</span> <span class="token boolean">True</span>
+        <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> terminated<span class="token punctuation">)</span>
+
+    reward <span class="token operator">=</span> <span class="token number">0</span>
+
+    <span class="token comment" spellcheck="true"># 速度梯度惩罚</span>
+    <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>T1234_V<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> R1234_V<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>
+            <span class="token keyword">break</span>
+
+    <span class="token comment" spellcheck="true"># 三四象限</span>
+    <span class="token keyword">if</span> x <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+
+        <span class="token comment" spellcheck="true"># 距离梯度惩罚</span>
+        <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>T34_XY<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">+</span> x<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>y<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                <span class="token keyword">if</span> direction <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>           <span class="token comment" spellcheck="true"># 如果方向接近目标，不处罚，奖励归 0</span>
+                    reward <span class="token operator">=</span> <span class="token number">0</span>               <span class="token comment" spellcheck="true">#（因为在三四象限需要加速，v 可能需要加速到比较大，故连带取消速度处罚）</span>
+                <span class="token keyword">else</span> <span class="token punctuation">:</span>
+                    reward <span class="token operator">+=</span> R34_XY<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>    <span class="token comment" spellcheck="true"># 如果方向远离目标，处罚</span>
+                <span class="token keyword">break</span>
+
+    <span class="token comment" spellcheck="true"># 一二象限</span>
+    <span class="token keyword">else</span> <span class="token punctuation">:</span>
+
+        <span class="token comment" spellcheck="true"># 距离梯度奖励（粗粒度距离奖励）</span>
+        <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>T12_XY<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> x<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>y<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                <span class="token keyword">if</span> direction <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+                    reward <span class="token operator">+=</span> R12_XY<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>   <span class="token comment" spellcheck="true"># 如果方向接近目标，奖励</span>
+                <span class="token keyword">else</span> <span class="token punctuation">:</span>
+                    <span class="token keyword">pass</span>                    <span class="token comment" spellcheck="true"># 如果方向远离目标，不奖</span>
+                <span class="token keyword">break</span>
+
+        <span class="token comment" spellcheck="true"># 距离梯度奖励（细粒度距离奖励，精细控制可以获得更大的追加奖励）</span>
+        <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>TTOP_XY<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> x<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>y<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                <span class="token keyword">if</span> direction <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+                    reward <span class="token operator">+=</span> RTOP_XY<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>          <span class="token comment" spellcheck="true"># 如果方向精确接近目标，追加奖励</span>
+                    reward <span class="token operator">+=</span> _adjust_v<span class="token punctuation">(</span>reward<span class="token punctuation">,</span> v<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true"># 如果此时角速度很小，追加奖励</span>
+                <span class="token keyword">break</span>
+
+        <span class="token comment" spellcheck="true"># 完全在垂直正中且速度为 0，给予最大奖励</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> x<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>y<span class="token punctuation">)</span> <span class="token operator">and</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> <span class="token number">1000</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> terminated<span class="token punctuation">)</span>
+
+
+<span class="token comment" spellcheck="true"># 根据摆锤在接近垂直位置距离的同时、检查角速度</span>
+<span class="token comment" spellcheck="true"># 角速度越接近 0，等价于不易离开垂直位置，给予更高的追加奖励</span>
+<span class="token keyword">def</span> <span class="token function">_adjust_v</span><span class="token punctuation">(</span>reward<span class="token punctuation">,</span> v<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token keyword">for</span> idx<span class="token punctuation">,</span> threshold <span class="token keyword">in</span> enumerate<span class="token punctuation">(</span>TTOP_V<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">if</span> is_close_to_zero<span class="token punctuation">(</span>v<span class="token punctuation">,</span> threshold<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            reward <span class="token operator">+=</span> RTOP_V<span class="token punctuation">[</span>idx<span class="token punctuation">]</span>
+            <span class="token keyword">break</span>
+    <span class="token keyword">return</span> reward<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>重新训练后，成功率提升到 93% ： </p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/12.jpg"></p>
+<h3 id="0x58-迷惑"><a href="#0x58-迷惑" class="headerlink" title="0x58 迷惑"></a>0x58 迷惑</h3><p>在这一刻我真的迷惑了，还有 7% 究竟是何缘由？莫非“方向”还不是真正的决定性因素？</p>
+<p>虽然对深度学习而言，93% 的成功率已经挺高了，不过我不甘心、我隐隐觉得它是能够达到 100% 的。</p>
+<p>但凡是能够从环境参数中获取到的变量，我都放到奖励函数中了，究竟还遗漏了什么因素没有考虑进去？</p>
+<p>等等，“环境中” … 是不是还有 “环境外” ？</p>
+<p>我像是抓住了什么，但却没抓住。</p>
+<h2 id="0x60-返璞归真：跳出思维定势"><a href="#0x60-返璞归真：跳出思维定势" class="headerlink" title="0x60 返璞归真：跳出思维定势"></a>0x60 返璞归真：跳出思维定势</h2><p>我卡在这个问题近两周时间，一度怀疑是不是我的奖励函数写得不对。</p>
+<p>于是我尝试地寻找一些被前人总结出来的奖励函数原型，看看哪一种会更适配这个问题：</p>
+<table>
+<thead>
+<tr>
+<th align="center">奖励函数</th>
+<th align="left">说明</th>
+<th align="left">例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">稀疏奖励</td>
+<td align="left">在大多数时间步骤中，智能体不会收到任何奖励信号，只有在达成某些重要的、往往难以达成的目标时才会获得奖励</td>
+<td align="left">如对弈时只有获胜得分、过程不得分就属于这类</td>
+</tr>
+<tr>
+<td align="center">形式化奖励</td>
+<td align="left">基于任务的具体要求和目标进行量化，并通过明确的数学或逻辑表达式定义</td>
+<td align="left">本题的默认奖励公式就属于这类</td>
+</tr>
+<tr>
+<td align="center">分布奖励</td>
+<td align="left">奖励分布在整个任务过程中，以鼓励代理朝着目标稳步前进</td>
+<td align="left">本题我所修改的梯度奖励就属于这类</td>
+</tr>
+<tr>
+<td align="center">奖励系数变化奖励</td>
+<td align="left">在学习过程中调整奖励系数或比例，以更好地指导学习过程</td>
+<td align="left">我在 <a href="../gym-bi-ji-03-cartpole/">Cart Pole</a> 中利用步长设计递减因子就属于这类</td>
+</tr>
+<tr>
+<td align="center">中间难度起点奖励</td>
+<td align="left">用于在任务的难度进程中设置起点，不从最简单或最困难开始，而是选择一个中等难度的起点。这有助于避免过早地智能体于极端条件，同时允许它通过探索和适应中等难度的任务来发展其策略</td>
+<td align="left">本系列的引子中，有一个《<a target="_blank" rel="noopener" href="https://www.youtube.com/embed/gN2lndQgzZ4">训练 AI 玩 Pokemon</a>》的案例，作者就是跳过了前期大木博士任务后开始训练的，因为他认为早期的 AI 要学会做 NPC 任务真的太难了</td>
+</tr>
+</tbody></table>
+<p>很明显，我上面进行的奖励重塑，大部分都是基于 “分布奖励” 的，经过我不断的训练实践、它在这题的极限就是 93%。</p>
+<p>而当我看到<strong>中间难度起点奖励</strong>时，一个可以达成 100% 的解决方案就在我脑海中成型了。</p>
+<h2 id="0x70-SoID-中间难度起点奖励"><a href="#0x70-SoID-中间难度起点奖励" class="headerlink" title="0x70 SoID - 中间难度起点奖励"></a>0x70 SoID - 中间难度起点奖励</h2><p>据我长时间观察训练的经验，智能体在前期训练时，一旦初始化落在三四象限，就会有更大几率出现滞留在下方，触发提前终止判定而被结束挑战：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/11.jpg"></p>
+<p>据我分析原因有二：</p>
+<ul>
+<li>在三四象限初始化时，动力不够，需要先来回摆动借力抵抗重力影响、累积速度冲刺</li>
+<li>三四象限全是负向激励，智能体探索到一二象限的正向激励比较困难，学习起来很慢</li>
+</ul>
+<p>换言之，在前期智能体还未建立起有效的行动策略的情况下，在三四象限初始化简直就是地狱开局，它需要尝试很久才能累积出经验。</p>
+<p>那是不是可以控制智能体在前期初始化时落在一二象限呢？毕竟一二象限初始化有以下优势：</p>
+<ul>
+<li>如果速度方向和目标位置相悖，通过重力的牵引加速，很容易就把重力势能转化为速度，重新回到最高点</li>
+<li>如果速度方向和目标位置一致，就会因为靠近目标位置，很容易探索到奖励梯度</li>
+</ul>
+<p>于是我设计了一个分阶段调整摆锤初始化分布的策略：</p>
+<ol>
+<li>在 0% - 20% 的训练回合，控制 80% 的初始状态：摆锤位于一二象限、速度向上</li>
+<li>在 20% - 40% 的训练回合，控制 60% 的初始状态：摆锤位于一二象限、速度向上</li>
+<li>在 40% - 60% 的训练回合，控制 40% 的初始状态：摆锤位于一二象限、速度向上</li>
+<li>在 60% - 80% 的训练回合，控制 20% 的初始状态：摆锤位于一二象限、速度向上</li>
+<li>在 80% - 100% 的训练回合，初始状态完全随机</li>
+</ol>
+<p>这样就能使得智能体在前期以相对简单的条件下学习如何达到和保持目标状态，初步建立起有效的策略框架。</p>
+<p>随着时间的推移，逐渐增加从三四象限开始的场景比例，使得智能体可以学习如何从更困难的初始条件恢复到目标状态。</p>
+<p>最后阶段通过完全随机的初始状态来训练，强化智能体的泛化能力，确保无论摆锤初始在何处，智能体都能尽可能地找到有效的策略来达到目标状态。</p>
+<p>简而言之，这个方案就是为智能体的学习任务提供了一条平滑的学习曲线，帮助它更好地学习在各种不同的初始条件下如何有效地达到目标状态，同时避免了一开始就面对过于困难的任务可能导致的学习困难或学习缓慢问题。</p>
+<p>相关实现代码如下：</p>
+<pre class="line-numbers language-python"><code class="language-python">cie <span class="token operator">=</span> CtrlInitEnv<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>env<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>epoches<span class="token punctuation">)</span> <span class="token comment" spellcheck="true"># 通过不断重试，获得各个阶段理想的初始状态，</span>
+init_obs <span class="token operator">=</span> cie<span class="token punctuation">.</span>reset<span class="token punctuation">(</span>epoch<span class="token punctuation">)</span>                 <span class="token comment" spellcheck="true"># 以使用 “中间难度起点奖励(SoID)” 策略帮智能体建立行动策略框架</span>
+
+
+<span class="token keyword">class</span> <span class="token class-name">CtrlInitEnv</span> <span class="token punctuation">:</span>
+
+    <span class="token keyword">def</span> <span class="token function">__init__</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> env<span class="token punctuation">,</span> max_epoches<span class="token punctuation">)</span> <span class="token operator">-</span><span class="token operator">></span> None<span class="token punctuation">:</span>
+        self<span class="token punctuation">.</span>env <span class="token operator">=</span> env
+        self<span class="token punctuation">.</span>max_epoches <span class="token operator">=</span> max_epoches
+        self<span class="token punctuation">.</span>stage_20 <span class="token operator">=</span> int<span class="token punctuation">(</span>max_epoches <span class="token operator">*</span> <span class="token number">0.2</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>stage_40 <span class="token operator">=</span> int<span class="token punctuation">(</span>max_epoches <span class="token operator">*</span> <span class="token number">0.4</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>stage_60 <span class="token operator">=</span> int<span class="token punctuation">(</span>max_epoches <span class="token operator">*</span> <span class="token number">0.6</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>stage_80 <span class="token operator">=</span> int<span class="token punctuation">(</span>max_epoches <span class="token operator">*</span> <span class="token number">0.8</span><span class="token punctuation">)</span>
+
+
+    <span class="token comment" spellcheck="true"># 因为摆锤受重力影响，总是趋向徘徊在三四象限，脱离三四象限的几率较低</span>
+    <span class="token comment" spellcheck="true"># 因此控制初始状态：</span>
+    <span class="token comment" spellcheck="true">#   前期尽量从一二象限开始，先建立智能体的行动策略框架</span>
+    <span class="token comment" spellcheck="true">#   中后期逐步引入三四象限的初始状态，使得智能体可以更好地挑战更高难度</span>
+    <span class="token keyword">def</span> <span class="token function">reset</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> epoch<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        obs <span class="token operator">=</span> self<span class="token punctuation">.</span>env<span class="token punctuation">.</span>reset<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token keyword">if</span> <span class="token operator">not</span> self<span class="token punctuation">.</span>_reinit<span class="token punctuation">(</span>epoch<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            <span class="token keyword">return</span> obs
+
+        <span class="token comment" spellcheck="true"># --------------------------</span>
+        <span class="token comment" spellcheck="true"># 通过循环控制获取期望的初始状态</span>
+        <span class="token comment" spellcheck="true"># --------------------------</span>
+        <span class="token keyword">while</span> <span class="token boolean">True</span> <span class="token punctuation">:</span>
+            x <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+            y <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+            v <span class="token operator">=</span> obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>
+            y <span class="token operator">=</span> <span class="token number">1</span> <span class="token keyword">if</span> y <span class="token operator">>=</span> <span class="token number">0</span> <span class="token keyword">else</span> <span class="token operator">-</span><span class="token number">1</span>
+            v <span class="token operator">=</span> <span class="token number">1</span> <span class="token keyword">if</span> v <span class="token operator">>=</span> <span class="token number">0</span> <span class="token keyword">else</span> <span class="token operator">-</span><span class="token number">1</span>
+
+            <span class="token keyword">if</span> x <span class="token operator">></span> <span class="token number">0</span> <span class="token operator">and</span> y <span class="token operator">*</span> v <span class="token operator">&lt;</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+                <span class="token keyword">break</span>
+
+            <span class="token comment" spellcheck="true"># 重新生成初始状态</span>
+            obs <span class="token operator">=</span> self<span class="token punctuation">.</span>env<span class="token punctuation">.</span>reset<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> obs
+
+
+    <span class="token keyword">def</span> <span class="token function">_reinit</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> epoch<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        reinit <span class="token operator">=</span> <span class="token boolean">False</span>
+
+        <span class="token comment" spellcheck="true"># 在前 20% 的训练回合，控制 80% 的初始状态都是一二象限、速度向上</span>
+        <span class="token keyword">if</span> epoch <span class="token operator">&lt;</span> self<span class="token punctuation">.</span>stage_20 <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> self<span class="token punctuation">.</span>p80<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                reinit <span class="token operator">=</span> <span class="token boolean">True</span>
+
+        <span class="token comment" spellcheck="true"># 在前 40% 的训练回合，控制 60% 的初始状态都是一二象限、速度向上</span>
+        <span class="token keyword">elif</span> epoch <span class="token operator">&lt;</span> self<span class="token punctuation">.</span>stage_40 <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> self<span class="token punctuation">.</span>p60<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                reinit <span class="token operator">=</span> <span class="token boolean">True</span>
+
+        <span class="token comment" spellcheck="true"># 在前 60% 的训练回合，控制 40% 的初始状态都是一二象限、速度向上</span>
+        <span class="token keyword">elif</span> epoch <span class="token operator">&lt;</span> self<span class="token punctuation">.</span>stage_60 <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> self<span class="token punctuation">.</span>p40<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                reinit <span class="token operator">=</span> <span class="token boolean">True</span>
+
+        <span class="token comment" spellcheck="true"># 在前 80% 的训练回合，控制 20% 的初始状态都是一二象限、速度向上</span>
+        <span class="token keyword">elif</span> epoch <span class="token operator">&lt;</span> self<span class="token punctuation">.</span>stage_80 <span class="token punctuation">:</span>
+            <span class="token keyword">if</span> self<span class="token punctuation">.</span>p20<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                reinit <span class="token operator">=</span> <span class="token boolean">True</span>
+
+        <span class="token comment" spellcheck="true"># 最后 20% 的训练回合，完全随机</span>
+        <span class="token keyword">else</span> <span class="token punctuation">:</span>
+            <span class="token keyword">pass</span>
+
+        <span class="token keyword">return</span> reinit
+
+
+    <span class="token keyword">def</span> <span class="token function">p80</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>percentage<span class="token punctuation">(</span><span class="token number">80</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">def</span> <span class="token function">p60</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>percentage<span class="token punctuation">(</span><span class="token number">60</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">def</span> <span class="token function">p40</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>percentage<span class="token punctuation">(</span><span class="token number">40</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">def</span> <span class="token function">p20</span><span class="token punctuation">(</span>self<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> self<span class="token punctuation">.</span>percentage<span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">def</span> <span class="token function">percentage</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> ratio<span class="token operator">=</span><span class="token number">100</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">,</span> <span class="token number">100</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> ratio<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>由于 gym 的 env 无法通过指定参数设置初始化的值，因此我这里通过 CtrlInitEnv 不断重试初始化，直到得到我期望的状态才开始这一回合的训练。</p>
+<p>训练 10000 回合后，终于在 9400 次训练中达到 100%:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/10.jpg"></p>
+<p>从上图可以注意到，这次训练在 400 和 9400 回合都达到了 100%，但是：</p>
+<ul>
+<li>400 回合的训练模型时不充分的，因为它还未处理过三四象限开局的场景，所以我没有用这个模型</li>
+<li>而 9400 回合的时候，开局已经完全初始化了，这个模型有能力应对任意开局的情况</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_9.gif" alt="三四象限开局"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_8.gif" alt="一二象限 - 逆时针开局"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/pendulum_ui_epoch_10.gif" alt="一二象限 - 顺时针开局"></p>
+<h2 id="0x80-总结"><a href="#0x80-总结" class="headerlink" title="0x80 总结"></a>0x80 总结</h2><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a> 作为经典控制的最后一题，真的使我收益良多，它打开我训练的思路和视角。</p>
+<p>在寻找有效奖励函数的时候，我看到了《<a target="_blank" rel="noopener" href="https://cdn.aaai.org/ocs/7704/7704-34364-1-PB.pdf">Reinforcement Learning and the Reward Engineering Principle</a>》这篇文章，作者在里面提到一个<strong>奖励工程原则</strong>：</p>
+<pre class="line-numbers language-text"><code class="language-text">The Reward Engineering Principle: 
+
+As reinforcement-learning-based AI systems become more general and autonomous, 
+the design of reward mechanisms that elicit desired behaviours becomes both more important and more difficult.
+
+当强化学习基础的人工智能（AI）系统变得更加通用和自主时，
+如何设计奖励机制来激发期望的行为就变得越来越重要和困难。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>反观我解这题的过程、确实如此： 复杂环境中的任务会涉及到多个短期和长期目标，此时需要找到一个能够平衡短期和长期的奖励真的非常困难。</p>
+<p>最后总结一下这题最终得到的奖励函数形态：</p>
+<ol>
+<li>全象限梯度逼近（低精度）：<ul>
+<li>黄色区域：三四象限设置惩罚梯度，使得智能体倾向脱离区域</li>
+<li>蓝色区域：一二象限设置奖励梯度，诱导智能体探索高分区域</li>
+</ul>
+</li>
+<li>目标状态维持与精度控制（高精度）：<ul>
+<li>绿色区域：位置靠近目标设置奖励梯度，使摆锤在目标位置的重合度更高</li>
+<li>绿色区域：角速度接近 0 设置奖励梯度，使摆锤在目标位置的不容易离开</li>
+</ul>
+</li>
+<li>提前终止挑战：<ul>
+<li>在三四象限长时间滞留</li>
+<li>长时间不断转圈</li>
+</ul>
+</li>
+<li>额外：向着目标摆动不罚、离开目标摆动不奖</li>
+<li>平滑学习： 适当调整初始状态，先易后难，快速建立行为策略框架</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-06-pendulum/03.jpg"></p>
+<blockquote>
+<p>完整的训练源码： <a target="_blank" rel="noopener" href="https://github.com/Visuals-AI/gym-course-exercises/tree/master/py/01_Classic_Control/05_Pendulum">https://github.com/Visuals-AI/gym-course-exercises/tree/master/py/01_Classic_Control/05_Pendulum</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/gym-bi-ji-06-pendulum/">https://exp-blog.com/ai/gym-bi-ji-06-pendulum/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/gym-bi-ji-06-pendulum/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fgym-bi-ji-06-pendulum%2F&amp;body=%E3%80%8CGym%20%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%2006%E3%80%8D%E7%BB%8F%E5%85%B8%E6%8E%A7%E5%88%B6%20-%20Pendulum%20%E6%91%86%E9%94%A4%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fgym-bi-ji-06-pendulum%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fgym-bi-ji-06-pendulum%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0"><span class="toc-text">0x00 问题描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%97%AE%E9%A2%98%E8%A7%A3%E8%AF%BB"><span class="toc-text">0x10 问题解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E7%8E%AF%E5%A2%83%E8%AF%B4%E6%98%8E"><span class="toc-text">0x11 环境说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E5%8A%A8%E4%BD%9C%E7%A9%BA%E9%97%B4"><span class="toc-text">0x12 动作空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E8%A7%82%E6%B5%8B%E7%A9%BA%E9%97%B4"><span class="toc-text">0x13 观测空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E5%A5%96%E5%8A%B1"><span class="toc-text">0x14 奖励</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x15-%E5%88%9D%E5%A7%8B%E7%8A%B6%E6%80%81"><span class="toc-text">0x15 初始状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x16-%E5%9B%9E%E5%90%88%E7%BB%88%E6%AD%A2"><span class="toc-text">0x16 回合终止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%A6%81%E7%82%B9%E5%88%86%E6%9E%90"><span class="toc-text">0x20 要点分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E8%AE%AD%E7%BB%83%E7%AE%97%E6%B3%95"><span class="toc-text">0x30 训练算法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%A5%96%E5%8A%B1%E5%88%86%E6%9E%90"><span class="toc-text">0x40 奖励分析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%A5%96%E5%8A%B1%E9%87%8D%E5%A1%91"><span class="toc-text">0x50 奖励重塑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E7%8A%B6%E6%80%81%E7%BB%B4%E6%8C%81"><span class="toc-text">0x51 状态维持</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x52-%E6%A2%AF%E5%BA%A6%E9%80%BC%E8%BF%91"><span class="toc-text">0x52 梯度逼近</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E6%BB%9E%E7%95%99%E6%83%A9%E7%BD%9A"><span class="toc-text">0x53 滞留惩罚</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x54-%E9%80%9F%E5%BA%A6%E6%83%A9%E7%BD%9A"><span class="toc-text">0x54 速度惩罚</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x55-%E6%AD%BB%E5%B1%80"><span class="toc-text">0x55 死局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x56-%E7%B2%BE%E5%BA%A6%E6%8E%A7%E5%88%B6"><span class="toc-text">0x56 精度控制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x57-%E8%8C%83%E5%9B%B4%E4%B8%8E%E6%96%B9%E5%90%91"><span class="toc-text">0x57 范围与方向</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x58-%E8%BF%B7%E6%83%91"><span class="toc-text">0x58 迷惑</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E8%BF%94%E7%92%9E%E5%BD%92%E7%9C%9F%EF%BC%9A%E8%B7%B3%E5%87%BA%E6%80%9D%E7%BB%B4%E5%AE%9A%E5%8A%BF"><span class="toc-text">0x60 返璞归真：跳出思维定势</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-SoID-%E4%B8%AD%E9%97%B4%E9%9A%BE%E5%BA%A6%E8%B5%B7%E7%82%B9%E5%A5%96%E5%8A%B1"><span class="toc-text">0x70 SoID - 中间难度起点奖励</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E6%80%BB%E7%BB%93"><span class="toc-text">0x80 总结</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

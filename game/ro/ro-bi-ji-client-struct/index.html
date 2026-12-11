@@ -1,0 +1,2748 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」客户端目录结构及功能说明（2024 修订） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」客户端目录结构及功能说明（2024 修订）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-client-struct/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」客户端目录结构及功能说明（2024 修订）</h1>
+    <p class="meta">EXP · 2024-01-06</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>本文主要为 RO 客户端的基础知识科普，介绍了客户端目录结构、中文/韩文路径对照、各个图档的作用等等（相当于字典），便于个性化定制客户端时查阅、以快速找到需要修改的地方。</p>
+<p>其中<a href="https://exp-blog.com/">本站</a>（<a target="_blank" rel="noopener" href="https://exp-blog.com)在/">https://exp-blog.com）在</a> 2024 主要修订了：</p>
+<ol>
+<li>职业外观的目录说明</li>
+<li>武器外观的职业目录说明（此前三转沿用二转的武器图档目录已经不适用了）</li>
+<li>新增宠物进化档位置</li>
+</ol>
+<h2 id="0x10-档案类型"><a href="#0x10-档案类型" class="headerlink" title="0x10 档案类型"></a>0x10 档案类型</h2><table>
+<thead>
+<tr>
+<th align="left">文件后缀</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>act(Action)</code></td>
+<td align="left">动作文件，控制 spr 图片零件的动作，包含长宽、缩放、定位、颜色、透明、旋转、延迟等等</td>
+</tr>
+<tr>
+<td align="left"><code>spr(Sprite)</code></td>
+<td align="left">静态的图片分割文件（图片零件），跟 act 成对（头饰、发型、角色、魔物、外观服装等等等）</td>
+</tr>
+<tr>
+<td align="left"><code>bmp(BitMaP)</code></td>
+<td align="left">Windows 位图档，最常用到的类型（物品图、小地图、面版、NPC 大图 illust 等等）</td>
+</tr>
+<tr>
+<td align="left"><code>tga(Targa)</code></td>
+<td align="left">特效图片，地图特效等等（可渲染）</td>
+</tr>
+<tr>
+<td align="left"><code>str</code></td>
+<td align="left">effect 特效檔，技能特效（不可渲染）</td>
+</tr>
+<tr>
+<td align="left"><code>pal(Palette)</code></td>
+<td align="left">染色档或调色档色票（发色、职业外观染色）</td>
+</tr>
+<tr>
+<td align="left"><code>ebm(Emblem)</code></td>
+<td align="left">工会图快取</td>
+</tr>
+<tr>
+<td align="left"><code>wav(Waveform)</code></td>
+<td align="left">音频文件</td>
+</tr>
+<tr>
+<td align="left"><code>gat(Ground Altitude)</code></td>
+<td align="left">地图属性文件（地图的属性包含地图大小、可否行走、攻击限制等等）</td>
+</tr>
+<tr>
+<td align="left"><code>gnd(Ground Map)</code></td>
+<td align="left">地图地型档（地型高度、也包含纹理贴图）</td>
+</tr>
+<tr>
+<td align="left"><code>rsw(Resource World)</code></td>
+<td align="left">地图配置文件（地图所有模块、路径、特效、光源、模块放的位置高度等等）</td>
+</tr>
+<tr>
+<td align="left"><code>rsm(Resource Model)</code></td>
+<td align="left">地图模块文件（每栋建筑、树、对象的 3D 模型）</td>
+</tr>
+<tr>
+<td align="left"><code>ini(Initial)</code></td>
+<td align="left">INI 参数档（设定档）</td>
+</tr>
+<tr>
+<td align="left"><code>xml</code></td>
+<td align="left">XML 格式档案（用在设定服务器信息、宠物对话、怪物对话等等）</td>
+</tr>
+<tr>
+<td align="left"><code>lub</code></td>
+<td align="left">lua 脚本设定档，RO 大部份设定都改成 lub，一般为加密状态，解密有时候会改为 lua</td>
+</tr>
+<tr>
+<td align="left"><code>txt</code></td>
+<td align="left">文字文件，最基础的档案</td>
+</tr>
+<tr>
+<td align="left"><code>jpg</code></td>
+<td align="left">部分图片可用 jpg 取代，例如 Loading 图</td>
+</tr>
+<tr>
+<td align="left"><code>imf</code></td>
+<td align="left">这是一个新的格式，主要针对各脚色修正 act 外观的偏移</td>
+</tr>
+<tr>
+<td align="left"><code>gr2</code></td>
+<td align="left">类似 rsm 的功能，granny 3D 的模块</td>
+</tr>
+</tbody></table>
+<h2 id="0x20-主目录"><a href="#0x20-主目录" class="headerlink" title="0x20 主目录"></a>0x20 主目录</h2><table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>skin</code></td>
+<td align="left">面版的样式、皮肤、模板</td>
+</tr>
+<tr>
+<td align="left"><code>BGM</code></td>
+<td align="left">地图背景音乐</td>
+</tr>
+<tr>
+<td align="left"><code>AI</code></td>
+<td align="left">生命体人工智能的设定</td>
+</tr>
+<tr>
+<td align="left"><code>savedata/ChatWndInfo_U.lua</code></td>
+<td align="left">聊天窗口设定纪录文件</td>
+</tr>
+<tr>
+<td align="left"><code>savedata/OptionInfo.lua</code></td>
+<td align="left">登入器的基本设定纪录文件</td>
+</tr>
+<tr>
+<td align="left"><code>savedata/UserKeys.lua</code></td>
+<td align="left">玩家设定快速键纪录文件</td>
+</tr>
+<tr>
+<td align="left"><code>system/achievement_list</code></td>
+<td align="left">成就系统列表</td>
+</tr>
+<tr>
+<td align="left"><code>system/CheckAttendance.lub</code></td>
+<td align="left">签到系统列表</td>
+</tr>
+<tr>
+<td align="left"><code>system/itemInfo.lub</code></td>
+<td align="left">item 中文名字、所有物品右键说明、资源路径等</td>
+</tr>
+<tr>
+<td align="left"><code>system/monster_size_effect.lub</code></td>
+<td align="left">直接修改怪物大小 &amp; 特效</td>
+</tr>
+<tr>
+<td align="left"><code>system/Towninfo.lub</code></td>
+<td align="left">地图图标跟引导</td>
+</tr>
+<tr>
+<td align="left"><code>system/RecommendedQuestInfoList_Sakray.lub</code></td>
+<td align="left">任务系统列表</td>
+</tr>
+<tr>
+<td align="left"><code>system/tipbox.lub</code></td>
+<td align="left">Tips 列表</td>
+</tr>
+<tr>
+<td align="left"><code>system/Font</code></td>
+<td align="left">官方预设的字体</td>
+</tr>
+<tr>
+<td align="left"><code>system/PetEvolutionCln*.lub</code></td>
+<td align="left">宠物进化设置</td>
+</tr>
+</tbody></table>
+<h2 id="0x30-data"><a href="#0x30-data" class="headerlink" title="0x30 data"></a>0x30 data</h2><blockquote>
+<p>需要把 data.grf 解包后才能得到 <code>data</code> 目录</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>data/wav</code></td>
+<td align="left">游戏音效、技能、攻击、怪物声等</td>
+</tr>
+<tr>
+<td align="left"><code>data/wav/effect</code></td>
+<td align="left">特效音效</td>
+</tr>
+<tr>
+<td align="left"><code>data/model</code></td>
+<td align="left">地图的 3D 模块数据</td>
+</tr>
+<tr>
+<td align="left"><code>data/book</code></td>
+<td align="left">这应该不用解释了，书的内容</td>
+</tr>
+<tr>
+<td align="left"><code>ba_frostjoke.txt</code></td>
+<td align="left">诗人的冷笑话</td>
+</tr>
+<tr>
+<td align="left"><code>buyingstoreitemlist.txt</code></td>
+<td align="left">可以在收购商店收购的物品编号</td>
+</tr>
+<tr>
+<td align="left"><code>carditemnametable.txt</code></td>
+<td align="left">卡片别名显示在前辍（注：前后都不设定，预设显示在前）</td>
+</tr>
+<tr>
+<td align="left"><code>cardpostfixnametable.txt</code></td>
+<td align="left">卡片别名显示在后辍（注：前后都设定，显示在后）</td>
+</tr>
+<tr>
+<td align="left"><code>cardprefixnametable.txt</code></td>
+<td align="left">卡片插入装备后，装备上显示的别名</td>
+</tr>
+<tr>
+<td align="left"><code>clientinfo.xml</code></td>
+<td align="left">服务器信息，改 IP 或是 GM 外观</td>
+</tr>
+<tr>
+<td align="left"><code>dc_scream.txt</code></td>
+<td align="left">舞者的惊声尖叫</td>
+</tr>
+<tr>
+<td align="left"><code>etcinfo.txt</code></td>
+<td align="left">地图特效（snow sakura pokjuk smog fog）</td>
+</tr>
+<tr>
+<td align="left"><code>exceptionminimapnametable.txt</code></td>
+<td align="left">新版功能，不显示地图放大的地图</td>
+</tr>
+<tr>
+<td align="left"><code>fogparametertable.txt</code></td>
+<td align="left">雾化效果设定</td>
+</tr>
+<tr>
+<td align="left"><code>GuildTip.txt</code></td>
+<td align="left">公会提示</td>
+</tr>
+<tr>
+<td align="left"><code>indoorrswtable.txt</code></td>
+<td align="left">有室内视野限制的地图</td>
+</tr>
+<tr>
+<td align="left"><code>itemmoveinfov5.txt</code></td>
+<td align="left">新版功能，物品右键内容显示的移动锁定</td>
+</tr>
+<tr>
+<td align="left"><code>manner.txt</code></td>
+<td align="left">不雅对话限制</td>
+</tr>
+<tr>
+<td align="left"><code>mapnametable.txt</code></td>
+<td align="left">地图名称</td>
+</tr>
+<tr>
+<td align="left"><code>metalprocessitemlist.txt</code></td>
+<td align="left">技能制作物品的材料讯息</td>
+</tr>
+<tr>
+<td align="left"><code>monstertalktable.xml</code></td>
+<td align="left">魔物对话</td>
+</tr>
+<tr>
+<td align="left"><code>mp3nametable.txt</code></td>
+<td align="left">地图音乐 BGM 设定</td>
+</tr>
+<tr>
+<td align="left"><code>msgstringtable.txt</code></td>
+<td align="left">客户端 MSG，所有的讯息都是在这翻译</td>
+</tr>
+<tr>
+<td align="left"><code>num2cardillustnametable.txt</code></td>
+<td align="left">卡片左上（显示）卡片图鉴 档案位置 &gt; cardbmp</td>
+</tr>
+<tr>
+<td align="left"><code>pettalktable.xml</code></td>
+<td align="left">宠物对话</td>
+</tr>
+<tr>
+<td align="left"><code>questid2display.txt</code></td>
+<td align="left">被动任务显示内容</td>
+</tr>
+<tr>
+<td align="left"><code>resnametable.txt</code></td>
+<td align="left">地图映射</td>
+</tr>
+<tr>
+<td align="left"><code>viewpointtable.txt</code></td>
+<td align="left">室外特殊视野限制</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>data 根目录下的 <code>gat</code>、<code>gnd</code>、<code>rsw</code> 都是地图档；其它档案可能是 旧版用的 或 没用的</p>
+</blockquote>
+<h2 id="0x40-data-texture"><a href="#0x40-data-texture" class="headerlink" title="0x40 data/texture"></a>0x40 data/texture</h2><table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>effect</code></td>
+<td align="left"></td>
+<td align="left">游戏各种动作、技能、场景特效</td>
+</tr>
+<tr>
+<td align="left"><code>basepic</code></td>
+<td align="left"></td>
+<td align="left">Loading 画面</td>
+</tr>
+<tr>
+<td align="left"><code>况磐</code></td>
+<td align="left"><code>워터</code></td>
+<td align="left">液态岩浆 &amp; 水的图片</td>
+</tr>
+</tbody></table>
+<h2 id="0x50-data-texture-蜡历牢磐其捞胶"><a href="#0x50-data-texture-蜡历牢磐其捞胶" class="headerlink" title="0x50 data/texture/蜡历牢磐其捞胶"></a>0x50 data/texture/蜡历牢磐其捞胶</h2><blockquote>
+<p>韩文路径为 <code>data/texture/유저인터페이스</code></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>item</code></td>
+<td align="left">技能的小图 和 道具栏的小图</td>
+</tr>
+<tr>
+<td align="left"><code>collection</code></td>
+<td align="left">道具的大图，道具右键看见的大图</td>
+</tr>
+<tr>
+<td align="left"><code>map</code></td>
+<td align="left">游戏里右上显示的小地图</td>
+</tr>
+<tr>
+<td align="left"><code>illust</code></td>
+<td align="left">NPC 图片和宠物大图</td>
+</tr>
+<tr>
+<td align="left"><code>cardbmp</code></td>
+<td align="left">魔物卡片图</td>
+</tr>
+<tr>
+<td align="left"><code>basic_interface</code></td>
+<td align="left">游戏里的基本面板</td>
+</tr>
+<tr>
+<td align="left"><code>guild_helper</code></td>
+<td align="left">工会面版</td>
+</tr>
+<tr>
+<td align="left"><code>replay_interface</code></td>
+<td align="left">录像回放面版</td>
+</tr>
+<tr>
+<td align="left"><code>navigation_interface</code></td>
+<td align="left">导航面版</td>
+</tr>
+<tr>
+<td align="left"><code>ro_menu_icon</code></td>
+<td align="left">新版的功能图标</td>
+</tr>
+<tr>
+<td align="left"><code>login_interface</code></td>
+<td align="left">登入画面面板，背景等等</td>
+</tr>
+<tr>
+<td align="left"><code>achievement</code></td>
+<td align="left">成就面版</td>
+</tr>
+<tr>
+<td align="left"><code>battle_field</code></td>
+<td align="left">战场面版</td>
+</tr>
+<tr>
+<td align="left"><code>questitem</code></td>
+<td align="left">任务面版</td>
+</tr>
+<tr>
+<td align="left"><code>bank</code></td>
+<td align="left">银行面版</td>
+</tr>
+<tr>
+<td align="left"><code>worldview_interface</code></td>
+<td align="left">世界地图面版</td>
+</tr>
+</tbody></table>
+<h2 id="0x60-data-sprite"><a href="#0x60-data-sprite" class="headerlink" title="0x60 data/sprite"></a>0x60 data/sprite</h2><table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>牢埃练</code></td>
+<td align="left"><code>인간족</code></td>
+<td align="left">武器的 spr （包含发型服装）</td>
+</tr>
+<tr>
+<td align="left"><code>npc</code></td>
+<td align="left"></td>
+<td align="left">NPC 的 spr</td>
+</tr>
+<tr>
+<td align="left"><code>肺宏</code></td>
+<td align="left"><code>로브</code></td>
+<td align="left">披肩外观的 spr （永恒之类的）</td>
+</tr>
+<tr>
+<td align="left"><code>酒捞袍</code></td>
+<td align="left"><code>아이템</code></td>
+<td align="left">技能和道具拖动的图标，地上显示的样子</td>
+</tr>
+<tr>
+<td align="left"><code>厩技荤府</code></td>
+<td align="left"><code>악세사리</code></td>
+<td align="left">头饰档案 spr&amp;act 分男（巢）女（咯）</td>
+</tr>
+<tr>
+<td align="left"><code>阁胶磐</code></td>
+<td align="left"><code>몬스터</code></td>
+<td align="left">魔物的 spr</td>
+</tr>
+<tr>
+<td align="left"><code>规菩</code></td>
+<td align="left"><code>방패</code></td>
+<td align="left">盾牌的 spr 分职业</td>
+</tr>
+<tr>
+<td align="left"><code>捞蒲飘</code></td>
+<td align="left"><code>이팩트</code></td>
+<td align="left">其它特殊动画效果 表情&amp;猎鹰&amp;推车等等</td>
+</tr>
+<tr>
+<td align="left"><code>homun</code></td>
+<td align="left"></td>
+<td align="left">生命体的 spr</td>
+</tr>
+<tr>
+<td align="left"><code>roullette</code></td>
+<td align="left"></td>
+<td align="left">幸运转盘的 spr</td>
+</tr>
+<tr>
+<td align="left"><code>book</code></td>
+<td align="left"></td>
+<td align="left">书上按钮的 spr</td>
+</tr>
+</tbody></table>
+<h2 id="0x70-data-sprite-牢埃练-赣府烹"><a href="#0x70-data-sprite-牢埃练-赣府烹" class="headerlink" title="0x70 data/sprite/牢埃练/赣府烹"></a>0x70 data/sprite/牢埃练/赣府烹</h2><blockquote>
+<p>韩文路径为 <code>data/sprite/인간족/머리통</code></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>巢</code></td>
+<td align="left"><code>남</code></td>
+<td align="left">男生发型档案</td>
+</tr>
+<tr>
+<td align="left"><code>咯</code></td>
+<td align="left"><code>여</code></td>
+<td align="left">女生发型档案</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>发型的档案格式：<code>{发型编号}_巢/咯.act&amp;spr</code></p>
+</blockquote>
+<h2 id="0x80-档恩练"><a href="#0x80-档恩练" class="headerlink" title="0x80 **/档恩练"></a>0x80 **/档恩练</h2><blockquote>
+<p>韩文路径为 <code>**/도람족</code></p>
+</blockquote>
+<p>即任意路径下的 <code>档恩练</code> 目录都是放置召唤师（Doram Summoner）职业的独立档案。</p>
+<h2 id="0x90-data-palette"><a href="#0x90-data-palette" class="headerlink" title="0x90 data/palette"></a>0x90 data/palette</h2><table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>赣府</code></td>
+<td align="left"><code>머리</code></td>
+<td align="left">人物发色调色档，男（巢）女（咯） <code>=&gt;</code> 男（남）:女（여）</td>
+</tr>
+<tr>
+<td align="left"><code>个</code></td>
+<td align="left"><code>몸</code></td>
+<td align="left">职业服装调色檔，男（巢）女（咯） <code>=&gt;</code> 男（남）:女（여）</td>
+</tr>
+<tr>
+<td align="left"><code>档恩练</code></td>
+<td align="left"><code>도람족</code></td>
+<td align="left">喵族染色檔</td>
+</tr>
+</tbody></table>
+<ul>
+<li>发色的档案格式: <code>赣府{发型编号}_巢/咯_{颜色编号}.pal</code></li>
+<li>服装的档案格式: <code>{职业}_巢/咯_{颜色编号}.pal</code></li>
+</ul>
+<h2 id="0xA0-data-sprite-牢埃练-个烹"><a href="#0xA0-data-sprite-牢埃练-个烹" class="headerlink" title="0xA0 data/sprite/牢埃练/个烹"></a>0xA0 data/sprite/牢埃练/个烹</h2><blockquote>
+<p>韩文路径为 <code>data/sprite/인간족/몸통</code></p>
+</blockquote>
+<p>此为职业外观，注意：</p>
+<ul>
+<li>职业外观区分 男（巢）女（咯） <code>=&gt;</code> 男（남）:女（여）</li>
+<li>如无特别说明，一般职业和对应的进阶职业服装图档都是一致，只是染色档不一样所以看起来有区别</li>
+<li>染色档比较特殊，职业名称不一定其他地方的职业名一样。例如反叛者的染色档是用 <code>府骇府柯</code>，游侠是 <code>饭牢历</code></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">职业外观前缀</th>
+<th align="left">对应职业</th>
+<th align="left">坐骑/缰绳</th>
+<th align="left">纯外观</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>檬焊磊</code></td>
+<td align="left">零转：初心者（Novice）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>畴厚胶器傅</code></td>
+<td align="left">零转：初心者【缰绳波利】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酱欺畴厚胶</code></td>
+<td align="left">扩展一转：超级初心者（Super Novice）<br>扩展突破：突破初心者（Super Novice Ex）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酱欺畴厚胶器傅</code></td>
+<td align="left">扩展一转：超级初心者【缰绳波利】<br>扩展突破：突破初心者【缰绳波利】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>HYPER_NOVICE</code></td>
+<td align="left">扩展上位：顶级初心者（Hyper Novice）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>HYPER_NOVICE_RIDING</code></td>
+<td align="left">扩展上位：顶级初心者【缰绳波利】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>八荤</code></td>
+<td align="left">一转/进阶一转：剑士（Swordsman）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>其内八荤</code></td>
+<td align="left">一转/进阶一转：剑士【缰绳鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>扁荤</code></td>
+<td align="left">二转：骑士（Knight）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>其内其内_扁荤</code></td>
+<td align="left">二转：骑士【骑乘鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊扁荤</code></td>
+<td align="left">二转：骑士【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>肺靛唱捞飘</code></td>
+<td align="left">进阶二转：骑士领主（Lord Knight）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>肺靛其内</code></td>
+<td align="left">进阶二转：骑士领主【骑乘鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊肺靛唱捞飘</code></td>
+<td align="left">进阶二转：骑士领主【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>农风技捞歹</code></td>
+<td align="left">二转：十字军（Crusader）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>备其内农风技捞歹</code></td>
+<td align="left">二转：十字军【骑乘鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>脚其内农风技捞歹</code></td>
+<td align="left">二转：十字军【骑乘七彩鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊农风技捞歹</code></td>
+<td align="left">二转：十字军【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>迫扼凋</code></td>
+<td align="left">进阶二转：圣殿十字军（Paladin）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>其内迫扼凋</code></td>
+<td align="left">进阶二转：圣殿十字军【骑乘七彩鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊迫扼凋</code></td>
+<td align="left">进阶二转：圣殿十字军【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>烽唱捞飘</code></td>
+<td align="left">三转/进阶三转：卢恩骑士（Rune Knight）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>烽唱捞飘悔鹅</code></td>
+<td align="left">三转/进阶三转：卢恩骑士【骑乘龙】（1-5 不同颜色）</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊烽唱捞飘</code></td>
+<td align="left">三转/进阶三转：卢恩骑士【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>啊靛</code></td>
+<td align="left">三转/进阶三转：皇家禁卫队（Royal Guard）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>弊府迄啊靛</code></td>
+<td align="left">三转/进阶三转：皇家禁卫队【骑乘鹰】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>荤磊肺锯啊靛</code></td>
+<td align="left">三转/进阶三转：皇家禁卫队【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>DRAGON_KNIGHT</code></td>
+<td align="left">四转：卢恩龙爵（Dragon Knight）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>DRAGON_KNIGHT_CHICKEN</code></td>
+<td align="left">四转：卢恩龙爵【骑乘龙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>DRAGON_KNIGHT_RIDING</code></td>
+<td align="left">四转：卢恩龙爵【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>IMPERIAL_GUARD</code></td>
+<td align="left">四转：帝国圣卫军（Imperial Guard）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>IMPERIAL_GUARD_CHICKEN</code></td>
+<td align="left">四转：帝国圣卫军【骑乘鹰】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>IMPERIAL_GUARD_RIDING</code></td>
+<td align="left">四转：帝国圣卫军【缰绳狮】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>付过荤</code></td>
+<td align="left">一转/进阶一转：魔法师（Magician）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快付过荤</code></td>
+<td align="left">一转/进阶一转：魔法师【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>困历靛</code></td>
+<td align="left">二转：巫师（Wizard）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快困历靛</code></td>
+<td align="left">二转：巫师【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>窍捞困历靛</code></td>
+<td align="left">进阶二转：超魔导师（High Wizard）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快窍捞困历靛</code></td>
+<td align="left">进阶二转：超魔导师【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>技捞瘤</code></td>
+<td align="left">二转：贤者（Sage）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快技捞瘤</code></td>
+<td align="left">二转：贤者【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>橇肺其辑</code></td>
+<td align="left">进阶二转：智者（Professor）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快橇肺其辑</code></td>
+<td align="left">进阶二转：智者【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>况废</code></td>
+<td align="left">三转/进阶三转：咒术士（Warlock）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快况废</code></td>
+<td align="left">三转/进阶三转：咒术士【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>家辑矾</code></td>
+<td align="left">三转/进阶三转：妖术师（Sorcerer）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯快家辑矾</code></td>
+<td align="left">三转/进阶三转：妖术师【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ARCH_MAGE</code></td>
+<td align="left">四转：禁咒魔导士（ArchMage）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ARCH_MAGE_RIDING</code></td>
+<td align="left">四转：禁咒魔导士【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ELEMETAL_MASTER</code></td>
+<td align="left">四转：元素支配者（Elemental Master）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ELEMETAL_MASTER_RIDING</code></td>
+<td align="left">四转：元素支配者【缰绳狐】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>泵荐</code></td>
+<td align="left">一转/进阶一转：弓箭手（Archer）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼泵荐</code></td>
+<td align="left">一转/进阶一转：弓箭手【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>清磐</code></td>
+<td align="left">二转：猎人（Hunter）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼清磐</code></td>
+<td align="left">二转：猎人【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>胶唱捞欺</code></td>
+<td align="left">进阶二转：神射手（Sniper）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼胶唱捞欺</code></td>
+<td align="left">进阶二转：神射手【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>官靛</code></td>
+<td align="left">二转：诗人【男】（Bard）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼官靛</code></td>
+<td align="left">二转：诗人【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>努扼款</code></td>
+<td align="left">进阶二转：吟游诗人（Clown）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼农扼款</code></td>
+<td align="left">进阶二转：吟游诗人【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>公锐</code></td>
+<td align="left">二转：舞娘（Dancer）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>公锐官瘤</code></td>
+<td align="left">二转：舞娘【穿裤子】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼公锐</code></td>
+<td align="left">二转：舞娘【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>笼矫</code></td>
+<td align="left">进阶二转：冷艳舞姬（Gypsy）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼陇矫</code></td>
+<td align="left">进阶二转：冷艳舞姬【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>饭牢廉</code></td>
+<td align="left">三转/进阶三转：游侠（Ranger）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>饭牢廉戳措</code></td>
+<td align="left">三转/进阶三转：游侠【骑乘狼】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼饭牢廉</code></td>
+<td align="left">三转/进阶三转：游侠【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>刮胶飘凡</code></td>
+<td align="left">三转/进阶三转：宫廷乐师（Minstrel）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼刮胶飘凡</code></td>
+<td align="left">三转/进阶三转：宫廷乐师【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>盔歹矾</code></td>
+<td align="left">三转/进阶三转：浪姬舞者（Wanderer）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鸥炼盔歹矾</code></td>
+<td align="left">三转/进阶三转：浪姬舞者【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>WINDHAWK</code></td>
+<td align="left">四转：风鹰狩猎者（Windhawk）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>WOLF_WINDHAWK</code></td>
+<td align="left">四转：风鹰狩猎者【骑乘狼】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>WINDHAWK_RIDING</code></td>
+<td align="left">四转：风鹰狩猎者【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>TROUBADOUR</code></td>
+<td align="left">四转：天籁颂者（Troubadour）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>TROUBADOUR_RIDING</code></td>
+<td align="left">四转：天籁颂者【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>TROUVERE</code></td>
+<td align="left">四转：乐之舞灵（Trouvere）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>TROUVERE_RIDING</code></td>
+<td align="left">四转：乐之舞灵【缰绳鸵鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>己流磊</code></td>
+<td align="left">一转/进阶一转：服事（Acolyte）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>汗荤舅颇墨</code></td>
+<td align="left">一转/进阶一转：服事【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>橇府胶飘</code></td>
+<td align="left">二转：祭司（Priest）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>己捧荤</code></td>
+<td align="left">二转：祭司【一模一样】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>橇府胶飘舅颇墨</code></td>
+<td align="left">二转：祭司【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>窍捞橇府</code></td>
+<td align="left">进阶二转：神官（High Priest）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>己捧荤2</code></td>
+<td align="left">进阶二转：神官【一模一样】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>窍捞橇府胶飘舅颇墨</code></td>
+<td align="left">进阶二转：神官【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>根农</code></td>
+<td align="left">二转：武道家（Monk）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>根农舅颇墨</code></td>
+<td align="left">二转：武道家【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>猫乔柯</code></td>
+<td align="left">进阶二转：武术宗师（Champion）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>猫乔柯舅颇墨</code></td>
+<td align="left">进阶二转：武术宗师【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酒农厚俭</code></td>
+<td align="left">三转/进阶三转：大主教（Archbishop）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酒农厚俭舅颇墨</code></td>
+<td align="left">三转/进阶三转：大主教【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酱扼</code></td>
+<td align="left">三转/进阶三转：修罗（Sura）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>酱扼舅颇墨</code></td>
+<td align="left">三转/进阶三转：修罗【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>CARDINAL</code></td>
+<td align="left">四转：枢机主教（Cardinal）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>CARDINAL_RIDING</code></td>
+<td align="left">四转：枢机主教【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>INQUISITOR</code></td>
+<td align="left">四转：圣裁者（Inquisitor）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>INQUISITOR_RIDING</code></td>
+<td align="left">四转：圣裁者【缰绳羊】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>惑牢</code></td>
+<td align="left">一转/进阶一转：商人（Merchant）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>惑牢镐蹬瘤</code></td>
+<td align="left">一转/进阶一转：商人【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>力枚傍</code></td>
+<td align="left">二转：铁匠（Blacksmith）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>力枚傍镐蹬瘤</code></td>
+<td align="left">二转：铁匠【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>拳捞飘胶固胶</code></td>
+<td align="left">进阶二转：神工匠（White Smith）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>拳捞飘胶固胶镐蹬瘤</code></td>
+<td align="left">进阶二转：神工匠【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>楷陛贱荤</code></td>
+<td align="left">二转：炼金术师（Alchemist）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>楷陛贱荤镐蹬瘤</code></td>
+<td align="left">二转：炼金术师【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>农府俊捞磐</code></td>
+<td align="left">进阶二转：创造者（Creator）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>农府俊捞磐镐蹬瘤</code></td>
+<td align="left">进阶二转：创造者【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>固纳葱</code></td>
+<td align="left">三转/进阶三转：机械工匠（Mechanic）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>固纳葱镐蹬瘤</code></td>
+<td align="left">三转/进阶三转：机械工匠【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>力匙腐</code></td>
+<td align="left">三转/进阶三转：基因学者（Genetic）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>力匙腐镐蹬瘤</code></td>
+<td align="left">三转/进阶三转：基因学者【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>MEISTER</code></td>
+<td align="left">四转：机械神匠（Meister）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>MEISTER_MADOGEAR1</code></td>
+<td align="left">四转：机械神匠【骑乘高达-行走模式】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>MEISTER_MADOGEAR2</code></td>
+<td align="left">四转：机械神匠【骑乘高达-悬浮模式】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>MEISTER_RIDING</code></td>
+<td align="left">四转：机械神匠【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>BIOLO</code></td>
+<td align="left">四转：生命缔造者（Biolo）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>BIOLO_RIDING</code></td>
+<td align="left">四转：生命缔造者【缰绳猪】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>档迪</code></td>
+<td align="left">一转/进阶一转：盗贼（Thief）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶档迪</code></td>
+<td align="left">一转/进阶一转：盗贼【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>绢技脚</code></td>
+<td align="left">二转：刺客（Assassin）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶绢疥脚</code></td>
+<td align="left">二转：刺客【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>绢截脚农肺胶</code></td>
+<td align="left">进阶二转：十字刺客（Saaassin Cross）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶绢疥脚农肺胶</code></td>
+<td align="left">进阶二转：十字刺客【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>肺弊</code></td>
+<td align="left">二转：流氓（Rogue）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶肺弊</code></td>
+<td align="left">二转：流氓【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>胶配目</code></td>
+<td align="left">进阶二转：神行太保（Stalker）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶胶配目</code></td>
+<td align="left">进阶二转：神行太保【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>辨肺凭农肺胶</code></td>
+<td align="left">三转/进阶三转：十字斩首者（Guillotine Cross）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶辨肺凭农肺胶</code></td>
+<td align="left">三转/进阶三转：十字斩首者【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>溅档快眉捞辑</code></td>
+<td align="left">三转/进阶三转：魅影追踪者（Shadow Chaser）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>奶海肺胶溅档快眉捞辑</code></td>
+<td align="left">三转/进阶三转：魅影追踪者【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHADOW_CROSS</code></td>
+<td align="left">四转：十字影武（Shadow Cross）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHADOW_CROSS_RIDING</code></td>
+<td align="left">四转：十字影武【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ABYSS_CHASER</code></td>
+<td align="left">四转：深渊追迹者（Abyss Chaser）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>ABYSS_CHASER_RIDING</code></td>
+<td align="left">四转：深渊追迹者【缰绳狗】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>扒呈</code></td>
+<td align="left">扩展一转：神枪手（Gunslinger）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>其内扒呈</code></td>
+<td align="left">扩展一转：神枪手【缰绳摩托】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>REBELLION</code></td>
+<td align="left">扩展突破：反叛者（Rebellion）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>PECO_REBELLION</code></td>
+<td align="left">扩展突破：反叛者【缰绳摩托】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>其内REBELLION</code></td>
+<td align="left">扩展突破：反叛者【缰绳鸟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>NIGHT_WATCH</code></td>
+<td align="left">扩展上位：夜巡者（Night Watch）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>NIGHT_WATCH_RIDING</code></td>
+<td align="left">扩展上位：夜巡者【缰绳摩托】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>囱磊</code></td>
+<td align="left">扩展一转：忍者（Ninja）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>滴波厚囱磊</code></td>
+<td align="left">扩展一转：忍者【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>KAGEROU</code></td>
+<td align="left">扩展突破：日影/影狼（Kagerou）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>FROG_KAGEROU</code></td>
+<td align="left">扩展突破：日影/影狼【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>OBORO</code></td>
+<td align="left">扩展突破：月影/胧（Oboro）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>FROG_OBORO</code></td>
+<td align="left">扩展突破：月影/胧【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHINKIRO</code></td>
+<td align="left">扩展上位：蜃气楼（Shinkiro）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHINKIRO_RIDING</code></td>
+<td align="left">扩展上位：蜃气楼【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHIRANUI</code></td>
+<td align="left">扩展上位：不知火（Shiranui）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SHIRANUI_RIDING</code></td>
+<td align="left">扩展上位：不知火【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>怕鼻家斥</code></td>
+<td align="left">扩展一转：跆拳小子（Taekwon Kid）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>怕鼻家斥器傅</code></td>
+<td align="left">扩展一转：跆拳小子【缰绳波利】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鼻己</code></td>
+<td align="left">扩展二转：拳圣/星际角斗士（TaeKwon Master/Star Gladiator）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鼻己蓝钦</code></td>
+<td align="left">扩展二转：拳圣/星际角斗士【灵魂状态】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>鼻己器傅</code></td>
+<td align="left">扩展二转：拳圣【缰绳波利】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>家匡傅目</code></td>
+<td align="left">扩展二转：悟灵士（Soul Linker）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>滴波厚家匡傅目</code></td>
+<td align="left">扩展二转：悟灵士【缰绳蛙】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>己力</code></td>
+<td align="left">扩展突破：拳皇/星帝（TaeKwon King/Star Emperor）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>己力蓝钦</code></td>
+<td align="left">扩展突破：拳皇/星帝【灵魂状态】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>秦怕己力</code></td>
+<td align="left">扩展突破：拳皇/星帝【缰绳麒麟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>家匡府欺</code></td>
+<td align="left">扩展突破：猎灵士（Soul Reaper）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>秦怕家匡府欺</code></td>
+<td align="left">扩展突破：猎灵士【缰绳麒麟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SKY_EMPEROR</code></td>
+<td align="left">扩展上位：天帝（Sky Emperor）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SKY_EMPEROR2</code></td>
+<td align="left">扩展上位：天帝【灵魂状态】</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SKY_EMPEROR_RIDING</code></td>
+<td align="left">扩展上位：天帝【缰绳麒麟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SOUL_ASCETIC</code></td>
+<td align="left">扩展上位：灵导士（Soul Ascetic）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SOUL_ASCETIC_RIDING</code></td>
+<td align="left">扩展上位：灵导士【缰绳麒麟】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>款康磊</code></td>
+<td align="left">GM</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>款康磊2</code></td>
+<td align="left">GM【骑乘高达-行走模式】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>芒侩捍</code></td>
+<td align="left">枪兵【佣兵】（男）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>劝侩捍</code></td>
+<td align="left">弓箭手【佣兵】（女）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>八侩捍</code></td>
+<td align="left">剑士【佣兵】（男）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>付档扁绢</code></td>
+<td align="left">机械工匠【骑乘高达-行走模式】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>盼矫档</code></td>
+<td align="left">结婚礼服（男）</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>傀爹</code></td>
+<td align="left">结婚礼服（女）</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>搬去</code></td>
+<td align="left">结婚礼服（女）</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>咯抚</code></td>
+<td align="left">夏威夷套装</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>咯抚2</code></td>
+<td align="left">夏威夷套装2</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>魂鸥</code></td>
+<td align="left">圣诞装</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>茄汗</code></td>
+<td align="left">韩服</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>苛配滚菩胶飘</code></td>
+<td align="left">日版啤酒节服务员套装</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+</tbody></table>
+<p>特别地、如上文所提，喵族/杜兰族的职业外观在 <code>data/sprite/档恩练/个烹</code>（韩文路径为 <code>data/sprite/도람족/몸통</code>）目录下：</p>
+<table>
+<thead>
+<tr>
+<th align="left">职业外观前缀</th>
+<th align="left">对应职业</th>
+<th align="left">坐骑/缰绳</th>
+<th align="left">纯外观</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>SUMMONER</code></td>
+<td align="left">零转：召唤师（Summoner）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>CART_SUMMONER</code></td>
+<td align="left">零转：召唤师【缰绳白鼠】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SPIRIT_HANDLER</code></td>
+<td align="left">扩展上位：魂灵师（Spirit Handler）</td>
+<td align="left"></td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>SPIRIT_HANDLER_RIDING</code></td>
+<td align="left">扩展上位：魂灵师【缰绳狸猫】</td>
+<td align="left">●</td>
+<td align="left"></td>
+</tr>
+<tr>
+<td align="left"><code>咯抚</code></td>
+<td align="left">夏威夷套装</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>搬去</code></td>
+<td align="left">结婚礼服</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+<tr>
+<td align="left"><code>茄汗</code></td>
+<td align="left">韩服</td>
+<td align="left"></td>
+<td align="left">▲</td>
+</tr>
+</tbody></table>
+<h2 id="0xB0-data-sprite-牢埃练"><a href="#0xB0-data-sprite-牢埃练" class="headerlink" title="0xB0 data/sprite/牢埃练"></a>0xB0 data/sprite/牢埃练</h2><blockquote>
+<p>韩文路径为 <code>data/sprite/인간족</code></p>
+</blockquote>
+<p>此为武器外观（转生二转共用二转档案，转生三转共用三转档案）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">适用职业</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>檬焊磊</code></td>
+<td align="left"><code>초보자</code></td>
+<td align="left">零转：初心者（Novice）</td>
+</tr>
+<tr>
+<td align="left"><code>酱欺畴厚胶</code></td>
+<td align="left"><code>슈퍼노비스</code></td>
+<td align="left">扩展一转：超级初心者（Super Novice）<br>扩展突破：突破初心者（Super Novice Ex）</td>
+</tr>
+<tr>
+<td align="left"><code>HYPER_NOVICE</code></td>
+<td align="left"><code>HYPER_NOVICE</code></td>
+<td align="left">扩展上位：顶级初心者（Hyper Novice）</td>
+</tr>
+<tr>
+<td align="left"><code>八荤</code></td>
+<td align="left"><code>검사</code></td>
+<td align="left">一转/进阶一转：剑士（Swordsman）</td>
+</tr>
+<tr>
+<td align="left"><code>扁荤</code></td>
+<td align="left"><code>기사</code></td>
+<td align="left">二转：骑士（Knight）<br>进阶二转：骑士领主（Lord Knight）</td>
+</tr>
+<tr>
+<td align="left"><code>其内其内_扁荤</code></td>
+<td align="left"><code>페코페코_기사</code></td>
+<td align="left">二转：骑士【骑乘鸟】<br>进阶二转：骑士领主【骑乘鸟】</td>
+</tr>
+<tr>
+<td align="left"><code>农风技捞歹</code></td>
+<td align="left"><code>크루세이더</code></td>
+<td align="left">二转：十字军（Crusader）<br>进阶二转：圣殿十字军（Paladin）</td>
+</tr>
+<tr>
+<td align="left"><code>脚其内农风技捞歹</code></td>
+<td align="left"><code>신페코크루세이더</code></td>
+<td align="left">二转：十字军【骑乘鸟】 <br>进阶二转：圣殿十字军【骑乘鸟】</td>
+</tr>
+<tr>
+<td align="left"><code>烽唱捞飘</code></td>
+<td align="left"><code>룬나이트</code></td>
+<td align="left">三转/进阶三转：卢恩骑士（Rune Knight）</td>
+</tr>
+<tr>
+<td align="left"><code>其内其内_烽唱捞飘</code></td>
+<td align="left"><code>페코페코_룬나이트</code></td>
+<td align="left">三转/进阶三转：卢恩骑士【骑乘龙】</td>
+</tr>
+<tr>
+<td align="left"><code>肺锯啊靛</code></td>
+<td align="left"><code>로얄가드</code></td>
+<td align="left">三转/进阶三转：皇家禁卫队（Royal Guard）</td>
+</tr>
+<tr>
+<td align="left"><code>脚其内肺锯啊靛</code></td>
+<td align="left"><code>신페코로얄가드</code></td>
+<td align="left">三转/进阶三转：皇家禁卫队【骑乘鸟】</td>
+</tr>
+<tr>
+<td align="left"><code>DRAGON_KNIGHT</code></td>
+<td align="left"><code>DRAGON_KNIGHT</code></td>
+<td align="left">四转：卢恩龙爵（Dragon Knight）</td>
+</tr>
+<tr>
+<td align="left"><code>DRAGON_KNIGHT_CHICKEN</code></td>
+<td align="left"><code>DRAGON_KNIGHT_CHICKEN</code></td>
+<td align="left">四转：卢恩龙爵【骑乘龙】</td>
+</tr>
+<tr>
+<td align="left"><code>IMPERIAL_GUARD</code></td>
+<td align="left"><code>IMPERIAL_GUARD</code></td>
+<td align="left">四转：帝国圣卫军（Imperial Guard）</td>
+</tr>
+<tr>
+<td align="left"><code>IMPERIAL_GUARD_CHICKEN</code></td>
+<td align="left"><code>IMPERIAL_GUARD_CHICKEN</code></td>
+<td align="left">四转：帝国圣卫军【骑乘鸟】</td>
+</tr>
+<tr>
+<td align="left"><code>付过荤</code></td>
+<td align="left"><code>마법사</code></td>
+<td align="left">一转/进阶一转：魔法师（Magician）</td>
+</tr>
+<tr>
+<td align="left"><code>困历靛</code></td>
+<td align="left"><code>위저드</code></td>
+<td align="left">二转：巫师（Wizard）<br>进阶二转：超魔导师（High Wizard）</td>
+</tr>
+<tr>
+<td align="left"><code>技捞瘤</code></td>
+<td align="left"><code>세이지</code></td>
+<td align="left">二转：贤者（Sage）<br>进阶二转：智者（Professor）</td>
+</tr>
+<tr>
+<td align="left"><code>况废</code></td>
+<td align="left"><code>워록</code></td>
+<td align="left">三转/进阶三转：咒术士（Warlock）</td>
+</tr>
+<tr>
+<td align="left"><code>家辑矾</code></td>
+<td align="left"><code>소서러</code></td>
+<td align="left">三转/进阶三转：妖术师（Sorcerer）</td>
+</tr>
+<tr>
+<td align="left"><code>ARCH_MAGE</code></td>
+<td align="left"><code>ARCH_MAGE</code></td>
+<td align="left">四转：禁咒魔导士（ArchMage）</td>
+</tr>
+<tr>
+<td align="left"><code>ELEMETAL_MASTER</code></td>
+<td align="left"><code>ELEMETAL_MASTER</code></td>
+<td align="left">四转：元素支配者（Elemental Master）</td>
+</tr>
+<tr>
+<td align="left"><code>泵荐</code></td>
+<td align="left"><code>궁수</code></td>
+<td align="left">一转/进阶一转：弓箭手（Archer）</td>
+</tr>
+<tr>
+<td align="left"><code>清磐</code></td>
+<td align="left"><code>헌터</code></td>
+<td align="left">二转：猎人（Hunter）<br>进阶二转：神射手（Sniper）</td>
+</tr>
+<tr>
+<td align="left"><code>官靛</code></td>
+<td align="left"><code>바드</code></td>
+<td align="left">二转：诗人（Bard）<br>进阶二转：吟游诗人（Clown）</td>
+</tr>
+<tr>
+<td align="left"><code>公锐</code></td>
+<td align="left"><code>무희</code></td>
+<td align="left">二转：舞娘（Dancer）<br>进阶二转：冷艳舞姬（Gypsy）</td>
+</tr>
+<tr>
+<td align="left"><code>饭牢廉</code></td>
+<td align="left"><code>레인져</code></td>
+<td align="left">三转/进阶三转：游侠（Ranger）</td>
+</tr>
+<tr>
+<td align="left"><code>刮胶飘凡</code></td>
+<td align="left"><code>민스트럴</code></td>
+<td align="left">三转/进阶三转：宫廷乐师（Minstrel）</td>
+</tr>
+<tr>
+<td align="left"><code>盔歹矾</code></td>
+<td align="left"><code>원더러</code></td>
+<td align="left">三转/进阶三转：浪姬舞者（Wanderer）</td>
+</tr>
+<tr>
+<td align="left"><code>WINDHAWK</code></td>
+<td align="left"><code>WINDHAWK</code></td>
+<td align="left">四转：风鹰狩猎者（Windhawk）</td>
+</tr>
+<tr>
+<td align="left"><code>TROUBADOUR</code></td>
+<td align="left"><code>TROUBADOUR</code></td>
+<td align="left">四转：天籁颂者（Troubadour）</td>
+</tr>
+<tr>
+<td align="left"><code>TROUVERE</code></td>
+<td align="left"><code>TROUVERE</code></td>
+<td align="left">四转：乐之舞灵（Trouvere）</td>
+</tr>
+<tr>
+<td align="left"><code>己流磊</code></td>
+<td align="left"><code>성직자</code></td>
+<td align="left">一转/进阶一转：服事（Acolyte）</td>
+</tr>
+<tr>
+<td align="left"><code>橇府胶飘</code></td>
+<td align="left"><code>프리스트</code></td>
+<td align="left">二转：祭司（Priest）<br>进阶二转：神官（High Priest）</td>
+</tr>
+<tr>
+<td align="left"><code>根农</code></td>
+<td align="left"><code>몽크</code></td>
+<td align="left">二转：武道家（Monk）<br>进阶二转：武术宗师（Champion）</td>
+</tr>
+<tr>
+<td align="left"><code>酒农厚俭</code></td>
+<td align="left"><code>아크비숍</code></td>
+<td align="left">三转/进阶三转：大主教（Archbishop）</td>
+</tr>
+<tr>
+<td align="left"><code>酱扼</code></td>
+<td align="left"><code>슈라</code></td>
+<td align="left">三转/进阶三转：修罗（Sura）</td>
+</tr>
+<tr>
+<td align="left"><code>CARDINAL</code></td>
+<td align="left"><code>CARDINAL</code></td>
+<td align="left">四转：枢机主教（Cardinal）</td>
+</tr>
+<tr>
+<td align="left"><code>INQUISITOR</code></td>
+<td align="left"><code>INQUISITOR</code></td>
+<td align="left">四转：圣裁者（Inquisitor）</td>
+</tr>
+<tr>
+<td align="left"><code>惑牢</code></td>
+<td align="left"><code>상인</code></td>
+<td align="left">一转/进阶一转：商人（Merchant）</td>
+</tr>
+<tr>
+<td align="left"><code>力枚傍</code></td>
+<td align="left"><code>제철공</code></td>
+<td align="left">二转：铁匠（Blacksmith）<br>进阶二转：神工匠（White Smith）</td>
+</tr>
+<tr>
+<td align="left"><code>楷陛贱荤</code></td>
+<td align="left"><code>연금술사</code></td>
+<td align="left">二转：炼金术师（Alchemist）<br>进阶二转：创造者（Creator）</td>
+</tr>
+<tr>
+<td align="left"><code>固纳葱</code></td>
+<td align="left"><code>미케닉</code></td>
+<td align="left">三转/进阶三转：机械工匠（Mechanic）</td>
+</tr>
+<tr>
+<td align="left"><code>力匙腐</code></td>
+<td align="left"><code>제네릭</code></td>
+<td align="left">三转/进阶三转：基因学者（Genetic）</td>
+</tr>
+<tr>
+<td align="left"><code>MEISTER</code></td>
+<td align="left"><code>MEISTER</code></td>
+<td align="left">四转：机械神匠（Meister）</td>
+</tr>
+<tr>
+<td align="left"><code>BIOLO</code></td>
+<td align="left"><code>BIOLO</code></td>
+<td align="left">四转：生命缔造者（Biolo）</td>
+</tr>
+<tr>
+<td align="left"><code>档迪</code></td>
+<td align="left"><code>도둑</code></td>
+<td align="left">一转/进阶一转：盗贼（Thief）</td>
+</tr>
+<tr>
+<td align="left"><code>绢技脚</code></td>
+<td align="left"><code>어세신</code></td>
+<td align="left">二转：刺客（Assassin）<br>进阶二转：十字刺客（Saaassin Cross）</td>
+</tr>
+<tr>
+<td align="left"><code>肺弊</code></td>
+<td align="left"><code>로그</code></td>
+<td align="left">二转：流氓（Rogue）<br>进阶二转：神行太保（Stalker）</td>
+</tr>
+<tr>
+<td align="left"><code>辨肺凭农肺胶</code></td>
+<td align="left"><code>길로틴크로스</code></td>
+<td align="left">三转/进阶三转：十字斩首者（Guillotine Cross）</td>
+</tr>
+<tr>
+<td align="left"><code>溅档快眉捞辑</code></td>
+<td align="left"><code>쉐도우체이서</code></td>
+<td align="left">三转/进阶三转：魅影追踪者（Shadow Chaser）</td>
+</tr>
+<tr>
+<td align="left"><code>SHADOW_CROSS</code></td>
+<td align="left"><code>SHADOW_CROSS</code></td>
+<td align="left">四转：十字影武（Shadow Cross）</td>
+</tr>
+<tr>
+<td align="left"><code>ABYSS_CHASER</code></td>
+<td align="left"><code>ABYSS_CHASER</code></td>
+<td align="left">四转：深渊追迹者（Abyss Chaser）</td>
+</tr>
+<tr>
+<td align="left"><code>扒呈</code></td>
+<td align="left"><code>건너</code></td>
+<td align="left">扩展一转：神枪手（Gunslinger）</td>
+</tr>
+<tr>
+<td align="left"><code>REBELLION</code></td>
+<td align="left"><code>REBELLION</code></td>
+<td align="left">扩展突破：反叛者（Rebellion）</td>
+</tr>
+<tr>
+<td align="left"><code>NIGHT_WATCH</code></td>
+<td align="left"><code>NIGHT_WATCH</code></td>
+<td align="left">扩展上位：夜巡者（Night Watch）</td>
+</tr>
+<tr>
+<td align="left"><code>囱磊</code></td>
+<td align="left"><code>닌자</code></td>
+<td align="left">扩展一转：忍者（Ninja）</td>
+</tr>
+<tr>
+<td align="left"><code>KAGEROU</code></td>
+<td align="left"><code>KAGEROU</code></td>
+<td align="left">扩展突破：日影/影狼（Kagerou）</td>
+</tr>
+<tr>
+<td align="left"><code>OBORO</code></td>
+<td align="left"><code>OBORO</code></td>
+<td align="left">扩展突破：月影/胧（Oboro）</td>
+</tr>
+<tr>
+<td align="left"><code>SHINKIRO</code></td>
+<td align="left"><code>SHINKIRO</code></td>
+<td align="left">扩展上位：蜃气楼（Shinkiro）</td>
+</tr>
+<tr>
+<td align="left"><code>SHIRANUI</code></td>
+<td align="left"><code>SHIRANUI</code></td>
+<td align="left">扩展上位：不知火（Shiranui）</td>
+</tr>
+<tr>
+<td align="left"><code>怕鼻家斥</code></td>
+<td align="left"><code>태권소년</code></td>
+<td align="left">扩展一转：跆拳小子（Taekwon Kid）- 用脚，无法装备武器</td>
+</tr>
+<tr>
+<td align="left"><code>鼻己</code></td>
+<td align="left"><code>권성</code></td>
+<td align="left">扩展二转：拳圣/星际角斗士（TaeKwon Master/Star Gladiator）- 用脚，无法装备武器</td>
+</tr>
+<tr>
+<td align="left"><code>家匡傅目</code></td>
+<td align="left"><code>소울링커</code></td>
+<td align="left">扩展二转：悟灵士（Soul Linker）</td>
+</tr>
+<tr>
+<td align="left"><code>己力</code></td>
+<td align="left"><code>성제</code></td>
+<td align="left">扩展突破：拳皇/星帝（TaeKwon King/Star Emperor）- 用脚，无法装备武器</td>
+</tr>
+<tr>
+<td align="left"><code>家匡府欺</code></td>
+<td align="left"><code>소울리퍼</code></td>
+<td align="left">扩展突破：猎灵士（Soul Reaper）</td>
+</tr>
+<tr>
+<td align="left"><code>SKY_EMPEROR</code></td>
+<td align="left"><code>SKY_EMPEROR</code></td>
+<td align="left">扩展上位：天帝（Sky Emperor）- 用脚，无法装备武器</td>
+</tr>
+<tr>
+<td align="left"><code>SOUL_ASCETIC</code></td>
+<td align="left"><code>SOUL_ASCETIC</code></td>
+<td align="left">扩展上位：灵导士（Soul Ascetic）</td>
+</tr>
+<tr>
+<td align="left"><code>款康磊</code></td>
+<td align="left"><code>운영자</code></td>
+<td align="left">其他：GM（Game Master）</td>
+</tr>
+<tr>
+<td align="left"><code>付档扁绢</code></td>
+<td align="left"><code>마도기어</code></td>
+<td align="left">其他：机械工匠【机器人】（Mechanic）</td>
+</tr>
+<tr>
+<td align="left"><code>侩捍</code></td>
+<td align="left"><code>용병</code></td>
+<td align="left">其他：佣兵（档名必须对应上表完整职业名称）</td>
+</tr>
+</tbody></table>
+<p>特别地、如上文所提，喵族/杜兰族的武器外观在 <code>data/sprite/档恩练</code>（韩文路径为 <code>data/sprite/도람족</code>）目录下，职业目录分别为：</p>
+<table>
+<thead>
+<tr>
+<th align="left">文件/目录</th>
+<th align="left">韩文</th>
+<th align="left">适用职业</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>SUMMONER</code></td>
+<td align="left"><code>SUMMONER</code></td>
+<td align="left">零转：召唤师（Summoner）</td>
+</tr>
+<tr>
+<td align="left"><code>SPIRIT_HANDLER</code></td>
+<td align="left"><code>SPIRIT_HANDLER</code></td>
+<td align="left">扩展上位：魂灵师（Spirit Handler）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>职业名称来源： 《<a target="_blank" rel="noopener" href="https://ro.gnjoy.com/guide/runemidgarts/jobmain.asp">KRO 官网职业树</a>》</p>
+</blockquote>
+<h2 id="0xC0-data-luafiles514-lua-files"><a href="#0xC0-data-luafiles514-lua-files" class="headerlink" title="0xC0 data/luafiles514/lua files"></a>0xC0 data/luafiles514/lua files</h2><blockquote>
+<p>此路径下都是 <code>Lua</code> 或 <code>Lub</code> 文件</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th align="left">文件名</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>hotkey.lub</code></td>
+<td align="left">快速键预设</td>
+</tr>
+<tr>
+<td align="left"><code>MsgString_kr.lub</code></td>
+<td align="left">设定中显示的文字，世界地图名称</td>
+</tr>
+<tr>
+<td align="left"><code>wndinfo.lub</code></td>
+<td align="left">介面位置档，预设大小</td>
+</tr>
+<tr>
+<td align="left"><code>signboardlist</code></td>
+<td align="left">RE 版资料，NPC 头上显示图示</td>
+</tr>
+<tr>
+<td align="left"><code>battlefield</code></td>
+<td align="left">战场介绍</td>
+</tr>
+<tr>
+<td align="left"><code>chatwndinfo</code></td>
+<td align="left">聊天视窗的初始化设定</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/accessoryid.lub</code></td>
+<td align="left">头饰 view ID 编号</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/accname.lub</code></td>
+<td align="left">头饰 spr 对应档名</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/addrandomoptionnametable.lub</code></td>
+<td align="left">随机素质系统 显示的文字</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/enumvar.lub</code></td>
+<td align="left">随机素质系统 对应的编号</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/jobidentity.lub</code></td>
+<td align="left">职业用编号</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/jobname.lub</code></td>
+<td align="left">NPC &amp; 怪物 &amp; 宠物 &amp; 佣兵 外观 spr 对应的档名</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/lapineddukddakbox.lub</code></td>
+<td align="left">合成系统 参考韩版官方</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/NPCIdentity.lub</code></td>
+<td align="left">NPC &amp; 怪物 &amp; 宠物 &amp; 佣兵 ID 编号</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/petinfo.lub</code></td>
+<td align="left">宠物界面的设定</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/shadowtable.lub</code></td>
+<td align="left">各种 spr 的光影设定</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/spriterobeid.lub</code></td>
+<td align="left">披肩外观编号</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/spriterobename.lub</code></td>
+<td align="left">披肩外观 spr 对应的档名</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/titletable.lub</code></td>
+<td align="left">称号系统</td>
+</tr>
+<tr>
+<td align="left"><code>datainfo/weapontable.lub</code></td>
+<td align="left">武器档案路径 攻击外观 &amp; 特效档名 &amp; 音效 &amp; 音效表</td>
+</tr>
+<tr>
+<td align="left"><code>dressroom</code></td>
+<td align="left">试衣间设定</td>
+</tr>
+<tr>
+<td align="left"><code>effecttool</code></td>
+<td align="left">地图特效设定，新版特效可以由 Lua 另外设定</td>
+</tr>
+<tr>
+<td align="left"><code>entryqueue</code></td>
+<td align="left">战场界面说明档</td>
+</tr>
+<tr>
+<td align="left"><code>hateffectinfo</code></td>
+<td align="left">特效头饰设定，201505 新版支援，可用 str 特效档制作头饰</td>
+</tr>
+<tr>
+<td align="left"><code>navigation</code></td>
+<td align="left">导航系统 导航内资料</td>
+</tr>
+<tr>
+<td align="left"><code>navigation/navi_link_krpri.lub</code></td>
+<td align="left">传点资讯</td>
+</tr>
+<tr>
+<td align="left"><code>navigation/navi_linkdistance_krpri.lub</code></td>
+<td align="left">地图连接路径</td>
+</tr>
+<tr>
+<td align="left"><code>navigation/navi_map_krpri.lub</code></td>
+<td align="left">地图资料</td>
+</tr>
+<tr>
+<td align="left"><code>navigation/navi_mob_krpri.lub</code></td>
+<td align="left">怪物资料</td>
+</tr>
+<tr>
+<td align="left"><code>navigation/navi_npc_krpri.lub</code></td>
+<td align="left">NPC 资料</td>
+</tr>
+<tr>
+<td align="left"><code>optioninfo</code></td>
+<td align="left">设定中的初始化</td>
+</tr>
+<tr>
+<td align="left"><code>quest</code></td>
+<td align="left">任务</td>
+</tr>
+<tr>
+<td align="left"><code>ridingspreditinfo</code></td>
+<td align="left">人物头饰修正</td>
+</tr>
+<tr>
+<td align="left"><code>seekparty/party_booking.lub</code></td>
+<td align="left">旧档案</td>
+</tr>
+<tr>
+<td align="left"><code>seekparty/party_booking_config.lub</code></td>
+<td align="left">新档案已由 MsgString 取代</td>
+</tr>
+<tr>
+<td align="left"><code>skilleffectinfo</code></td>
+<td align="left">技能特效&amp;声音</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfo</code></td>
+<td align="left">技能旧档案，无使用</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz</code></td>
+<td align="left">技能</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz/jobinheritlist.lub</code></td>
+<td align="left">职业编号</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz/skilldescript.lub</code></td>
+<td align="left">技能详细资料</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz/skillid.lub</code></td>
+<td align="left">技能编号</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz/skillinfolist.lub</code></td>
+<td align="left">技能显示名字</td>
+</tr>
+<tr>
+<td align="left"><code>skillinfoz/skilltreeview.lub</code></td>
+<td align="left">技能树视窗排列位置</td>
+</tr>
+<tr>
+<td align="left"><code>spreditinfo</code></td>
+<td align="left">人物外观 spr 修正</td>
+</tr>
+<tr>
+<td align="left"><code>stateicon</code></td>
+<td align="left">右侧的状态</td>
+</tr>
+<tr>
+<td align="left"><code>stateicon/efstids.lub</code></td>
+<td align="left">状态编号</td>
+</tr>
+<tr>
+<td align="left"><code>stateicon/stateiconimginfo.lub</code></td>
+<td align="left">状态分组</td>
+</tr>
+<tr>
+<td align="left"><code>stateicon/stateiconinfo.lub</code></td>
+<td align="left">状态详细资讯</td>
+</tr>
+<tr>
+<td align="left"><code>stateicon/stateiconinfo_f.lub</code></td>
+<td align="left">副程式</td>
+</tr>
+<tr>
+<td align="left"><code>worldviewdata</code></td>
+<td align="left">世界地图设定</td>
+</tr>
+<tr>
+<td align="left"><code>worldviewdata/worldviewdata_language.lub</code></td>
+<td align="left">地图名称</td>
+</tr>
+<tr>
+<td align="left"><code>worldviewdata/worldviewdata_list.lub</code></td>
+<td align="left">左上选项</td>
+</tr>
+<tr>
+<td align="left"><code>worldviewdata/worldviewdata_table.lub</code></td>
+<td align="left">按 TAB 显示的详细资料（显示位置 地图路径 建议等级）</td>
+</tr>
+</tbody></table>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-client-struct/">https://exp-blog.com/game/ro/ro-bi-ji-client-struct/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-client-struct/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-client-struct%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%E5%8F%8A%E5%8A%9F%E8%83%BD%E8%AF%B4%E6%98%8E%EF%BC%882024%20%E4%BF%AE%E8%AE%A2%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-client-struct%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-client-struct%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E6%A1%A3%E6%A1%88%E7%B1%BB%E5%9E%8B"><span class="toc-text">0x10 档案类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E4%B8%BB%E7%9B%AE%E5%BD%95"><span class="toc-text">0x20 主目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-data"><span class="toc-text">0x30 data</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-data-texture"><span class="toc-text">0x40 data&#x2F;texture</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-data-texture-%E8%9C%A1%E5%8E%86%E7%89%A2%E7%A3%90%E5%85%B6%E6%8D%9E%E8%83%B6"><span class="toc-text">0x50 data&#x2F;texture&#x2F;蜡历牢磐其捞胶</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-data-sprite"><span class="toc-text">0x60 data&#x2F;sprite</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-data-sprite-%E7%89%A2%E5%9F%83%E7%BB%83-%E8%B5%A3%E5%BA%9C%E7%83%B9"><span class="toc-text">0x70 data&#x2F;sprite&#x2F;牢埃练&#x2F;赣府烹</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E6%A1%A3%E6%81%A9%E7%BB%83"><span class="toc-text">0x80 **&#x2F;档恩练</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x90-data-palette"><span class="toc-text">0x90 data&#x2F;palette</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xA0-data-sprite-%E7%89%A2%E5%9F%83%E7%BB%83-%E4%B8%AA%E7%83%B9"><span class="toc-text">0xA0 data&#x2F;sprite&#x2F;牢埃练&#x2F;个烹</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xB0-data-sprite-%E7%89%A2%E5%9F%83%E7%BB%83"><span class="toc-text">0xB0 data&#x2F;sprite&#x2F;牢埃练</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xC0-data-luafiles514-lua-files"><span class="toc-text">0xC0 data&#x2F;luafiles514&#x2F;lua files</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

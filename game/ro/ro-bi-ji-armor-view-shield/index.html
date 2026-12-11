@@ -1,0 +1,577 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」防具外观 ID 解读 - 盾牌篇 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」防具外观 ID 解读 - 盾牌篇</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-armor-view-shield/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」防具外观 ID 解读 - 盾牌篇</h1>
+    <p class="meta">EXP · 2024-01-24</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>此前已经讲解过头饰、武器、披风/翅膀怎么定制个性化外观了：</p>
+<ul>
+<li>《<a href="../ro-bi-ji-armor-view-id/">防具外观 ID 解读 - 头饰篇</a>》</li>
+<li>《<a href="../ro-bi-ji-weapon-view-id/">武器外观 ID 解读</a>》</li>
+<li>《<a href="../ro-bi-ji-armor-view-wings/">防具外观 ID 解读 - 披风/翅膀篇</a>》</li>
+</ul>
+<p>本篇继续介绍「盾牌」的外观定制方法。</p>
+<p>和武器外观一样，盾牌的外观也是只有在「攻击状态」时才能看到的。</p>
+<h2 id="0x10-盾牌外观图档"><a href="#0x10-盾牌外观图档" class="headerlink" title="0x10 盾牌外观图档"></a>0x10 盾牌外观图档</h2><p>有别于之前介绍的任意一种外观，盾牌的外观是没有「外观池」的，或者说盾牌是「固有外观池」、没有 lua/lub 这种可配置的「动态外观池」，因而无法新增外观进去。</p>
+<blockquote>
+<p>在 2013 年的时候，Neo-Mind 是为盾牌外观做过<a target="_blank" rel="noopener" href="https://rathena.org/board/topic/86152-custom-job-custom-shield-patches/">可定制的外观池补丁</a>的，在 2014 年的时候还一度植入到 <a target="_blank" rel="noopener" href="https://gitlab.com/4144/Nemo/-/tree/master/Support/Luafiles514/Lua%20Files/Datainfo?ref_type=heads">Nemo</a> 中，可惜需要外观池需要 DIFF 支持，在复兴后的版本已经不能用了。</p>
+</blockquote>
+<p>盾牌的外观图档位置为： <code>data/sprite/规菩</code></p>
+<p>和<a href="../ro-bi-ji-weapon-view-id/">武器的外观图档</a>一样，这个目录下定义了每一种职业的文件夹，每个文件夹下即是该职业的盾牌的外观图档。</p>
+<p>以服侍职系为例，其每个职业对应的文件夹为：</p>
+<table>
+<thead>
+<tr>
+<th align="center">职级</th>
+<th align="center">职业</th>
+<th align="center">职业文件夹名称</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">一转/进阶一转</td>
+<td align="center">服事</td>
+<td align="center"><code>己流磊</code></td>
+</tr>
+<tr>
+<td align="center">二转/进阶二转</td>
+<td align="center">祭司/神官</td>
+<td align="center"><code>橇府胶飘</code></td>
+</tr>
+<tr>
+<td align="center">二转/进阶二转</td>
+<td align="center">武道家/武术宗师</td>
+<td align="center"><code>根农</code></td>
+</tr>
+<tr>
+<td align="center">三转/进阶三转</td>
+<td align="center">大主教</td>
+<td align="center"><code>酒农厚俭</code></td>
+</tr>
+<tr>
+<td align="center">三转/进阶三转</td>
+<td align="center">修罗</td>
+<td align="center"><code>酱扼</code></td>
+</tr>
+<tr>
+<td align="center">四转</td>
+<td align="center">枢机主教</td>
+<td align="center"><code>CARDINAL</code></td>
+</tr>
+<tr>
+<td align="center">四转</td>
+<td align="center">圣裁者</td>
+<td align="center"><code>INQUISITOR</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>更多职业可参考《<a href="../ro-bi-ji-client-struct/">客户端目录结构及功能说明（2024 修订）</a>》</p>
+</blockquote>
+<p>每个职业文件夹下，存储的就是盾牌的图档，格式有两种：</p>
+<ul>
+<li>默认外观图档</li>
+<li>特定外观图档</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-shield/01.jpg"></p>
+<h3 id="0x11-默认外观图档"><a href="#0x11-默认外观图档" class="headerlink" title="0x11 默认外观图档"></a>0x11 默认外观图档</h3><p>有 4 种默认外观，对应 4 种类型的盾牌：</p>
+<table>
+<thead>
+<tr>
+<th align="center">默认外观类型</th>
+<th align="center">盾牌类型</th>
+<th align="center">外观图</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><code>啊靛</code></td>
+<td align="center">铁盾</td>
+<td align="center"><img src="./%E5%95%8A%E9%9D%9B.bmp"></td>
+</tr>
+<tr>
+<td align="center"><code>滚努矾</code></td>
+<td align="center">圆盾</td>
+<td align="center"><img src="./%E6%BB%9A%E5%8A%AA%E7%9F%BE.bmp"></td>
+</tr>
+<tr>
+<td align="center"><code>固矾蒋靛</code></td>
+<td align="center">镜盾</td>
+<td align="center"><img src="./%E5%9B%BA%E7%9F%BE%E8%92%8B%E9%9D%9B.bmp"></td>
+</tr>
+<tr>
+<td align="center"><code>蒋靛</code></td>
+<td align="center">钢盾</td>
+<td align="center"><img src="./%E8%92%8B%E9%9D%9B.bmp"></td>
+</tr>
+</tbody></table>
+<p>默认外观图档的名称格式为： <code>{职业名称}_{性别}_{默认外观类型}.[act|spr]</code></p>
+<p>但不是说你随便新增一个盾牌、就可以使用默认外观的，因为你<strong>没有指定、也无法指定</strong>新增的盾牌是属于哪个默认类型的外观，因为目前也没有可以设置盾牌类型的 <code>lua/lub</code>，故你新增的盾牌是无法渲染成 4 种默认外观之一的。</p>
+<h3 id="0x12-特定外观图档"><a href="#0x12-特定外观图档" class="headerlink" title="0x12 特定外观图档"></a>0x12 特定外观图档</h3><p>所谓的 特定外观图档，是相对 默认外观图档 而言的。</p>
+<p>除了默认外观图档以外的，都是特定外观图档，其名称格式为： <code>{职业名称}_{性别}_{盾牌道具ID}_规菩.[act|spr]</code></p>
+<p>例如：</p>
+<table>
+<thead>
+<tr>
+<th align="center">特定外观名称</th>
+<th align="center">道具 ID</th>
+<th align="center">外观图</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><code>己流磊_咯_460020_规菩</code></td>
+<td align="center">460020</td>
+<td align="center"><img src="./460020_%E8%A7%84%E8%8F%A9.bmp"></td>
+</tr>
+<tr>
+<td align="center"><code>己流磊_咯_28946_规菩</code></td>
+<td align="center">28946</td>
+<td align="center"><img src="./28946_%E8%A7%84%E8%8F%A9.bmp"></td>
+</tr>
+</tbody></table>
+<p>但不是说你随便新增一个盾牌，就可以使用特定外观的。</p>
+<p>我在前面已经说过了，盾牌是「固有外观池」，即使是 特定外观图档，也是一个个 ID 写死在客户端的，目前没有办法、也没有 <code>lua/lub</code> 像武器外观池一样去新增盾牌外观。</p>
+<p>所以即使你创建了一个 ID 为 9527 的盾牌，然后制作了 <code>己流磊_咯_9527_规菩</code> 的图档放到了 <code>data/sprite/规菩/己流磊</code> 目录下，游戏中也渲染不出外观：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-shield/02.jpg"></p>
+<h2 id="0x20-修改盾牌外观"><a href="#0x20-修改盾牌外观" class="headerlink" title="0x20 修改盾牌外观"></a>0x20 修改盾牌外观</h2><p>其实「默认外观图档」是复兴前的产物，「特定外观图档」是复兴后的产物，但是都固化在内置的盾牌外观池中，不可定制。</p>
+<p>那么如何修改盾牌外观呢？</p>
+<p>目前唯一的方法就是<strong>替换已存在的盾牌外观</strong>。</p>
+<p>譬如我希望修改 28946 的盾牌外观：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-shield/03.jpg"></p>
+<p>现在做好兔子玩偶的外观图档，将其命名为 <code>己流磊_咯_28946_规菩</code> 并覆盖原盾牌图档：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-shield/04.jpg"></p>
+<p>重新进入游戏即可看到效果：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-shield/05.jpg"></p>
+<h2 id="0x30-其他骚操作"><a href="#0x30-其他骚操作" class="headerlink" title="0x30 其他骚操作"></a>0x30 其他骚操作</h2><p>其实我也尝试了别的方法，验证后都不可行，这里写出来希望可以让大家避坑：</p>
+<ol>
+<li>验证 Neo-Mind 通过 Nemo 定制的<a target="_blank" rel="noopener" href="https://rathena.org/board/topic/86152-custom-job-custom-shield-patches/">盾牌外观池补丁</a> ，在当前版本不可行</li>
+<li>验证在道具库把盾牌道具声明为武器 <code>Type: Weapon</code>、装备在左手，试图用武器的外观池实现盾牌外观，也是不可行</li>
+<li>验证利用影子盾牌，但是影子装备本身就不会渲染外观，还是不可行</li>
+</ol>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-armor-view-shield/">https://exp-blog.com/game/ro/ro-bi-ji-armor-view-shield/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-armor-view-shield/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-armor-view-shield%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E9%98%B2%E5%85%B7%E5%A4%96%E8%A7%82%20ID%20%E8%A7%A3%E8%AF%BB%20-%20%E7%9B%BE%E7%89%8C%E7%AF%87%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-armor-view-shield%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-armor-view-shield%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%9B%BE%E7%89%8C%E5%A4%96%E8%A7%82%E5%9B%BE%E6%A1%A3"><span class="toc-text">0x10 盾牌外观图档</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E9%BB%98%E8%AE%A4%E5%A4%96%E8%A7%82%E5%9B%BE%E6%A1%A3"><span class="toc-text">0x11 默认外观图档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E7%89%B9%E5%AE%9A%E5%A4%96%E8%A7%82%E5%9B%BE%E6%A1%A3"><span class="toc-text">0x12 特定外观图档</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E4%BF%AE%E6%94%B9%E7%9B%BE%E7%89%8C%E5%A4%96%E8%A7%82"><span class="toc-text">0x20 修改盾牌外观</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%85%B6%E4%BB%96%E9%AA%9A%E6%93%8D%E4%BD%9C"><span class="toc-text">0x30 其他骚操作</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

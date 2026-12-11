@@ -1,0 +1,1310 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Redis 部署笔记（单机 + 主从 + 哨兵 + 集群） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Redis 部署笔记（单机 + 主从 + 哨兵 + 集群）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/db/redis-bu-shu-bi-ji/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+      
+    </div>
+    <h1>Redis 部署笔记（单机 + 主从 + 哨兵 + 集群）</h1>
+    <p class="meta">EXP · 2018-09-14</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-简介"><a href="#1-简介" class="headerlink" title="1. 简介"></a>1. 简介</h2><p>Redis是一个开源，高级的键值存储和一个适用的解决方案，用于构建高性能，可扩展的Web应用程序。它有三个主要特点，使其优越于其它键值数据存储系统：</p>
+<ul>
+<li>Redis将其数据库完全保存在内存中，仅使用磁盘进行持久化。</li>
+<li>与其它键值数据存储相比，Redis有一组相对丰富的数据类型。</li>
+<li>Redis可以将数据复制到任意数量的从机中。</li>
+</ul>
+<h2 id="2-部署声明"><a href="#2-部署声明" class="headerlink" title="2. 部署声明"></a>2. 部署声明</h2><p>本文基于<font color="red">Centos7系统</font>，由浅入深讲解如何部署Redis的<strong>四种模式</strong>，分别是：<strong>单机模式、主从模式、哨兵模式、集群模式</strong>。</p>
+<p>需注意，这里<strong>因为只用于教学演示</strong>，所以<strong>这四种模式都是部署在同一台Centos机器上的</strong>（通过不同的服务端口区分不同的Redis实例）。实际使用时，一般会使用多台机器部署，此时只需要对应修改IP即可，部署过程是一样的。</p>
+<h2 id="3-前置环境部署"><a href="#3-前置环境部署" class="headerlink" title="3. 前置环境部署"></a>3. 前置环境部署</h2><p>如果只是部署Redis【单机模式/主从模式/哨兵模式】，是不需要安装这个前置环境的。</p>
+<p>如果要部署Redis【集群模式（Redis Cluster）】，建议先装完这个前置环境才往下阅读。</p>
+<p>这是因为Redis Cluster需要使用ruby脚本构建。虽然Centos7自带了ruby支持库的安装源，但是版本过低（只是2.0.0版本），<strong>Redis要求ruby的版本至少为2.2.2</strong>。安装方法如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">yum <span class="token function">install</span> centos-release-scl-rh　　　　　<span class="token comment" spellcheck="true"># 会在/etc/yum.repos.d/目录多出一个CentOS-SCLo-scl-rh.repo源</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>先更换yum源安装2.3版本的ruby：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">yum <span class="token function">install</span> rh-ruby23 -y
+scl <span class="token function">enable</span> rh-ruby23 <span class="token function">bash</span>　　　　　<span class="token comment" spellcheck="true"># 临时变更当前环境变量的ruby版本为2.3（重启后失效）</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<blockquote>
+<p>这种安装方式是使得ruby2.0和2.3版本并存，并非升级ruby。 之后若要再使用2.3版本的ruby，需再次执行<code>scl enable rh-ruby23 bash</code>命令。</p>
+</blockquote>
+<p>查看ruby版本：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">ruby -v
+<span class="token comment" spellcheck="true"># ruby 2.3.6p384 (2017-12-14 revision 61254) [x86_64-linux]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>安装gem：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">yum <span class="token function">install</span> rubygems -y<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>安装ruby的redis包（用于redis通讯）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">gem <span class="token function">install</span> redis
+
+<span class="token comment" spellcheck="true"># 若前面安装ruby版本过低就会报错：</span>
+<span class="token comment" spellcheck="true"># ERROR:  Error installing redis:</span>
+<span class="token comment" spellcheck="true">#         redis requires Ruby version >= 2.2.2.</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>查看gem版本：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">gem -v<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><font color="red">至此前置环境就安装完成了，下面开始讲述Redis四种模式的部署。</font></p>
+<h2 id="4-单机模式"><a href="#4-单机模式" class="headerlink" title="4. 单机模式"></a>4. 单机模式</h2><h3 id="4-1-简介"><a href="#4-1-简介" class="headerlink" title="4.1. 简介"></a>4.1. 简介</h3><p>单机模式是Redis最基本的模式，之后的主从、哨兵、集群模式都是据此扩展而来。而且在开发环境下，出于方便起见，一般部署单机模式即可满足调试要求。</p>
+<h3 id="4-2-安装"><a href="#4-2-安装" class="headerlink" title="4.2. 安装"></a>4.2. 安装</h3><p>到官网下载最新版，本文下载的版本是<font color="red">redis-4.0.10.tar.gz</font> ：</p>
+<ul>
+<li>中文官网：<a target="_blank" rel="noopener" href="http://www.redis.cn/">http://www.redis.cn/</a></li>
+<li>英文官网（需梯子）：<a target="_blank" rel="noopener" href="https://redis.io/">https://redis.io/</a></li>
+</ul>
+<p>上传到Centos服务器，本文上传位置为：</p>
+<blockquote>
+<p><font color="red">/usr/local</font>/redis-4.0.10.tar.gz</p>
+</blockquote>
+<p>解压安装包：</p>
+<blockquote>
+<p>tar -zxvf redis-4.0.10.tar.gz</p>
+</blockquote>
+<p>由于Redis需要编译安装，先安装gcc编译环境：</p>
+<blockquote>
+<p>yum install gcc</p>
+</blockquote>
+<p>进入Redis安装目录：</p>
+<blockquote>
+<p>cd <font color="red">/usr/local/redis-4.0.10/</font></p>
+</blockquote>
+<p>编译：</p>
+<blockquote>
+<p>make MALLOC=libc</p>
+</blockquote>
+<p>编译完成后，进入src目录：</p>
+<blockquote>
+<p>cd /usr/local/redis-4.0.10/src/</p>
+</blockquote>
+<p>把 src 目录下的文件安装到 /usr/local/bin ：</p>
+<blockquote>
+<p>make install</p>
+</blockquote>
+<h3 id="4-3-部署"><a href="#4-3-部署" class="headerlink" title="4.3. 部署"></a>4.3. 部署</h3><p>默认情况下，Redis是通过以下方式启动/停止的：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-4.0.10/src/　　<span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf　　　　<span class="token comment" spellcheck="true"># 启动Redis</span>
+Ctrl + C　　　　　　　　　　　　　　　　<span class="token comment" spellcheck="true"># 停止Redis</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>这种启动方式非但无法在后台运行，而且也不符合使用习惯。<br>另外默认情况下Redis也不直接支持开机自启，为此要对其进行改造。</p>
+<p>通过命令<code>vi /usr/local/redis-4.0.10/redis.conf</code>编辑Redis配置文件，为支持后台启动：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">daemonize <span class="token function">yes</span>　　　　　　<span class="token comment" spellcheck="true"># 后台启动模式</span>
+
+<span class="token comment" spellcheck="true"># 顺便修改一下其他配置项</span>
+maxmemory 536870912　　<span class="token comment" spellcheck="true"># 最大内存（单位byte），需根据实际配置，建议为当前空闲内存的50%左右</span>
+<span class="token function">dir</span> /tmp/redis　　　　　<span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），默认值为[./]，logfile与dbfilename受其影响</span>
+logfile <span class="token string">"6379.log"</span>　　　　<span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump.rdb　　<span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 单机模式配置redis.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5ZhIKTe">https://share.weiyun.com/5ZhIKTe</a> 密码：nppwyt ●</p>
+</blockquote>
+<p>新建上面配置的Redis工作目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">mkdir</span> /tmp/redis<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后在/etc目录下新建redis目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">mkdir</span> /etc/redis<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>拷贝redis.conf配置文件到/etc/redis目录下，并<font color="red">重命名为6379.conf</font>（取的是Redis默认端口名称，Redis启动脚本里的变量会读取这个名称，因此若redis的端口号改了，这个文件名也要修改）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cp</span> /usr/local/redis-4.0.10/redis.conf /etc/redis/6379.conf<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>拷贝Redis的启动脚本到/etc/init.d目录下，并<font color="red">重命名为redisd</font>：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cp</span> /usr/local/redis-4.0.10/utils/redis_init_script /etc/init.d/redisd<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>通过<code>vi /etc/init.d/redisd</code>命令修改redisd文件，在首行<code>#!/bin/sh</code>下面添加两行（其含义是Redis服务必须在运行级2，3，4，5下被启动或关闭，启动的优先级是90，关闭的优先级是10）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token shebang important">#!/bin/sh</span>
+<span class="token comment" spellcheck="true"># chkconfig:   2345 90 10</span>
+<span class="token comment" spellcheck="true"># description:  Redis is a persistent key-value database</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>切换到/etc/init.d目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /etc/init.d<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>设置为开机自启：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">chkconfig</span> redisd on　　　<span class="token comment" spellcheck="true"># 若不需要自启则执行 chkconfig redisd off</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>现在可以直接以服务的形式启动Redis了：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">service</span> redisd start<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<h3 id="4-4-测试"><a href="#4-4-测试" class="headerlink" title="4.4. 测试"></a>4.4. 测试</h3><p>然后通过Redis测试客户端命令<code>redis-cli</code>连接到Redis实例：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-4.0.10/src/         <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6379        <span class="token comment" spellcheck="true"># 连接到Redis</span>
+172.168.10.63:6379<span class="token operator">></span> info                <span class="token comment" spellcheck="true"># 查看Redis信息</span>
+
+<span class="token comment" spellcheck="true"># Server</span>
+redis_version:4.0.10
+redis_git_sha1:00000000
+redis_git_dirty:0
+redis_build_id:a5e228e715215d35
+redis_mode:standalone
+os:Linux 2.6.32-358.el6.x86_64 x86_64
+arch_bits:64
+multiplexing_api:epoll
+atomicvar_api:sync-builtin
+gcc_version:4.4.7
+process_id:26027
+run_id:d5f3dd33bb6b52f9b82927992251e21b3a68432e
+tcp_port:6379
+uptime_in_seconds:1806685
+uptime_in_days:20
+hz:10
+lru_clock:9988483
+executable:/usr/local/bin/redis-server
+config_file:/etc/redis/6379.conf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p><font color="red">至此Redis单机模式部署完成。</font></p>
+<p>为了开始下一阶段部署，现在先停止这个Redis进程：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">service</span> redisd stop<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<h2 id="5-主从模式"><a href="#5-主从模式" class="headerlink" title="5. 主从模式"></a>5. 主从模式</h2><h3 id="5-1-简介"><a href="#5-1-简介" class="headerlink" title="5.1. 简介"></a>5.1. 简介</h3><p>在实际生产环境下，Redis基本上是不可能部署成单机模式的。一般都需要部署Redis集群实现高可用，以保障业务的稳定运行。</p>
+<p>要学会部署Redis集群，那就先从Redis集群中最简单的<strong>主从模式</strong>说起。</p>
+<p>在一些简单小型的应用中，我们可能会看到类似于下图的Redis部署架构。其中Master是主机，Slave是从机，而这种架构方式就是所谓的<strong>一主多从</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/redis-bu-shu-bi-ji/01.jpg"></p>
+<p>在这种架构模式下，主机和从机的数据完全一致，主机支持数据的写入和读取等各项操作，而从机则只支持与主机数据的同步和读取。也就是说，客户端可以将数据写入到主机，由主机自动将数据的写入操作同步到从机。</p>
+<p><strong>主从模式很好的解决了数据备份问题</strong>，并且由于主从服务数据几乎是一致的，因而可以将写入数据的命令发送给主机执行，而读取数据的命令发送给不同的从机执行，从而达到读写分离的目的。</p>
+<h3 id="5-2-部署"><a href="#5-2-部署" class="headerlink" title="5.2. 部署"></a>5.2. 部署</h3><p>下面演示如何部署一个一主三从的<strong>主从模式</strong>。</p>
+<p>为了区分单机模式的部署位置，这里拷贝一下Redis的目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-ms<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>下文会基于<code>于/usr/local/redis-ms</code>目录部署主从模式。</p>
+<p>由于每个Redis实例都是一个单独的进程，所以需要在每个Redis实例启动时为其分配一个独立的配置文件就能使他们区分开来（同时由于本文是部署在同一台机器，需为每个实例指定不同的服务端口）。</p>
+<p>为了在同一台机器上部署一主三从的Redis，准备以下四份配置文件：</p>
+<table>
+<thead>
+<tr>
+<th align="center">角色</th>
+<th align="center">配置文件</th>
+<th align="center">服务端口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">主机</td>
+<td align="center">redis-6379.conf</td>
+<td align="center">6379</td>
+</tr>
+<tr>
+<td align="center">从机</td>
+<td align="center">redis-6380.conf</td>
+<td align="center">6380</td>
+</tr>
+<tr>
+<td align="center">从机</td>
+<td align="center">redis-6381.conf</td>
+<td align="center">6381</td>
+</tr>
+<tr>
+<td align="center">从机</td>
+<td align="center">redis-6382.conf</td>
+<td align="center">6382</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>这四份配置文件均拷贝自 <code>/usr/local/redis-ms/redis.conf</code> ，拷贝到 <code>/usr/local/redis-ms/</code> 目录再修改即可。</p>
+</blockquote>
+<p>主机redis-<font color="red">6379</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1            <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 6379
+daemonize <span class="token function">yes</span>
+pidfile /var/run/redis_6379.pid
+<span class="token function">dir</span> /tmp/redis-ms         <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile与dbfilename受其影响</span>
+logfile <span class="token string">"6379.log"</span>        <span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump-6379.rdb  <span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 主从模式配置redis-6379.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5JOX4Nd">https://share.weiyun.com/5JOX4Nd</a> 密码：qdcfie ●</p>
+</blockquote>
+<p>从机redis-<font color="blue">6380</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1            <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 6380
+daemonize <span class="token function">yes</span>
+pidfile /var/run/redis_6380.pid
+<span class="token function">dir</span> /tmp/redis-ms         <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile与dbfilename受其影响</span>
+logfile <span class="token string">"6380.log"</span>        <span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump-6380.rdb  <span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span>
+slaveof 127.0.0.1 6379    <span class="token comment" spellcheck="true"># 标注所从属的主机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 主从模式配置redis-6380.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5SCapFt">https://share.weiyun.com/5SCapFt</a> 密码：4sibg2 ●</p>
+</blockquote>
+<p>从机redis-<font color="blue">6381</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1            <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 6381
+daemonize <span class="token function">yes</span>
+pidfile /var/run/redis_6381.pid
+<span class="token function">dir</span> /tmp/redis-ms         <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile与dbfilename受其影响</span>
+logfile <span class="token string">"6381.log"</span>        <span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump-6381.rdb  <span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span>
+slaveof 127.0.0.1 6379    <span class="token comment" spellcheck="true"># 标注所从属的主机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 主从模式配置redis-6381.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5pZ7hup">https://share.weiyun.com/5pZ7hup</a> 密码：jiw8gm ●</p>
+</blockquote>
+<p>从机redis-<font color="blue">6382</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1            <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 6382
+daemonize <span class="token function">yes</span>
+pidfile /var/run/redis_6382.pid
+<span class="token function">dir</span> /tmp/redis-ms         <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile与dbfilename受其影响</span>
+logfile <span class="token string">"6382.log"</span>        <span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump-6382.rdb  <span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span>
+slaveof 127.0.0.1 6379    <span class="token comment" spellcheck="true"># 标注所从属的主机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 主从模式配置redis-6382.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5rlib8O">https://share.weiyun.com/5rlib8O</a> 密码：xf6qkn ●</p>
+</blockquote>
+<p>新建上面配置的Redis工作目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">mkdir</span> /tmp/redis-ms<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后使用redis-server命令启动Redis主从实例：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/           <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis-6379.conf     <span class="token comment" spellcheck="true"># 启动Redis主机，必须先启动</span>
+./redis-server <span class="token punctuation">..</span>/redis-6380.conf     <span class="token comment" spellcheck="true"># 启动Redis从机</span>
+./redis-server <span class="token punctuation">..</span>/redis-6381.conf     <span class="token comment" spellcheck="true"># 启动Redis从机</span>
+./redis-server <span class="token punctuation">..</span>/redis-6382.conf     <span class="token comment" spellcheck="true"># 启动Redis从机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-3-测试"><a href="#5-3-测试" class="headerlink" title="5.3. 测试"></a>5.3. 测试</h3><p>现在测试Redis主从模式是否能正常工作。</p>
+<p>可先通过<code>ps -ef|grep redis</code>命令可查看四个主从进程是否正常启动：</p>
+<blockquote>
+<p>root       3919      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6379<br>root       3924      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6380<br>root       3930      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6381<br>root       3936      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6382</p>
+</blockquote>
+<p>然后通过Redis测试客户端命令<code>redis-cli</code>分别连接到四台机器：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/          <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6379     <span class="token comment" spellcheck="true"># 连接到Redis主机</span>
+./redis-cli -h 127.0.0.1 -p 6380     <span class="token comment" spellcheck="true"># 连接到Redis从机</span>
+./redis-cli -h 127.0.0.1 -p 6381     <span class="token comment" spellcheck="true"># 连接到Redis从机</span>
+./redis-cli -h 127.0.0.1 -p 6382     <span class="token comment" spellcheck="true"># 连接到Redis从机</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>分别在四个Redis测试客户端执行get命令，获取键名为site的数据：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6379<span class="token operator">></span> get site
+<span class="token punctuation">(</span>nil<span class="token punctuation">)</span>                  <span class="token comment" spellcheck="true"># 由于是新部署的Redis集群，该键值必定不存在</span>
+127.0.0.1:6380<span class="token operator">></span> get site
+<span class="token punctuation">(</span>nil<span class="token punctuation">)</span>                  <span class="token comment" spellcheck="true"># 由于是新部署的Redis集群，该键值必定不存在</span>
+127.0.0.1:6381<span class="token operator">></span> get site
+<span class="token punctuation">(</span>nil<span class="token punctuation">)</span>                  <span class="token comment" spellcheck="true"># 由于是新部署的Redis集群，该键值必定不存在</span>
+127.0.0.1:6382<span class="token operator">></span> get site
+<span class="token punctuation">(</span>nil<span class="token punctuation">)</span>                  <span class="token comment" spellcheck="true"># 由于是新部署的Redis集群，该键值必定不存在</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>现在在Redis<font color="red">主机6379</font>的客户端<strong>写入数据</strong>（执行set命令，为键site设置数据）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6379<span class="token operator">></span> <span class="token keyword">set</span> site http://exp-blog.com<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>再在三台Redis<font color="blue">从机 6380 ~ 6382 </font>的客户端<strong>读取数据</strong>（执行get命令，获取键名为site的数据）。由于经过主从数据同步，此时三台从机都能取到值：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6380<span class="token operator">></span> get site
+<span class="token string">"http://exp-blog.com"</span>
+127.0.0.1:6381<span class="token operator">></span> get site
+<span class="token string">"http://exp-blog.com"</span>
+127.0.0.1:6382<span class="token operator">></span> get site
+<span class="token string">"http://exp-blog.com"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p><font color="red">至此Redis主从模式部署完成。</font></p>
+<p>下一阶段哨兵模式的部署是基于主从模式的，可以暂且不用停止Redis进程。</p>
+<h2 id="6-哨兵模式"><a href="#6-哨兵模式" class="headerlink" title="6. 哨兵模式"></a>6. 哨兵模式</h2><h3 id="6-1-简介"><a href="#6-1-简介" class="headerlink" title="6.1. 简介"></a>6.1. 简介</h3><p>前面所配置的主从模式，虽然实现了读写分离，解决了数据备份问题和单机模式可能存在的性能问题，但是也引入了新的问题：</p>
+<p>由于主从模式下可以将读写操作分配给不同的Redis节点，从而达到提高系统吞吐量的目的，但也正是因为这种方式造成了使用上的不便。因为客户端连接到不同的Redis节点时，都需要指定特定的IP端口，若所连接的节点因为故障下线了，主从模式便无法通知客户端切换到另一个可用节点，只能靠手动更改客户端配置并重连。</p>
+<p>尤其是如果故障下线的是主节点，那么所有的从节点便会因为没有主节点而同步中断，整个集群会陷入瘫痪（严格来说是所有从节点变成独立节点，再无关联性），直至人工重新指定新的主节点。</p>
+<p>为了解决上面的问题，Redis在<strong>2.8版本后</strong>开始支持<strong>哨兵模式</strong>，其架构模式如下图：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/redis-bu-shu-bi-ji/02.jpg"></p>
+<p>Redis的Sentinel系统（即哨兵系统）可用于管理多组Redis主从实例，它是Redis的高可用性解决方案。这个系统主要执行以下三个任务：</p>
+<ul>
+<li>监控（Monitoring）：Sentinel会不断地定期检查主/从节点服务器是否运作正常</li>
+<li>提醒（Notification）：当被监控的某个节点服务器出现问题时，Sentinel可以通过API向管理员或者其他应用程序发送通知</li>
+<li>自动故障迁移（Automaticfailover）：当一个主节点不能正常工作时，Sentinel会开始一次自动故障迁移操作，它会将失效主节点下的其中一个从节点升级为新的主节点，并让失效主主节点的其他从节点改为复制新的主节点。当Redis客户端试图连接失效的主节点时，集群也会向客户端返回新主节点的地址，使得集群可以使用新主节点代替失效主节点。</li>
+</ul>
+<h3 id="6-2-部署"><a href="#6-2-部署" class="headerlink" title="6.2. 部署"></a>6.2. 部署</h3><p>下面演示如何在上一阶段的主从模式基础上，增加部署一套<strong>哨兵系统</strong>。</p>
+<p>先准备好三份配置文件：</p>
+<table>
+<thead>
+<tr>
+<th align="center">角色</th>
+<th align="center">配置文件</th>
+<th align="center">监听端口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">哨兵</td>
+<td align="center">sentinel-26380.conf</td>
+<td align="center">26380</td>
+</tr>
+<tr>
+<td align="center">哨兵</td>
+<td align="center">sentinel-26381.conf</td>
+<td align="center">26381</td>
+</tr>
+<tr>
+<td align="center">哨兵</td>
+<td align="center">sentinel-26382.conf</td>
+<td align="center">26382</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>① 这三份配置文件均拷贝自<code>/usr/local/redis-ms/sentinel.conf </code>，拷贝到 <code>/usr/local/redis-ms/ </code>目录再修改即可。<br>② 建议哨兵至少部署3个，并且哨兵节点数量要满足2n+1（n&gt;=1），即奇数个。</p>
+</blockquote>
+<p>哨兵sentinel-<font color="blue">26380</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1                   <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 26380
+daemonize <span class="token function">yes</span>                    <span class="token comment" spellcheck="true"># 后台启动模式（若无配置项则添加）</span>
+<span class="token function">dir</span> /tmp/redis-ms                <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile受其影响</span>
+logfile <span class="token string">"sentinel-26380.log"</span>     <span class="token comment" spellcheck="true"># 哨兵日志名称（若无配置项则添加），正式部署请设置为合适的名称</span>
+sentinel monitor exp-blog.com 127.0.0.1 6379 2    <span class="token comment" spellcheck="true"># 标注所监视的主机（其下的从机会被自动拉取，无需配置）</span>
+sentinel down-after-milliseconds exp-blog.com 30000
+sentinel parallel-syncs exp-blog.com 1
+sentinel failover-timeout exp-blog.com 180000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 哨兵模式配置sentinel-26380.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/52UsmNu">https://share.weiyun.com/52UsmNu</a> 密码：fyrtmn ●</p>
+</blockquote>
+<p>哨兵sentinel-<font color="blue">26381</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1                   <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 26381
+daemonize <span class="token function">yes</span>                    <span class="token comment" spellcheck="true"># 后台启动模式（若无配置项则添加）</span>
+<span class="token function">dir</span> /tmp/redis-ms                <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile受其影响</span>
+logfile <span class="token string">"sentinel-26381.log"</span>     <span class="token comment" spellcheck="true"># 哨兵日志名称（若无配置项则添加），正式部署请设置为合适的名称</span>
+sentinel monitor exp-blog.com 127.0.0.1 6379 2    <span class="token comment" spellcheck="true"># 标注所监视的主机（其下的从机会被自动拉取，无需配置）</span>
+sentinel down-after-milliseconds exp-blog.com 30000
+sentinel parallel-syncs exp-blog.com 1
+sentinel failover-timeout exp-blog.com 180000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 哨兵模式配置sentinel-26381.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5muO7vd">https://share.weiyun.com/5muO7vd</a> 密码：8i72bw ●</p>
+</blockquote>
+<p>哨兵sentinel-<font color="blue">26382</font>.conf配置文件内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1                   <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 26382
+daemonize <span class="token function">yes</span>                    <span class="token comment" spellcheck="true"># 后台启动模式（若无配置项则添加）</span>
+<span class="token function">dir</span> /tmp/redis-ms                <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile受其影响</span>
+logfile <span class="token string">"sentinel-26382.log"</span>     <span class="token comment" spellcheck="true"># 哨兵日志名称（若无配置项则添加），正式部署请设置为合适的名称</span>
+sentinel monitor exp-blog.com 127.0.0.1 6379 2    <span class="token comment" spellcheck="true"># 标注所监视的主机（其下的从机会被自动拉取，无需配置）</span>
+sentinel down-after-milliseconds exp-blog.com 30000
+sentinel parallel-syncs exp-blog.com 1
+sentinel failover-timeout exp-blog.com 180000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 哨兵模式配置sentinel-26382.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5g6NMkM">https://share.weiyun.com/5g6NMkM</a> 密码：db6ugw ●</p>
+</blockquote>
+<p>针对上面几个sentinel-xxxxx.conf配置中的几个关键配置项说明如下：</p>
+<ul>
+<li><code>sentinel monitor exp-blog.com 127.0.0.1 6379 2</code><br>　　监控的主节点的名字为exp-blog.com（这个名字任意的，有效字符为[A-Z] [a-z] [0-9] [._-]）<br>　　监控的主节点服务地址127.0.0.1:6379<br>　　行尾最后的2表示当集群中有2个以上sentinel认为主节点下线时，才认为其客观下线</li>
+<li><code>sentinel down-after-milliseconds exp-blog.com 30000</code><br>　　主节点在30000 ms内无反应，哨兵会开始使用“选举机制”进行主从切换</li>
+<li><code>sentinel parallel-syncs exp-blog.com 1</code><br>　　在因主节点失效而发生故障转移（即主从切换）时，最多可以有多少个从节点同时对新的主节点进行并发同步。<br>　　这个数字越小，完成故障转移所需的时间就越长（余下的从节点需要排队等待同步）；<br>　　但这个数字越大，就意味着越多的从节点因为正在对新的主节点进行同步而不可用。<br>　　当从节点只用于查询服务时，可将此值设为1确保最多只有一个从节点因同步而不可用。</li>
+<li><code>sentinel failover-timeout exp-blog.com 180000</code><br>　　如果在该180000 ms内未能完成故障转移，则认这次故障转移超时失败。<br>　　不过即使超时，从节点也会正确指向新主节点，但不会按照parallel-syncs规则进行同步</li>
+</ul>
+<p>接下来就可以启动Redis主从服务和Sentinel系统了。</p>
+<p>启动顺序必须严格按照：</p>
+<blockquote>
+<p>Redis Master（主节点） -&gt; Redis Slave（从节点） -&gt; Redis Sentinel（哨兵节点）</p>
+</blockquote>
+<p>主从服务的启动在上一阶段已经做过了，此处就不重述了。</p>
+<p>Sentinel系统需要使用redis-sentinel命令启动：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/                <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-sentinel <span class="token punctuation">..</span>/sentinel-26380.conf    <span class="token comment" spellcheck="true"># 启动Redis哨兵节点</span>
+./redis-sentinel <span class="token punctuation">..</span>/sentinel-26381.conf    <span class="token comment" spellcheck="true"># 启动Redis哨兵节点</span>
+./redis-sentinel <span class="token punctuation">..</span>/sentinel-26382.conf    <span class="token comment" spellcheck="true"># 启动Redis哨兵节点</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="6-3-测试"><a href="#6-3-测试" class="headerlink" title="6.3. 测试"></a>6.3. 测试</h3><p>现在测试Sentinel系统是否能正常工作。</p>
+<p>可先通过<code>ps -ef|grep redis</code>命令可查看四个主从进程和三个监控进程是否正常启动：</p>
+<blockquote>
+<p>root       3919      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6379<br>root       3924      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6380<br>root       3930      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6381<br>root       3936      1  0 22:08 ?        00:00:02 ./redis-server 127.0.0.1:6382<br><font color="red">root       4342      1  0 22:37 ?        00:00:00 ./redis-sentinel 127.0.0.1:26380 [sentinel]<br>root       4347      1  0 22:37 ?        00:00:00 ./redis-sentinel 127.0.0.1:26381 [sentinel]<br>root       4383      1  0 22:38 ?        00:00:00 ./redis-sentinel 127.0.0.1:26382 [sentinel]</font></p>
+</blockquote>
+<p>然后通过Redis测试客户端命令<code>redis-cli</code>连接到任意一台Sentinel机器查看监控信息（实际生产环境中，一般是不需要连接Sentinel机器的）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/             <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+
+./redis-cli -h 127.0.0.1 -p 26380        <span class="token comment" spellcheck="true"># 连接到哨兵机26380</span>
+127.0.0.1:26380<span class="token operator">></span> info sentinel           <span class="token comment" spellcheck="true"># 查看监控信息</span>
+
+./redis-cli -h 127.0.0.1 -p 26381        <span class="token comment" spellcheck="true"># 连接到哨兵机26381</span>
+127.0.0.1:26381<span class="token operator">></span> info sentinel           <span class="token comment" spellcheck="true"># 查看监控信息</span>
+
+./redis-cli -h 127.0.0.1 -p 26382        <span class="token comment" spellcheck="true"># 连接到哨兵机26382</span>
+127.0.0.1:26382<span class="token operator">></span> info sentinel           <span class="token comment" spellcheck="true"># 查看监控信息</span>
+
+
+<span class="token comment" spellcheck="true"># 三台哨兵的返回信息是一致的：</span>
+sentinel_masters:1     <span class="token comment" spellcheck="true"># 监控主机1台</span>
+sentinel_tilt:0
+sentinel_running_scripts:0
+sentinel_scripts_queue_length:0
+sentinel_simulate_failure_flags:0
+<span class="token comment" spellcheck="true"># 0号主机名称为exp-blog.com，地址为127.0.0.1:6379，共有三台从机，三台哨兵机</span>
+master0:name<span class="token operator">=</span>exp-blog.com,status<span class="token operator">=</span>ok,address<span class="token operator">=</span>127.0.0.1:6379,slaves<span class="token operator">=</span>3,sentinels<span class="token operator">=</span>3<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>现在尝试终止Redis主机进程（6379端口节点）来模拟主机下线：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/             <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6379        <span class="token comment" spellcheck="true"># 连接到Redis主机</span>
+127.0.0.1:6379<span class="token operator">></span> <span class="token function">shutdown</span>                <span class="token comment" spellcheck="true"># 终止Redis服务</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>然后连接到任意一台哨兵机，查看当前的监控信息：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/             <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 26380       <span class="token comment" spellcheck="true"># 连接到哨兵机26380</span>
+127.0.0.1:26380<span class="token operator">></span> info sentinel          <span class="token comment" spellcheck="true"># 查看监控信息</span>
+
+<span class="token comment" spellcheck="true"># 返回监控信息</span>
+sentinel_masters:1
+sentinel_tilt:0
+sentinel_running_scripts:0
+sentinel_scripts_queue_length:0
+sentinel_simulate_failure_flags:0
+master0:name<span class="token operator">=</span>exp-blog.com,status<span class="token operator">=</span>ok,address<span class="token operator">=</span>127.0.0.1:6382,slaves<span class="token operator">=</span>3,sentinels<span class="token operator">=</span>3  <span class="token comment" spellcheck="true"># 主机地址发生变化了</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>不难发现主机变成了<code>127.0.0.1:6382</code>，登陆这台主机查看主从信息：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/             <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6382        <span class="token comment" spellcheck="true"># 连接到Redis主机</span>
+127.0.0.1:6382<span class="token operator">></span> info replication        <span class="token comment" spellcheck="true"># 查看主从信息</span>
+
+<span class="token comment" spellcheck="true"># 返回主从信息</span>
+role:master
+connected_slaves:2      <span class="token comment" spellcheck="true"># 这台主机下有2台从机</span>
+slave0:ip<span class="token operator">=</span>127.0.0.1,port<span class="token operator">=</span>6381,state<span class="token operator">=</span>online,offset<span class="token operator">=</span>254791,lag<span class="token operator">=</span>1  <span class="token comment" spellcheck="true"># 0号从机是 127.0.0.1:6381</span>
+slave1:ip<span class="token operator">=</span>127.0.0.1,port<span class="token operator">=</span>6380,state<span class="token operator">=</span>online,offset<span class="token operator">=</span>254791,lag<span class="token operator">=</span>1  <span class="token comment" spellcheck="true"># 1号从机是 127.0.0.1:6380</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>由此可知，当原主机6379下线后，原从机6382被哨兵系统提升为新的主机，而其他的两台从机6380和6381变成新主机6382的从机。此时集群系统变成一主两从。</p>
+<p>现在重新启动6379机器：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/           <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis-6379.conf     <span class="token comment" spellcheck="true"># 启动Redis机器</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>再登陆新主机127.0.0.1:6382查看主从信息：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-ms/src/             <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6382        <span class="token comment" spellcheck="true"># 连接到Redis主机</span>
+127.0.0.1:6382<span class="token operator">></span> info replication        <span class="token comment" spellcheck="true"># 查看主从信息</span>
+
+<span class="token comment" spellcheck="true"># 返回主从信息</span>
+role:master
+connected_slaves:3      <span class="token comment" spellcheck="true"># 这台主机下变成有3台从机</span>
+slave0:ip<span class="token operator">=</span>127.0.0.1,port<span class="token operator">=</span>6381,state<span class="token operator">=</span>online,offset<span class="token operator">=</span>254791,lag<span class="token operator">=</span>1  <span class="token comment" spellcheck="true"># 0号从机是 127.0.0.1:6381</span>
+slave1:ip<span class="token operator">=</span>127.0.0.1,port<span class="token operator">=</span>6380,state<span class="token operator">=</span>online,offset<span class="token operator">=</span>254791,lag<span class="token operator">=</span>1  <span class="token comment" spellcheck="true"># 1号从机是 127.0.0.1:6380</span>
+slave2:ip<span class="token operator">=</span>127.0.0.1,port<span class="token operator">=</span>6379,state<span class="token operator">=</span>online,offset<span class="token operator">=</span>365581,lag<span class="token operator">=</span>1  <span class="token comment" spellcheck="true"># 新挂接的2号从机是 127.0.0.1:6379</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>由此可知，当6379机器重新上线后，并不会恢复原主机的身份，而是被哨兵系统挂接到新主机6382下，成为其从机。此时集群系统重新变成一主三从。</p>
+<p><font color="red"><strong>至此Redis哨兵模式部署完成。</strong></font></p>
+<p>为了开始下一阶段部署，现在先停止前面部署的所有Redis进程：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">pkill</span> redis<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<h3 id="6-4-附：哨兵模式一键启动-停止-重启脚本"><a href="#6-4-附：哨兵模式一键启动-停止-重启脚本" class="headerlink" title="6.4. 附：哨兵模式一键启动/停止/重启脚本"></a>6.4. 附：哨兵模式一键启动/停止/重启脚本</h3><blockquote>
+<p>● 脚本下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5hLLA40">https://share.weiyun.com/5hLLA40</a> 密码：qiwc5g ●</p>
+</blockquote>
+<p>此脚本是根据上文的部署方式和位置编写的，<font color="red">仅适用于Redis节点均在同一台机器的场景</font>。</p>
+<p>若要移植到其他地方使用，需要根据实际情况修改。</p>
+<p>脚本内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
+<span class="token comment" spellcheck="true"># 根据主从/哨兵模式的部署目录对应修改</span>
+<span class="token function">cd</span> /usr/local/redis-ms/src/
+
+<span class="token comment" spellcheck="true"># 启动函数</span>
+start<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+  ./redis-server <span class="token punctuation">..</span>/redis-6379.conf  <span class="token operator">&amp;</span>
+  ./redis-server <span class="token punctuation">..</span>/redis-6380.conf  <span class="token operator">&amp;</span>
+  ./redis-server <span class="token punctuation">..</span>/redis-6381.conf  <span class="token operator">&amp;</span>
+  ./redis-server <span class="token punctuation">..</span>/redis-6382.conf  <span class="token operator">&amp;</span>
+  ./redis-sentinel <span class="token punctuation">..</span>/sentinel-26380.conf  <span class="token operator">&amp;</span>
+  ./redis-sentinel <span class="token punctuation">..</span>/sentinel-26381.conf  <span class="token operator">&amp;</span>
+  ./redis-sentinel <span class="token punctuation">..</span>/sentinel-26382.conf  <span class="token operator">&amp;</span>
+  <span class="token keyword">echo</span> <span class="token string">"all running"</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true"># 停止函数</span>
+stop<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+ <span class="token function">ps</span> -ef <span class="token operator">|</span> <span class="token function">grep</span> <span class="token string">"redis"</span> <span class="token operator">|</span> <span class="token function">grep</span> -v <span class="token string">"grep"</span> <span class="token operator">|</span><span class="token function">awk</span> <span class="token string">'{print <span class="token variable">$2</span>}'</span><span class="token operator">|</span> <span class="token keyword">while</span> <span class="token function">read</span> pid 
+ <span class="token keyword">do</span>
+    C_PID<span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">ps</span> --no-heading $pid <span class="token operator">|</span> <span class="token function">wc</span> -l<span class="token variable">)</span></span>
+    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token variable">$C_PID</span> <span class="token operator">==</span> <span class="token string">"1"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+        <span class="token function">kill</span> -9 <span class="token variable">$pid</span>
+        <span class="token keyword">echo</span> <span class="token string">"PID=<span class="token variable">$pid</span> is dead"</span>
+    <span class="token keyword">else</span>
+        <span class="token keyword">echo</span> <span class="token string">"PID=<span class="token variable">$pid</span> not exists"</span>
+    <span class="token keyword">fi</span>
+ <span class="token keyword">done</span>
+ <span class="token keyword">echo</span> <span class="token string">"all dead"</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true"># 脚本入口参数 start|stop|restart</span>
+<span class="token keyword">case</span> <span class="token string">"<span class="token variable">$1</span>"</span> <span class="token keyword">in</span>
+start<span class="token punctuation">)</span>
+start
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+stop<span class="token punctuation">)</span>
+stop
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+restart<span class="token punctuation">)</span>
+stop
+start
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+*<span class="token punctuation">)</span>
+<span class="token function">printf</span> <span class="token string">'Usage: %s {start|stop|restart}\n'</span><span class="token string">"<span class="token variable">$prog</span>"</span>
+<span class="token keyword">exit</span> 1
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+esac<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这是shell脚本，保存为<code>redis-mss.sh</code>（文件名任意）即可执行（若无法执行可能是换行符非Linux格式的问题，可尝试通过<code>dos2unix</code>命令修正换行符）。</p>
+<p>使用方式如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">sh redis-mss.sh start    <span class="token comment" spellcheck="true"># 启动</span>
+sh redis-mss.sh stop     <span class="token comment" spellcheck="true"># 停止</span>
+sh redis-mss.sh restart  <span class="token comment" spellcheck="true"># 重启</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h2 id="7-集群模式"><a href="#7-集群模式" class="headerlink" title="7. 集群模式"></a>7. 集群模式</h2><h3 id="7-1-简介"><a href="#7-1-简介" class="headerlink" title="7.1. 简介"></a>7.1. 简介</h3><p>Redis在<strong>3.0版本后</strong>开始支持<strong>集群模式（Redis Cluster）</strong>，目前<em>官方一直都在维护中，具有代表性，建议优先使用</em>。</p>
+<p>Redis Cluster是一种服务器Sharding技术，只要将查询请求发送到Redis Cluster中的任意节点，接收到请求的节点会就将查询请求发送到正确的节点上执行：</p>
+<p>当Redis客户端操作的key恰好在所查询的Redis节点上时，就像操作Redis单例一样。</p>
+<p>当客户端操作的key没有分配到所查询的Redis节点上时，Redis会返回转向指令，指向正确的Redis节点，这<strong>类似于浏览器页面的302 重定向跳转</strong>。</p>
+<p>Redis Cluster并没有使用一致性Hash，而是采用slot（槽）的概念，一共分成16384个槽。Redis Cluster要保证16384个槽对应的Redis节点都正常工作，否则一旦某个Redis节点发生故障，那它负责的slots也就失效，整个集群将不能工作。</p>
+<p>为了增加集群的高可用性，官方推荐的方案是将Redis节点配置成主从结构，即一个主节点，挂N个从节点。这时，如果主节点失效，Redis Cluster会根据选举算法在从节点中选择一个上升为主节点，整个集群继续对外提供服务。</p>
+<p>Redis Cluster的架构模式如下图：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/redis-bu-shu-bi-ji/03.jpg"></p>
+<p>上图描述的是六个redis实例构成的集群（<strong>三主三从</strong>），其中：</p>
+<ul>
+<li>6379端口为客户端通讯端口</li>
+<li>16379端口为集群总线端口</li>
+<li>集群内部划分为16384个数据分槽，分布在三个主节点中</li>
+<li>从节点没有分槽，不会参与集群投票，也不会提供数据读取服务，仅作为主节点的备份</li>
+<li>三个主节点中平均分布着16384数据分槽的三分之一，每个节点中不会存在重复数据，仅仅使用自己的从机帮忙冗余</li>
+</ul>
+<p>Redis Cluster具有以下<strong>优点</strong>：</p>
+<ul>
+<li>无中心架构，支持动态扩容，对业务透明</li>
+<li>具备Sentinel的监控和自动故障迁移能力</li>
+<li>高性能，客户端直连Redis服务，免去了Proxy代理的损耗</li>
+<li><del>客户端不需要连接集群所有节点，连接集群中任何一个可用节点即可</del>（实际上是必须连接整个集群的，避免单点故障导致客户端不可用）</li>
+</ul>
+<p>Redis Cluster同时也具有以下<strong>缺点</strong>：</p>
+<ul>
+<li>部署和运维复杂</li>
+<li>数据迁移需要人工干预</li>
+<li>只能使用0号数据库</li>
+<li>不支持批量操作</li>
+<li>分布式逻辑和存储模块耦合</li>
+</ul>
+<h3 id="7-2-部署"><a href="#7-2-部署" class="headerlink" title="7.2. 部署"></a>7.2. 部署</h3><p>下面演示如何部署<strong>集群模式</strong>。</p>
+<p>官方推荐<strong>Redis Cluster</strong>至少需要六个节点，即<strong>三主三从</strong>。</p>
+<p>这里准备六个Redis节点，同时为了区分主从/哨兵模式的部署位置，顺便拷贝一下Redis集群节点的目录（以节点端口号区分）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">mkdir</span> /usr/local/redis-cluster                                          <span class="token comment" spellcheck="true"># 创建Redis集群目录</span>
+<span class="token function">cp</span> /usr/local/redis-4.0.10/src/redis-trib.rb /usr/local/redis-cluster/  <span class="token comment" spellcheck="true"># 集群构建脚本</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6390       <span class="token comment" spellcheck="true"># Redis集群节点目录</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6391       <span class="token comment" spellcheck="true"># Redis集群节点目录</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6392       <span class="token comment" spellcheck="true"># Redis集群节点目录</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6393       <span class="token comment" spellcheck="true"># Redis集群节点目录</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6394       <span class="token comment" spellcheck="true"># Redis集群节点目录</span>
+<span class="token function">cp</span> -r /usr/local/redis-4.0.10 /usr/local/redis-cluster/redis-6395       <span class="token comment" spellcheck="true"># Redis集群节点目录</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>下文会基于<code>/usr/local/redis-cluster/redis-xxxx</code>目录部署集群模式。</p>
+</blockquote>
+<p>然后配置这六个Redis节点的配置文件，其配置基本相同（<strong>主从无需配置，在后面初次构建集群时会自动分配；尔后若添加新节点，可人工指定是主节点还是从节点</strong>）：</p>
+<table>
+<thead>
+<tr>
+<th align="center">角色</th>
+<th align="center">配置文件</th>
+<th align="center">服务端口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6390</strong>/redis.conf</td>
+<td align="center">6390</td>
+</tr>
+<tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6391</strong>/redis.conf</td>
+<td align="center">6391</td>
+</tr>
+<tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6392</strong>/redis.conf</td>
+<td align="center">6392</td>
+</tr>
+<tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6393</strong>/redis.conf</td>
+<td align="center">6393</td>
+</tr>
+<tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6394</strong>/redis.conf</td>
+<td align="center">6394</td>
+</tr>
+<tr>
+<td align="center">集群节点</td>
+<td align="center">/usr/local/redis-cluster/<strong>redis-6395</strong>/redis.conf</td>
+<td align="center">6395</td>
+</tr>
+</tbody></table>
+<p>配置文件<code>/usr/local/redis-cluster/redis-639x/redis.conf</code>的内容如下（仅端口号不同）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">bind 127.0.0.1             <span class="token comment" spellcheck="true"># 正式部署请设为合适的IP</span>
+port 639x
+daemonize <span class="token function">yes</span>
+pidfile /var/run/redis_639x.pid
+<span class="token function">dir</span> /tmp/redis-cluster      <span class="token comment" spellcheck="true"># Redis的工作目录（若不存在需手建否则无法启动），logfile与dbfilename受其影响</span>
+logfile <span class="token string">"639x.log"</span>          <span class="token comment" spellcheck="true"># Redis日志名称（默认不配置，表示输出到stdout），正式部署请设置为合适的名称</span>
+dbfilename dump-639x.rdb    <span class="token comment" spellcheck="true"># Redis数据持久化时的存储位置，正式部署请设置为合适的名称</span>
+cluster-enabled <span class="token function">yes</span>                  <span class="token comment" spellcheck="true"># 启用集群模式</span>
+cluster-config-file nodes-639x.conf  <span class="token comment" spellcheck="true"># 集群节点的配置文件，由集群创建，但若同一台主机上的名称需唯一</span>
+cluster-node-timeout 15000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>● 集群模式配置redis-639x.conf下载：链接：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5YJ5V6S">https://share.weiyun.com/5YJ5V6S</a> 密码：2fha9v ●</p>
+</blockquote>
+<p>新建上面配置的Redis集群工作目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">mkdir</span> /tmp/redis-cluster<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后使用redis-server命令启动六个Redis节点：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-cluster/redis-6390/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6390节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span>
+
+<span class="token function">cd</span> /usr/local/redis-cluster/redis-6391/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6391节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span>
+
+<span class="token function">cd</span> /usr/local/redis-cluster/redis-6392/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6392节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span>
+
+<span class="token function">cd</span> /usr/local/redis-cluster/redis-6393/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6393节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span>
+
+<span class="token function">cd</span> /usr/local/redis-cluster/redis-6394/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6394节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span>
+
+<span class="token function">cd</span> /usr/local/redis-cluster/redis-6395/src/   <span class="token comment" spellcheck="true"># 切换到Redis-6395节点的启动脚本目录</span>
+./redis-server <span class="token punctuation">..</span>/redis.conf                  <span class="token comment" spellcheck="true"># 启动Redis节点</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>先通过<code>ps -ef|grep redis</code>命令可查看六个节点进程是否正常启动：</p>
+<pre class="line-numbers language-text"><code class="language-text">root      20305      1  0 01:41 ?        00:00:00 ./redis-server 127.0.0.1:6390 [cluster]
+root      20320      1  0 01:43 ?        00:00:00 ./redis-server 127.0.0.1:6391 [cluster]
+root      20325      1  0 01:43 ?        00:00:00 ./redis-server 127.0.0.1:6392 [cluster]
+root      20330      1  0 01:43 ?        00:00:00 ./redis-server 127.0.0.1:6393 \[cluster]
+root      20335      1  0 01:43 ?        00:00:00 ./redis-server 127.0.0.1:6394 [cluster]
+root      20340      1  0 01:43 ?        00:00:00 ./redis-server 127.0.0.1:6395 [cluster]<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>然后使用Redis官方提供的工具redis-trib.rb（<font color="red">注意：这个是ruby脚本，需要安装相关支持库，否则无法运行</font>）把这6个节点组建成集群（<font color="red">注意：若集群节点分布在多台不同的机器上，只需其中一个机器执行这条命令即可，但要包含所有机器的集群节点</font>）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-cluster/         <span class="token comment" spellcheck="true"># 切换到集群构建脚本目录</span>
+./redis-trib.rb create --replicas 1 127.0.0.1:6390 127.0.0.1:6391 127.0.0.1:6392 127.0.0.1:6393 127.0.0.1:6394 127.0.0.1:6395<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<blockquote>
+<p>若以后机器IP发生变更，需要重新执行此命令重建集群（重建集群需要先停止集群中所有节点进程，然后删除原集群中所有节点的node.conf文件，最后按照上文步骤构建集群即可）。</p>
+</blockquote>
+<p>此时Redis会返回正在构建的集群信息，返回的信息<strong>大概意思</strong>是“正在把slots槽位分配到6个节点的集群，其中6390、6391、6392是主节点，6394是6390的从节点，6395是6391的从节点，6393是6392的从节点”。</p>
+<p><strong>这里的主从分配是自动的</strong>，若确认无误则输入yes：</p>
+<blockquote>
+<p>&gt;&gt;&gt; Creating cluster<br>&gt;&gt;&gt; Performing hash slots allocation on <font color="red">6 nodes</font>…<br>Using 3 masters:　　　　　<font color="green"># 三主</font><br><font color="red">127.0.0.1:6390<br>127.0.0.1:6391<br>127.0.0.1:6392</font><br><font color="blue">Adding replica 127.0.0.1:6394 to 127.0.0.1:6390</font>　　　　<font color="green"># 三从</font><br><font color="blue">Adding replica 127.0.0.1:6395 to 127.0.0.1:6391<br>Adding replica 127.0.0.1:6393 to 127.0.0.1:6392</font><br>&gt;&gt;&gt; Trying to optimize slaves allocation for anti-affinity<br>[WARNING] Some slaves are in the same host as their master<br>M: ac2520bab97d151897afb5e6f3ca60a673010227 127.0.0.1:6390<br>   slots:0-5460 (5461 slots) master<br>M: 3768ff79e3e58a0ee9c1fef1ab04e7e395196fa8 127.0.0.1:6391<br>   slots:5461-10922 (5462 slots) master<br>M: ac19a87740dc0f0559f10cd1eae617cfcd51b04a 127.0.0.1:6392<br>   slots:10923-16383 (5461 slots) master<br>S: d93d05facb7db5c223d0959a0e58d232334057e4 127.0.0.1:6393<br>   replicates 3768ff79e3e58a0ee9c1fef1ab04e7e395196fa8<br>S: 69546e0a773b6548a37c5d55329eac575c5d7cca 127.0.0.1:6394<br>   replicates ac19a87740dc0f0559f10cd1eae617cfcd51b04a<br>S: ab7405fc14dbc4e883644bccc6d8602992780b44 127.0.0.1:6395<br>   replicates ac2520bab97d151897afb5e6f3ca60a673010227<br><font color="red">Can I set the above configuration? (type "yes" to accept):</font> yes　　　　<font color="green"># 若确认无误则输入yes</font></p>
+</blockquote>
+<p>若构建集群成功，则会返回集群内这6个节点的信息：</p>
+<blockquote>
+<p>&gt;&gt;&gt; Nodes configuration updated<br>&gt;&gt;&gt; Assign a different config epoch to each node<br>&gt;&gt;&gt; Sending CLUSTER MEET messages to join the cluster<br>Waiting for the cluster to join….<br>&gt;&gt;&gt; Performing Cluster Check (using node 127.0.0.1:6390)<br>M: ac2520bab97d151897afb5e6f3ca60a673010227 127.0.0.1:6390<br>   slots:0-5460 (5461 slots) master<br>   1 additional replica(s)<br>M: 3768ff79e3e58a0ee9c1fef1ab04e7e395196fa8 127.0.0.1:6391<br>   slots:5461-10922 (5462 slots) master<br>   1 additional replica(s)<br>S: 69546e0a773b6548a37c5d55329eac575c5d7cca 127.0.0.1:6394<br>   slots: (0 slots) slave<br>   replicates ac19a87740dc0f0559f10cd1eae617cfcd51b04a<br>M: ac19a87740dc0f0559f10cd1eae617cfcd51b04a 127.0.0.1:6392<br>   slots:10923-16383 (5461 slots) master<br>   1 additional replica(s)<br>S: ab7405fc14dbc4e883644bccc6d8602992780b44 127.0.0.1:6395<br>   slots: (0 slots) slave<br>   replicates ac2520bab97d151897afb5e6f3ca60a673010227<br>S: d93d05facb7db5c223d0959a0e58d232334057e4 127.0.0.1:6393<br>   slots: (0 slots) slave<br>   replicates 3768ff79e3e58a0ee9c1fef1ab04e7e395196fa8<br>[OK] All nodes agree about slots configuration.<br>&gt;&gt;&gt; Check for open slots…<br>&gt;&gt;&gt; Check slots coverage…<br><font color="red">[OK] All 16384 slots covered.</font></p>
+</blockquote>
+<h3 id="7-3-测试"><a href="#7-3-测试" class="headerlink" title="7.3. 测试"></a>7.3. 测试</h3><p>现在测试Redis Cluster是否能正常工作。</p>
+<p>通过Redis测试客户端命令<code>redis-cli</code>连接到集群任意一个节点：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-4.0.10/src/           <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -c -h 127.0.0.1 -p 6390       <span class="token comment" spellcheck="true"># 以集群方式连接到Redis-6390节点</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>这里需要注意，与前面单机/主从/哨兵模式不同的是，客户端命令<code>redis-cli</code>需要增加一个<code>-c</code>参数，表示是连接到集群，这样客户端的读写行为才是在整个集群中可见的。</p>
+<p>若不加<code>-c</code>参数虽然也可连接，但是仅仅是连接到当前的节点，是无法进行数据读写的（除非所读写的数据的键值，经过Hash计算得到的slot槽号，刚好在这个节点里面）。</p>
+<p>现在在6390节点执行get命令，获取键名为site的数据：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6390<span class="token operator">></span> get site
+<span class="token punctuation">(</span>nil<span class="token punctuation">)</span>                  <span class="token comment" spellcheck="true"># 由于是新部署的Redis集群，该键值必定不存在</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>然后在6390节点<strong>写入数据</strong>（执行set命令，为键site设置数据）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6390<span class="token operator">></span> <span class="token keyword">set</span> site http://exp-blog.com<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>再通过Redis测试客户端命令<code>redis-cli</code>连接到集群另一个节点：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-4.0.10/src/           <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -c -h 127.0.0.1 -p 6395       <span class="token comment" spellcheck="true"># 以集群方式连接到Redis-6395节点</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>在6395节点执行get命令，获取键名为site的数据（经过集群节点转发请求，可以取到数据）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">127.0.0.1:6395<span class="token operator">></span> get site
+<span class="token string">"http://exp-blog.com"</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>现在尝试一下<strong>不以集群方式连接</strong>到节点6395，会发生什么：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> /usr/local/redis-4.0.10/src/               <span class="token comment" spellcheck="true"># 切换到启动脚本目录</span>
+./redis-cli -h 127.0.0.1 -p 6395              <span class="token comment" spellcheck="true"># 以单点方式连接到Redis-6395节点（无-c参数）</span>
+
+127.0.0.1:6395<span class="token operator">></span> get site                      <span class="token comment" spellcheck="true"># 获取键值为site的数据</span>
+<span class="token punctuation">(</span>error<span class="token punctuation">)</span> MOVED 9421 127.0.0.1:6392             <span class="token comment" spellcheck="true"># 报错：该数据在6392节点的9421槽位</span>
+
+127.0.0.1:6395<span class="token operator">></span> <span class="token keyword">set</span> site http://exp-blog.com  <span class="token comment" spellcheck="true"># 设置键为site的值</span>
+<span class="token punctuation">(</span>error<span class="token punctuation">)</span> MOVED 9421 127.0.0.1:6392             <span class="token comment" spellcheck="true"># 报错：该键应该设置到6392节点的9421槽位</span>
+
+<span class="token comment" spellcheck="true"># 有些版本的报错信息是这样的，意思是相同的：</span>
+<span class="token comment" spellcheck="true"># -> Redirected to slot [9421] located at 127.0.0.1:6392</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>之所以会发生这种情况，其实最开始的Redis Cluster架构介绍的时候就已经解释了原因了：</p>
+<p>Redis Cluster没有使用一致性Hash，而是采用slot（槽）的概念，一共分成16384个槽。在构建集群时，这些槽会不重复地平均被分配到集群中的主节点。</p>
+<p>在读写数据时，Redis Cluster会先计算该数据的键值的slot号，然后再把读写请求分配到该slot号所属的Redis节点。</p>
+<p>而当不以集群方式连接到集群节点时，在计算slot号后，读写请求的分配工作却无法执行，就会出现上述报错。</p>
+<h3 id="7-4-集群的关闭-重启"><a href="#7-4-集群的关闭-重启" class="headerlink" title="7.4. 集群的关闭/重启"></a>7.4. 集群的关闭/重启</h3><p>Redis Cluster的官方文档并没有提供整个集群的关闭与重启的方法。推测可能是由于集群所有节点同时挂掉的可能性不高，毕竟即使偶尔集群中某个节点挂掉了，待其重启后又会自动重新加入集群，并不会带来太大影响。</p>
+<p>但是可能性不高并不代表不会发生，如何关闭/重启整个集群的方式还是需要知道的。</p>
+<p><strong>集群的关闭</strong>，执行这个命令即可（如果是部署到多台IP机器，需要登陆到每一台机器执行）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">pkill</span> redis        <span class="token comment" spellcheck="true"># 是的，直接杀掉集群的全部节点进程就可以了</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><strong>集群的重启</strong>，只需要重新启动原集群中每一个节点就可以了，集群会自动恢复到关闭之前的状态（前提是不能删除node-*.conf、*.aof、*.rdb文件，否则会造成集群数据丢失）。</p>
+<p><font color="red"><strong>至此Redis Cluster集群模式部署完成。</strong></font></p>
+<h3 id="7-5-附：集群模式一键启动-停止-重启脚本"><a href="#7-5-附：集群模式一键启动-停止-重启脚本" class="headerlink" title="7.5. 附：集群模式一键启动/停止/重启脚本"></a>7.5. 附：集群模式一键启动/停止/重启脚本</h3><blockquote>
+<p>● 脚本下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5Q9lCkE">https://share.weiyun.com/5Q9lCkE</a> 密码：aby4vq ●</p>
+</blockquote>
+<p>此脚本是根据上文的部署方式和位置编写的，<font color="red">仅适用于Redis节点均在同一台机器的场景</font>。</p>
+<p>若要移植到其他地方使用，需要根据实际情况修改。</p>
+<p>脚本内容如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token shebang important">#!/bin/bash</span>
+<span class="token comment" spellcheck="true"># 根据主从/哨兵模式的部署目录对应修改</span>
+<span class="token function">export</span> cluster_path<span class="token operator">=</span>/usr/local/redis-cluster
+
+<span class="token comment" spellcheck="true"># 启动函数</span>
+start<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+  <span class="token variable">${cluster_path}</span>/redis-6390/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6390/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token variable">${cluster_path}</span>/redis-6391/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6391/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token variable">${cluster_path}</span>/redis-6392/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6392/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token variable">${cluster_path}</span>/redis-6393/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6393/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token variable">${cluster_path}</span>/redis-6394/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6394/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token variable">${cluster_path}</span>/redis-6395/src/redis-server <span class="token variable">${cluster_path}</span>/redis-6395/redis.conf  <span class="token operator">&amp;</span>
+  <span class="token keyword">echo</span> <span class="token string">"all running"</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true"># 停止函数</span>
+stop<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+ <span class="token function">ps</span> -ef <span class="token operator">|</span> <span class="token function">grep</span> <span class="token string">"redis"</span> <span class="token operator">|</span> <span class="token function">grep</span> -v <span class="token string">"grep"</span> <span class="token operator">|</span><span class="token function">awk</span> <span class="token string">'{print <span class="token variable">$2</span>}'</span><span class="token operator">|</span> <span class="token keyword">while</span> <span class="token function">read</span> pid 
+ <span class="token keyword">do</span>
+    C_PID<span class="token operator">=</span><span class="token variable"><span class="token variable">$(</span><span class="token function">ps</span> --no-heading $pid <span class="token operator">|</span> <span class="token function">wc</span> -l<span class="token variable">)</span></span>
+    <span class="token keyword">if</span> <span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token variable">$C_PID</span> <span class="token operator">==</span> <span class="token string">"1"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span> <span class="token keyword">then</span>
+        <span class="token function">kill</span> -9 <span class="token variable">$pid</span>
+        <span class="token keyword">echo</span> <span class="token string">"PID=<span class="token variable">$pid</span> is dead"</span>
+    <span class="token keyword">else</span>
+        <span class="token keyword">echo</span> <span class="token string">"PID=<span class="token variable">$pid</span> not exists"</span>
+    <span class="token keyword">fi</span>
+ <span class="token keyword">done</span>
+ <span class="token keyword">echo</span> <span class="token string">"all dead"</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true"># 脚本入口参数 start|stop|restart</span>
+<span class="token keyword">case</span> <span class="token string">"<span class="token variable">$1</span>"</span> <span class="token keyword">in</span>
+start<span class="token punctuation">)</span>
+start
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+stop<span class="token punctuation">)</span>
+stop
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+restart<span class="token punctuation">)</span>
+stop
+start
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+*<span class="token punctuation">)</span>
+<span class="token function">printf</span> <span class="token string">'Usage: %s {start|stop|restart}\n'</span><span class="token string">"<span class="token variable">$prog</span>"</span>
+<span class="token keyword">exit</span> 1
+<span class="token punctuation">;</span><span class="token punctuation">;</span>
+esac<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这是shell脚本，保存为<code>redis-cluster.sh</code>（文件名任意）即可执行（若无法执行可能是换行符问题，可尝试通过<code>dos2unix</code>命令修正换行符）。</p>
+<p>使用方式如下：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">sh redis-cluster.sh start    <span class="token comment" spellcheck="true"># 启动</span>
+sh redis-cluster.sh stop     <span class="token comment" spellcheck="true"># 停止</span>
+sh redis-cluster.sh restart  <span class="token comment" spellcheck="true"># 重启</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h2 id="8-附：Redis核心配置文件汉化版注释"><a href="#8-附：Redis核心配置文件汉化版注释" class="headerlink" title="8. 附：Redis核心配置文件汉化版注释"></a>8. 附：Redis核心配置文件汉化版注释</h2><h3 id="8-1-服务配置redis-conf"><a href="#8-1-服务配置redis-conf" class="headerlink" title="8.1. 服务配置redis.conf"></a>8.1. 服务配置redis.conf</h3><blockquote>
+<p>● 汉化配置文件redis-chs.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/57e0NrS">https://share.weiyun.com/57e0NrS</a> 密码：m48s6g ●</p>
+</blockquote>
+<h3 id="8-2-哨兵配置sentinel-conf"><a href="#8-2-哨兵配置sentinel-conf" class="headerlink" title="8.2. 哨兵配置sentinel.conf"></a>8.2. 哨兵配置sentinel.conf</h3><blockquote>
+<p>● 汉化配置文件sentinel-chs.conf下载：<a target="_blank" rel="noopener" href="https://share.weiyun.com/5eFlsU6">https://share.weiyun.com/5eFlsU6</a> 密码：4vr68i ●</p>
+</blockquote>
+<h2 id="9-附：Jedis客户端封装"><a href="#9-附：Jedis客户端封装" class="headerlink" title="9. 附：Jedis客户端封装"></a>9. 附：Jedis客户端封装</h2><p>官方提供的Jedis的POM如下：</p>
+<pre class="line-numbers language-xml"><code class="language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dependency</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>groupId</span><span class="token punctuation">></span></span>redis.clients<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>groupId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>artifactId</span><span class="token punctuation">></span></span>jedis<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>artifactId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>version</span><span class="token punctuation">></span></span>2.9.0<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>version</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dependency</span><span class="token punctuation">></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>Jedis是在Java中比较强大的Redis客户端连接工具，暴露了很多Redis的API接口，能够很灵活地操作Redis。但是也正由于暴露了太多Redis的连接细节、过份灵活，在生产环境中使用并不方便。</p>
+<p>为了解决这些缺点，使之更易于使用，我在2.9.0版本之上做了封装，其主要特点有：</p>
+<ul>
+<li>屏蔽Jedis与JedisCluster的连接细节和差异，统一封装成RedisClient类，并内置连接池</li>
+<li>统一Jedis与JedisCluster连接的配置项，封装成RedisBean类，主要供RedisClient使用</li>
+<li>屏蔽byte[]数据类型，所有实现了序列化接口的对象均可直接在Redis进行读写</li>
+<li>保留String数据类型（并不会序列化成byte[]，目的是保留与其他程序交互数据的方式）</li>
+<li>把Redis的Map封装成RedisMap&lt;T&gt;类（key强制为String），暴露API模仿Java的Map</li>
+<li>把Redis的Set封装成RedisSet&lt;T&gt;类，暴露API模仿Java的Set</li>
+<li>把Redis的List封装成RedisList&lt;T&gt;类，暴露API模仿Java的List</li>
+<li>把Redis的单键值对封装成RedisObj&lt;T&gt;类</li>
+</ul>
+<p>下面是各个场景的使用样例演示（源码见<a target="_blank" rel="noopener" href="https://github.com/EXP-Codes/exp-libs-refactor/tree/master/exp-libs-db/src/main/java/exp/libs/db/redis">Github</a>）：</p>
+<pre class="line-numbers language-java"><code class="language-java"><span class="token keyword">import</span> exp<span class="token punctuation">.</span>libs<span class="token punctuation">.</span>warp<span class="token punctuation">.</span>db<span class="token punctuation">.</span>redis<span class="token punctuation">.</span>RedisClient<span class="token punctuation">;</span>
+<span class="token keyword">import</span> exp<span class="token punctuation">.</span>libs<span class="token punctuation">.</span>warp<span class="token punctuation">.</span>db<span class="token punctuation">.</span>redis<span class="token punctuation">.</span>bean<span class="token punctuation">.</span>RedisList<span class="token punctuation">;</span>
+<span class="token keyword">import</span> exp<span class="token punctuation">.</span>libs<span class="token punctuation">.</span>warp<span class="token punctuation">.</span>db<span class="token punctuation">.</span>redis<span class="token punctuation">.</span>bean<span class="token punctuation">.</span>RedisMap<span class="token punctuation">;</span>
+<span class="token keyword">import</span> exp<span class="token punctuation">.</span>libs<span class="token punctuation">.</span>warp<span class="token punctuation">.</span>db<span class="token punctuation">.</span>redis<span class="token punctuation">.</span>bean<span class="token punctuation">.</span>RedisObj<span class="token punctuation">;</span>
+<span class="token keyword">import</span> exp<span class="token punctuation">.</span>libs<span class="token punctuation">.</span>warp<span class="token punctuation">.</span>db<span class="token punctuation">.</span>redis<span class="token punctuation">.</span>bean<span class="token punctuation">.</span>RedisSet<span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/**
+ * &lt;PRE>
+ * RedisClient测试/场景演示.
+ * &lt;/PRE>
+ * &lt;B>PROJECT : &lt;/B> exp-libs
+ * &lt;B>SUPPORT : &lt;/B> &lt;a href="http://www.exp-blog.com" target="_blank">www.exp-blog.com&lt;/a> 
+ * @version   2018-07-31
+ * @author    EXP: 272629724@qq.com
+ * @since     jdk版本：jdk1.6
+ */</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">TestRedisClient</span> <span class="token punctuation">{</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+
+        <span class="token comment" spellcheck="true">/*********************** Redis连接样例 ***********************/</span>
+
+        <span class="token comment" spellcheck="true">// 场景1  -  Redis 单机模式</span>
+        <span class="token comment" spellcheck="true">// 127.0.0.1:6379</span>
+        RedisClient redis <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisClient</span><span class="token punctuation">(</span><span class="token string">"127.0.0.1"</span><span class="token punctuation">,</span> <span class="token number">6379</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">// 场景2  -  Redis 主从模式 </span>
+        <span class="token comment" spellcheck="true">// （若用于[读写]只能连接主机，若仅[读]则可连接主/从，但无论如何只能连接其中一台）</span>
+        <span class="token comment" spellcheck="true">// 主机： 127.0.0.1:6379</span>
+        <span class="token comment" spellcheck="true">// 从机： 127.0.0.1:6380, 127.0.0.1:6381, 127.0.0.1:6382</span>
+        redis <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisClient</span><span class="token punctuation">(</span><span class="token string">"127.0.0.1"</span><span class="token punctuation">,</span> <span class="token number">6379</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">// 场景3  -  Redis 哨兵模式 </span>
+        <span class="token comment" spellcheck="true">// （若用于[读写]只能连接主机，若仅[读]则可连接主/从，但无论如何只能连接其中一台，哨兵不允许连接）</span>
+        <span class="token comment" spellcheck="true">// 主机： 127.0.0.1:6379</span>
+        <span class="token comment" spellcheck="true">// 从机： 127.0.0.1:6380, 127.0.0.1:6381, 127.0.0.1:6382</span>
+        <span class="token comment" spellcheck="true">// 哨兵： 127.0.0.1:26380, 127.0.0.1:26381, 127.0.0.1:26382</span>
+        redis <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisClient</span><span class="token punctuation">(</span><span class="token string">"127.0.0.1"</span><span class="token punctuation">,</span> <span class="token number">6379</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">// 场景4  -  Redis 集群模式</span>
+        <span class="token comment" spellcheck="true">// 集群节点 （需同时连接所有节点）：</span>
+        <span class="token comment" spellcheck="true">//   127.0.0.1:6390, 127.0.0.1:6391, 127.0.0.1:6392</span>
+        <span class="token comment" spellcheck="true">//   127.0.0.1:6393, 127.0.0.1:6394, 127.0.0.1:6395</span>
+        redis <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisClient</span><span class="token punctuation">(</span>
+                <span class="token string">"127.0.0.1:6390"</span><span class="token punctuation">,</span> <span class="token string">"127.0.0.1:6391"</span><span class="token punctuation">,</span> 
+                <span class="token string">"127.0.0.1:6392"</span><span class="token punctuation">,</span> <span class="token string">"127.0.0.1:6393"</span><span class="token punctuation">,</span> 
+                <span class="token string">"127.0.0.1:6394"</span><span class="token punctuation">,</span> <span class="token string">"127.0.0.1:6395"</span>
+        <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">/*********************** Redis操作样例 ***********************/</span>
+
+        <span class="token comment" spellcheck="true">// RedisMap示例</span>
+        <span class="token keyword">final</span> String REDIS_MAP_KEY <span class="token operator">=</span> <span class="token string">"REDIS_MAP_KEY"</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 这个Map对象在Redis中的键值</span>
+        RedisMap<span class="token operator">&lt;</span>SerialObject<span class="token operator">></span> map <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisMap</span><span class="token operator">&lt;</span>SerialObject<span class="token operator">></span><span class="token punctuation">(</span>REDIS_MAP_KEY<span class="token punctuation">,</span> redis<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        map<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span><span class="token string">"site"</span><span class="token punctuation">,</span> <span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"http://exp-blog.com"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        map<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span><span class="token string">"mail"</span><span class="token punctuation">,</span> <span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span> <span class="token string">"289065406@qq.com"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>map<span class="token punctuation">.</span><span class="token function">size</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>map<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"site"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>map<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token string">"mail"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        map<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">// RedisList示例</span>
+        <span class="token keyword">final</span> String REDIS_LIST_KEY <span class="token operator">=</span> <span class="token string">"REDIS_LIST_KEY"</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 这个List对象在Redis中的键值</span>
+        RedisList<span class="token operator">&lt;</span>SerialObject<span class="token operator">></span> list <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisList</span><span class="token operator">&lt;</span>SerialObject<span class="token operator">></span><span class="token punctuation">(</span>REDIS_LIST_KEY<span class="token punctuation">,</span> redis<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        list<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token string">"EXP-LIST"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>list<span class="token punctuation">.</span><span class="token function">size</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>list<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        list<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    
+
+        <span class="token comment" spellcheck="true">// RedisSet示例</span>
+        <span class="token keyword">final</span> String REDIS_SET_KEY <span class="token operator">=</span> <span class="token string">"REDIS_SET_KEY"</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 这个Set对象在Redis中的键值</span>
+        RedisSet<span class="token operator">&lt;</span>SerialObject<span class="token operator">></span> set <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisSet</span><span class="token operator">&lt;</span>SerialObject<span class="token operator">></span><span class="token punctuation">(</span>REDIS_SET_KEY<span class="token punctuation">,</span> redis<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        set<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">,</span> <span class="token string">"http://exp-blog.com"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        set<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">5</span><span class="token punctuation">,</span> <span class="token string">"289065406@qq.com"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>set<span class="token punctuation">.</span><span class="token function">size</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>set<span class="token punctuation">.</span><span class="token function">getRandom</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        set<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">// RedisObj示例</span>
+        <span class="token keyword">final</span> String REDIS_OBJ_KEY <span class="token operator">=</span> <span class="token string">"REDIS_OBJ_KEY"</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 这个Obj对象在Redis中的键值</span>
+        RedisObj<span class="token operator">&lt;</span>SerialObject<span class="token operator">></span> obj <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">RedisObj</span><span class="token operator">&lt;</span>SerialObject<span class="token operator">></span><span class="token punctuation">(</span>REDIS_OBJ_KEY<span class="token punctuation">,</span> redis<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        obj<span class="token punctuation">.</span><span class="token function">set</span><span class="token punctuation">(</span><span class="token keyword">new</span> <span class="token class-name">SerialObject</span><span class="token punctuation">(</span><span class="token number">6</span><span class="token punctuation">,</span> <span class="token string">"EXP-OBJ"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>obj<span class="token punctuation">.</span><span class="token function">exists</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">println</span><span class="token punctuation">(</span>obj<span class="token punctuation">.</span><span class="token function">get</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        obj<span class="token punctuation">.</span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+
+        <span class="token comment" spellcheck="true">// 断开redis连接</span>
+        redis<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+
+    <span class="token comment" spellcheck="true">/**
+     * &lt;pre>
+     * 测试用的序列化对象.
+     * 必须实现java.io.Serializable接口
+     * &lt;/pre>
+     */</span>
+    <span class="token keyword">private</span> <span class="token keyword">static</span> <span class="token keyword">class</span> <span class="token class-name">SerialObject</span> <span class="token keyword">implements</span> <span class="token class-name">Serializable</span> <span class="token punctuation">{</span>
+
+        <span class="token keyword">private</span> <span class="token keyword">static</span> <span class="token keyword">final</span> <span class="token keyword">long</span> serialVersionUID <span class="token operator">=</span> <span class="token operator">-</span>6911765769239092862L<span class="token punctuation">;</span>
+
+        <span class="token keyword">private</span> <span class="token keyword">int</span> id<span class="token punctuation">;</span>
+
+        <span class="token keyword">private</span> String value<span class="token punctuation">;</span>
+
+        <span class="token keyword">private</span> <span class="token function">SerialObject</span><span class="token punctuation">(</span><span class="token keyword">int</span> id<span class="token punctuation">,</span> String value<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">this</span><span class="token punctuation">.</span>id <span class="token operator">=</span> id<span class="token punctuation">;</span>
+            <span class="token keyword">this</span><span class="token punctuation">.</span>value <span class="token operator">=</span> value<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token keyword">public</span> String <span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">return</span> id <span class="token operator">+</span> <span class="token string">":"</span> <span class="token operator">+</span> value<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+    <span class="token punctuation">}</span>
+
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="10-资源下载"><a href="#10-资源下载" class="headerlink" title="10. 资源下载"></a>10. 资源下载</h2><ul>
+<li><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10665855">本文全文下载</a></li>
+<li><a target="_blank" rel="noopener" href="https://share.weiyun.com/5EbAOfV">文中配置文件/脚本下载（密码：359wqw）</a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/db/redis-bu-shu-bi-ji/">https://exp-blog.com/db/redis-bu-shu-bi-ji/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/db/redis-bu-shu-bi-ji/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fdb%2Fredis-bu-shu-bi-ji%2F&amp;body=Redis%20%E9%83%A8%E7%BD%B2%E7%AC%94%E8%AE%B0%EF%BC%88%E5%8D%95%E6%9C%BA%20%2B%20%E4%B8%BB%E4%BB%8E%20%2B%20%E5%93%A8%E5%85%B5%20%2B%20%E9%9B%86%E7%BE%A4%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fdb%2Fredis-bu-shu-bi-ji%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fdb%2Fredis-bu-shu-bi-ji%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%AE%80%E4%BB%8B"><span class="toc-text">1. 简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%83%A8%E7%BD%B2%E5%A3%B0%E6%98%8E"><span class="toc-text">2. 部署声明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%89%8D%E7%BD%AE%E7%8E%AF%E5%A2%83%E9%83%A8%E7%BD%B2"><span class="toc-text">3. 前置环境部署</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%8D%95%E6%9C%BA%E6%A8%A1%E5%BC%8F"><span class="toc-text">4. 单机模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%AE%80%E4%BB%8B"><span class="toc-text">4.1. 简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%AE%89%E8%A3%85"><span class="toc-text">4.2. 安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E9%83%A8%E7%BD%B2"><span class="toc-text">4.3. 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E6%B5%8B%E8%AF%95"><span class="toc-text">4.4. 测试</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E4%B8%BB%E4%BB%8E%E6%A8%A1%E5%BC%8F"><span class="toc-text">5. 主从模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E7%AE%80%E4%BB%8B"><span class="toc-text">5.1. 简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E9%83%A8%E7%BD%B2"><span class="toc-text">5.2. 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E6%B5%8B%E8%AF%95"><span class="toc-text">5.3. 测试</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%93%A8%E5%85%B5%E6%A8%A1%E5%BC%8F"><span class="toc-text">6. 哨兵模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E7%AE%80%E4%BB%8B"><span class="toc-text">6.1. 简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E9%83%A8%E7%BD%B2"><span class="toc-text">6.2. 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E6%B5%8B%E8%AF%95"><span class="toc-text">6.3. 测试</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-4-%E9%99%84%EF%BC%9A%E5%93%A8%E5%85%B5%E6%A8%A1%E5%BC%8F%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8-%E5%81%9C%E6%AD%A2-%E9%87%8D%E5%90%AF%E8%84%9A%E6%9C%AC"><span class="toc-text">6.4. 附：哨兵模式一键启动&#x2F;停止&#x2F;重启脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E9%9B%86%E7%BE%A4%E6%A8%A1%E5%BC%8F"><span class="toc-text">7. 集群模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E7%AE%80%E4%BB%8B"><span class="toc-text">7.1. 简介</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E9%83%A8%E7%BD%B2"><span class="toc-text">7.2. 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E6%B5%8B%E8%AF%95"><span class="toc-text">7.3. 测试</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E9%9B%86%E7%BE%A4%E7%9A%84%E5%85%B3%E9%97%AD-%E9%87%8D%E5%90%AF"><span class="toc-text">7.4. 集群的关闭&#x2F;重启</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-5-%E9%99%84%EF%BC%9A%E9%9B%86%E7%BE%A4%E6%A8%A1%E5%BC%8F%E4%B8%80%E9%94%AE%E5%90%AF%E5%8A%A8-%E5%81%9C%E6%AD%A2-%E9%87%8D%E5%90%AF%E8%84%9A%E6%9C%AC"><span class="toc-text">7.5. 附：集群模式一键启动&#x2F;停止&#x2F;重启脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E9%99%84%EF%BC%9ARedis%E6%A0%B8%E5%BF%83%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E6%B1%89%E5%8C%96%E7%89%88%E6%B3%A8%E9%87%8A"><span class="toc-text">8. 附：Redis核心配置文件汉化版注释</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AEredis-conf"><span class="toc-text">8.1. 服务配置redis.conf</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E5%93%A8%E5%85%B5%E9%85%8D%E7%BD%AEsentinel-conf"><span class="toc-text">8.2. 哨兵配置sentinel.conf</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E9%99%84%EF%BC%9AJedis%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%B0%81%E8%A3%85"><span class="toc-text">9. 附：Jedis客户端封装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">10. 资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

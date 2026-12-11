@@ -1,0 +1,705 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>【Root-Me】 The Roman’s wheel | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">【Root-Me】 The Roman’s wheel</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/safe/ctf/rootme/programming/the-roman-s-wheel/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/CTF/">CTF</a>
+      
+    </div>
+    <h1>【Root-Me】 The Roman’s wheel</h1>
+    <p class="meta">EXP · 2019-09-22</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li>来源：<a target="_blank" rel="noopener" href="https://www.root-me.org/">Root-Me</a></li>
+<li>题型：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Programming/">Programming</a></li>
+<li>题目：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Programming/The-Roman-s-wheel-151">The Roman’s wheel</a></li>
+<li>分数：10 Points</li>
+</ul>
+<hr>
+<p>水题三连，与 <a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Programming/Go-back-to-college-147">Go back to college</a>  、<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Programming/Encoded-string">Encoded string</a> 一模一样的解题方法，只是跟 robot 的交互消息改变了而已。</p>
+<p>可以去参考 <a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Programming/Encoded-string">Encoded string</a> 的<a href="http://exp-blog.com/2019/02/08/pid-3199/">解题报告</a>，这两题的代码基本一模一样。</p>
+<p>这题不再是 Base64 解码，题目已经明确告知是 <strong>ROT13 解码</strong>。</p>
+<hr>
+<p>ROT13 是凯撒加密算法的一个特例，该算法特点如下：</p>
+<ul>
+<li>对于任意字符串，必定有 <code>string = ROT13(ROT13(string))</code></li>
+<li>只有 <code>A-Z</code>、<code>a-z</code> 英文字母需要做位移映射，其他字母保持原样</li>
+<li>位移映射步长固定为 13 ，且若位移映射后超过字母范围，则绕回字母表开头进行映射</li>
+<li>由前面性质可知，ROT13 的映射表是固定的：<br>　　键：<code>ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz</code><br>　　值：<code>NOPQRSTUVWXYZABCDEFGHIJKLMnopqrstuvwxyzabcdefghijklm</code></li>
+</ul>
+<hr>
+<p>解题代码贴在下面（python 版本为 3.5.2）：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true">#!/usr/bin/python</span>
+<span class="token comment" spellcheck="true"># -*- coding: UTF-8 -*-</span>
+
+<span class="token keyword">import</span> re
+<span class="token keyword">import</span> socket
+CHARSET <span class="token operator">=</span> <span class="token string">'utf-8'</span>
+
+
+
+<span class="token keyword">def</span> <span class="token function">rot13</span><span class="token punctuation">(</span>string<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    对给定字符串进行 ROT13 转码。
+    注：
+     (1) string = rot13(rot13(string))
+     (2) 对于非 A-Z 和 a-z 范围内的字符，保持原样不转码
+
+    Args:
+        string: 原字符串
+
+    Returns:
+        转码后的字符串
+    """</span>
+
+    text <span class="token operator">=</span> <span class="token string">''</span>
+    <span class="token keyword">for</span> c <span class="token keyword">in</span> string <span class="token punctuation">:</span>
+        n <span class="token operator">=</span> ord<span class="token punctuation">(</span>c<span class="token punctuation">)</span>
+        ch <span class="token operator">=</span> c
+        <span class="token keyword">if</span> n <span class="token operator">>=</span> ord<span class="token punctuation">(</span><span class="token string">'a'</span><span class="token punctuation">)</span> <span class="token operator">and</span> n <span class="token operator">&lt;=</span> ord<span class="token punctuation">(</span><span class="token string">'m'</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            ch <span class="token operator">=</span> chr<span class="token punctuation">(</span>n <span class="token operator">+</span> <span class="token number">13</span><span class="token punctuation">)</span>
+
+        <span class="token keyword">elif</span> n <span class="token operator">>=</span> ord<span class="token punctuation">(</span><span class="token string">'A'</span><span class="token punctuation">)</span> <span class="token operator">and</span> n <span class="token operator">&lt;=</span> ord<span class="token punctuation">(</span><span class="token string">'M'</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            ch <span class="token operator">=</span> chr<span class="token punctuation">(</span>n <span class="token operator">+</span> <span class="token number">13</span><span class="token punctuation">)</span>
+
+        <span class="token keyword">elif</span> n <span class="token operator">>=</span> ord<span class="token punctuation">(</span><span class="token string">'n'</span><span class="token punctuation">)</span> <span class="token operator">and</span> n <span class="token operator">&lt;=</span> ord<span class="token punctuation">(</span><span class="token string">'z'</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            ch <span class="token operator">=</span> chr<span class="token punctuation">(</span>n <span class="token operator">-</span> <span class="token number">13</span><span class="token punctuation">)</span>
+
+        <span class="token keyword">elif</span> n <span class="token operator">>=</span> ord<span class="token punctuation">(</span><span class="token string">'N'</span><span class="token punctuation">)</span> <span class="token operator">and</span> n <span class="token operator">&lt;=</span> ord<span class="token punctuation">(</span><span class="token string">'Z'</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+            ch <span class="token operator">=</span> chr<span class="token punctuation">(</span>n <span class="token operator">-</span> <span class="token number">13</span><span class="token punctuation">)</span>
+
+        text <span class="token operator">=</span> <span class="token string">'%s%s'</span> <span class="token operator">%</span> <span class="token punctuation">(</span>text<span class="token punctuation">,</span> ch<span class="token punctuation">)</span>
+
+    <span class="token keyword">return</span> text
+
+
+<span class="token keyword">def</span> <span class="token function">send_cmd</span><span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> cmd<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    发送命令到 IRC 服务器
+
+    Args:
+        irc_sock: 与 IRC 服务器的 socket 连接
+        cmd: 待发送的命令（不需 \r\n 结束符，会自动补全）
+
+    Returns:
+        None
+    """</span>
+
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">'  =>  %s'</span> <span class="token operator">%</span> cmd<span class="token punctuation">)</span>
+    irc_sock<span class="token punctuation">.</span>send<span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'%s\r\n'</span> <span class="token operator">%</span> cmd<span class="token punctuation">)</span><span class="token punctuation">.</span>encode<span class="token punctuation">(</span>CHARSET<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span>
+
+
+<span class="token keyword">def</span> <span class="token function">send_msg</span><span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> to<span class="token punctuation">,</span> msg<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    发送 PRIVMSG 私信命令到 IRC 服务器
+
+    Args:
+        irc_sock: 与 IRC 服务器的 socket 连接
+        to: 接收私信的对象
+        msg: 待发送的私信内容
+
+    Returns:
+        None
+    """</span>
+
+    cmd <span class="token operator">=</span> <span class="token string">'PRIVMSG %s :%s'</span> <span class="token operator">%</span> <span class="token punctuation">(</span>to<span class="token punctuation">,</span> msg<span class="token punctuation">)</span>
+    send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> cmd<span class="token punctuation">)</span>
+    <span class="token keyword">return</span>
+
+
+<span class="token keyword">def</span> <span class="token function">conn_irc</span><span class="token punctuation">(</span>irc_host<span class="token punctuation">,</span> irc_port<span class="token punctuation">,</span> irc_chan<span class="token punctuation">,</span> username<span class="token punctuation">,</span> anywords<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    连接到 IRC 服务器的指定聊天频道
+
+    Args:
+        irc_host: IRC 服务器主机
+        irc_port: IRC 服务端口
+        irc_chan: IRC 聊天频道
+        username: 在 IRC 聊天室标识自己身份的昵称（任意值均可，只要未被他人在 IRC 上使用即可）
+        anywords: 首次加入 IRC 聊天室后用于打招呼的语句，任意即可
+
+    Returns:
+        irc_sock: 与 IRC 服务器的 socket 连接
+    """</span>
+
+    irc_sock <span class="token operator">=</span> socket<span class="token punctuation">.</span>socket<span class="token punctuation">(</span>socket<span class="token punctuation">.</span>AF_INET<span class="token punctuation">,</span> socket<span class="token punctuation">.</span>SOCK_STREAM<span class="token punctuation">)</span>
+    irc_sock<span class="token punctuation">.</span>connect<span class="token punctuation">(</span><span class="token punctuation">(</span>irc_host<span class="token punctuation">,</span> irc_port<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># NICK 和 USER 命令必须先发送，以声明自己身份</span>
+    <span class="token comment" spellcheck="true"># （注意同一个 IP 不能同时开两次以上的连接，否则只有第一次能够注册成功）</span>
+    send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> <span class="token string">'NICK %s'</span> <span class="token operator">%</span> username<span class="token punctuation">)</span>
+    send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> <span class="token string">'USER %s %s %s :%s'</span> <span class="token operator">%</span> <span class="token punctuation">(</span>username<span class="token punctuation">,</span> username<span class="token punctuation">,</span> username<span class="token punctuation">,</span> anywords<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> <span class="token string">'JOIN %s'</span> <span class="token operator">%</span> irc_chan<span class="token punctuation">)</span>    <span class="token comment" spellcheck="true"># 加入频道</span>
+    <span class="token keyword">return</span> irc_sock
+
+
+
+<span class="token keyword">def</span> <span class="token function">interface</span><span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> bot_name<span class="token punctuation">,</span> username<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">"""
+    在 IRC 聊天室与 robot 进行消息交互
+
+    Args:
+        irc_sock: 与 IRC 服务器的 socket 连接
+        bot_name: 机器人的昵称
+        username: 自己的昵称
+
+    Returns:
+        None
+    """</span>
+
+    finish <span class="token operator">=</span> <span class="token boolean">False</span>
+    <span class="token keyword">while</span> finish <span class="token operator">==</span> <span class="token boolean">False</span> <span class="token punctuation">:</span>
+        rsp_data <span class="token operator">=</span> irc_sock<span class="token punctuation">.</span>makefile<span class="token punctuation">(</span>encoding<span class="token operator">=</span>CHARSET<span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 逐行解析响应数据</span>
+        <span class="token keyword">for</span> line <span class="token keyword">in</span> rsp_data<span class="token punctuation">:</span>
+            <span class="token keyword">print</span><span class="token punctuation">(</span>line<span class="token punctuation">,</span> end<span class="token operator">=</span><span class="token string">''</span><span class="token punctuation">)</span>
+
+            <span class="token keyword">if</span> line<span class="token punctuation">.</span>startswith<span class="token punctuation">(</span><span class="token string">'PING'</span><span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> line<span class="token punctuation">.</span>replace<span class="token punctuation">(</span><span class="token string">'PING'</span><span class="token punctuation">,</span> <span class="token string">'PONG'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+            <span class="token comment" spellcheck="true"># :EXP!EXP@hzv-tsd.o51.eaqa1b.IP MODE EXP +x</span>
+            <span class="token keyword">elif</span> line<span class="token punctuation">.</span>startswith<span class="token punctuation">(</span><span class="token string">':%s'</span> <span class="token operator">%</span> username<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                send_msg<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> bot_name<span class="token punctuation">,</span> <span class="token string">'!ep3'</span><span class="token punctuation">)</span>
+
+            <span class="token comment" spellcheck="true"># :Candy!Candy@root-me.org PRIVMSG EXP :lLv0fyWosSgG3muQj3</span>
+            <span class="token keyword">elif</span> line<span class="token punctuation">.</span>startswith<span class="token punctuation">(</span><span class="token string">':%s'</span> <span class="token operator">%</span> bot_name<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+                mth <span class="token operator">=</span> re<span class="token punctuation">.</span>match<span class="token punctuation">(</span>r<span class="token string">':.+?:(\S+)$'</span><span class="token punctuation">,</span> line<span class="token punctuation">)</span>
+                <span class="token keyword">if</span> mth <span class="token punctuation">:</span>
+                    cipher <span class="token operator">=</span> mth<span class="token punctuation">.</span>group<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">)</span>
+                    plain <span class="token operator">=</span> rot13<span class="token punctuation">(</span>cipher<span class="token punctuation">)</span>
+                    send_msg<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> bot_name<span class="token punctuation">,</span> <span class="token string">'!ep3 -rep %s'</span> <span class="token operator">%</span> plain<span class="token punctuation">)</span>
+
+                <span class="token keyword">else</span> <span class="token punctuation">:</span>
+                    send_cmd<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> <span class="token string">'QUIT'</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true"># 退出聊天频道</span>
+                    finish <span class="token operator">=</span> <span class="token boolean">True</span>
+                    <span class="token keyword">break</span>
+    <span class="token keyword">return</span>
+
+
+<span class="token keyword">if</span> __name__ <span class="token operator">==</span> <span class="token string">'__main__'</span> <span class="token punctuation">:</span>
+    irc_host <span class="token operator">=</span> <span class="token string">'irc.root-me.org'</span>
+    irc_port <span class="token operator">=</span> <span class="token number">6667</span>
+    irc_chan <span class="token operator">=</span> <span class="token string">'#root-me_challenge'</span>
+    bot_name <span class="token operator">=</span> <span class="token string">'Candy'</span>
+    username <span class="token operator">=</span> <span class="token string">'EXP'</span>
+    anywords <span class="token operator">=</span> <span class="token string">'http://exp-blog.com'</span>
+
+    <span class="token comment" spellcheck="true"># 连接到 ROOTME 的 IRC 聊天室并加入 CHALLENGE 聊天频道</span>
+    irc_sock <span class="token operator">=</span> conn_irc<span class="token punctuation">(</span>irc_host<span class="token punctuation">,</span> irc_port<span class="token punctuation">,</span> irc_chan<span class="token punctuation">,</span> username<span class="token punctuation">,</span> anywords<span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># 在聊天室与 robot 进行消息交互</span>
+    interface<span class="token punctuation">(</span>irc_sock<span class="token punctuation">,</span> bot_name<span class="token punctuation">,</span> username<span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># 关闭 IRC 的 socket 连接</span>
+    irc_sock<span class="token punctuation">.</span>shutdown<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span>
+    irc_sock<span class="token punctuation">.</span>close<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>运行代码后，结果如下：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token comment" spellcheck="true"># the_romans_wheel.py</span>
+  <span class="token operator">=</span><span class="token operator">></span>  NICK EXP
+  <span class="token operator">=</span><span class="token operator">></span>  USER EXP EXP EXP <span class="token punctuation">:</span>http<span class="token punctuation">:</span><span class="token operator">//</span>exp<span class="token operator">-</span>blog<span class="token punctuation">.</span>com
+  <span class="token operator">=</span><span class="token operator">></span>  JOIN <span class="token comment" spellcheck="true">#root-me_challenge</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net NOTICE Auth <span class="token punctuation">:</span><span class="token operator">**</span><span class="token operator">*</span> Looking up your hostname<span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">451</span> JOIN <span class="token punctuation">:</span>You have <span class="token operator">not</span> registered
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net NOTICE Auth <span class="token punctuation">:</span><span class="token operator">**</span><span class="token operator">*</span> Could <span class="token operator">not</span> resolve your hostname<span class="token punctuation">:</span> Domain name <span class="token operator">not</span> found<span class="token punctuation">;</span> using your IP address <span class="token punctuation">(</span><span class="token number">223.74</span><span class="token punctuation">.</span><span class="token number">73.34</span><span class="token punctuation">)</span> instead<span class="token punctuation">.</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net NOTICE Auth <span class="token punctuation">:</span>Welcome to HackerzVoice!
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">001</span> EXP <span class="token punctuation">:</span>Welcome to the HackerzVoice IRC Network EXP!EXP@<span class="token number">223.74</span><span class="token punctuation">.</span><span class="token number">73.34</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">002</span> EXP <span class="token punctuation">:</span>Your host <span class="token keyword">is</span> irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net<span class="token punctuation">,</span> running version InspIRCd<span class="token number">-2.0</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">003</span> EXP <span class="token punctuation">:</span>This server was created <span class="token number">19</span><span class="token punctuation">:</span><span class="token number">52</span><span class="token punctuation">:</span><span class="token number">09</span> Aug <span class="token number">12</span> <span class="token number">2013</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">004</span> EXP irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net InspIRCd<span class="token number">-2.0</span> BHIRSWcghiorswx FLMNPRSYabcefhijklmnopqrstvz FLYabefhjkloqv
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">005</span> EXP AWAYLEN<span class="token operator">=</span><span class="token number">200</span> CALLERID<span class="token operator">=</span>g CASEMAPPING<span class="token operator">=</span>rfc1459 CHANMODES<span class="token operator">=</span>be<span class="token punctuation">,</span>k<span class="token punctuation">,</span>FLfjl<span class="token punctuation">,</span>MNPRScimnprstz CHANNELLEN<span class="token operator">=</span><span class="token number">64</span> CHANTYPES<span class="token operator">=</span><span class="token comment" spellcheck="true"># CHARSET=ascii ELIST=MU EXCEPTS=e EXTBAN=,NRSUcjmz FNC KICKLEN=255 MAP :are supported by this server</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">005</span> EXP MAXBANS<span class="token operator">=</span><span class="token number">60</span> MAXCHANNELS<span class="token operator">=</span><span class="token number">20</span> MAXPARA<span class="token operator">=</span><span class="token number">32</span> MAXTARGETS<span class="token operator">=</span><span class="token number">20</span> MODES<span class="token operator">=</span><span class="token number">20</span> NETWORK<span class="token operator">=</span>HackerzVoice NICKLEN<span class="token operator">=</span><span class="token number">31</span> OVERRIDE PREFIX<span class="token operator">=</span><span class="token punctuation">(</span>Yqaohv<span class="token punctuation">)</span>!<span class="token operator">~</span><span class="token operator">&amp;</span>@<span class="token operator">%</span><span class="token operator">+</span> SECURELIST SSL<span class="token operator">=</span><span class="token number">0.0</span><span class="token punctuation">.</span><span class="token number">0.0</span><span class="token punctuation">:</span><span class="token number">6697</span> STARTTLS STATUSMSG<span class="token operator">=</span>!<span class="token operator">~</span><span class="token operator">&amp;</span>@<span class="token operator">%</span><span class="token operator">+</span> <span class="token punctuation">:</span>are supported by this server
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">005</span> EXP TOPICLEN<span class="token operator">=</span><span class="token number">307</span> USERIP VBANLIST WALLCHOPS WALLVOICES <span class="token punctuation">:</span>are supported by this server
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">042</span> EXP 959AAVAPE <span class="token punctuation">:</span>your unique ID
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">375</span> EXP <span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net message of the day
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>     ██████████     ╻ ╻┏━┓┏━╸╻┏ ┏━╸┏━┓╺━┓╻ ╻┏━┓╻┏━╸┏━╸
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>   ████████    ██   ┣━┫┣━┫┃  ┣┻┓┣╸ ┣┳┛┏━┛┃┏┛┃ ┃┃┃  ┣╸ 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>   ██    ██    ██   ╹ ╹╹ ╹┗━╸╹ ╹┗━╸╹┗╸┗━╸┗┛ ┗━┛╹┗━╸┗━╸
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>   ██████████████   
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>     ██████████     IRC network at irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net<span class="token punctuation">.</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>     ██  ██  ██     HZV will never die<span class="token punctuation">.</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> Bienvenue sur l'irc HackerzVoice !
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span><span class="token operator">==</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> Besoin d'aide ? Rejoignez nous sur <span class="token comment" spellcheck="true">#help : /join #help</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span> Règles du serveur <span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No flooding
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No DoS bots
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No clones
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No spamming
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No takeovers
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span>  <span class="token punctuation">[</span><span class="token operator">+</span><span class="token punctuation">]</span> No whiners
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span><span class="token operator">-</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> Il est possible de se connecter à ce serveur <span class="token punctuation">:</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net<span class="token punctuation">:</span><span class="token number">6667</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net<span class="token punctuation">:</span><span class="token number">6697</span> <span class="token punctuation">(</span>SSL<span class="token punctuation">)</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token comment" spellcheck="true">### Contact</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> Admin <span class="token punctuation">:</span> Hackira <span class="token punctuation">(</span>hackira@hzv<span class="token punctuation">.</span>fr<span class="token punctuation">)</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token comment" spellcheck="true">#### Sites web</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> https<span class="token punctuation">:</span><span class="token operator">//</span>www<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net<span class="token operator">/</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> https<span class="token punctuation">:</span><span class="token operator">//</span>www<span class="token punctuation">.</span>lehack<span class="token punctuation">.</span>org<span class="token operator">/</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> 
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token comment" spellcheck="true">#### Réseaux sociaux</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">372</span> EXP <span class="token punctuation">:</span><span class="token operator">-</span> <span class="token operator">-</span> Twitter <span class="token punctuation">:</span> https<span class="token punctuation">:</span><span class="token operator">//</span>www<span class="token punctuation">.</span>twitter<span class="token punctuation">.</span>com<span class="token operator">/</span>asso_hzv
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">376</span> EXP <span class="token punctuation">:</span>End of message of the day<span class="token punctuation">.</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">251</span> EXP <span class="token punctuation">:</span>There are <span class="token number">239</span> users <span class="token operator">and</span> <span class="token number">83</span> invisible on <span class="token number">2</span> servers
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">252</span> EXP <span class="token number">2</span> <span class="token punctuation">:</span>operator<span class="token punctuation">(</span>s<span class="token punctuation">)</span> online
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">254</span> EXP <span class="token number">106</span> <span class="token punctuation">:</span>channels formed
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">255</span> EXP <span class="token punctuation">:</span>I have <span class="token number">302</span> clients <span class="token operator">and</span> <span class="token number">1</span> servers
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">265</span> EXP <span class="token punctuation">:</span>Current Local Users<span class="token punctuation">:</span> <span class="token number">302</span>  Max<span class="token punctuation">:</span> <span class="token number">355</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">266</span> EXP <span class="token punctuation">:</span>Current Global Users<span class="token punctuation">:</span> <span class="token number">322</span>  Max<span class="token punctuation">:</span> <span class="token number">375</span>
+<span class="token punctuation">:</span>irc<span class="token punctuation">.</span>hackerzvoice<span class="token punctuation">.</span>net <span class="token number">396</span> EXP hzv<span class="token operator">-</span>9ks<span class="token punctuation">.</span>o51<span class="token punctuation">.</span>eaqa1b<span class="token punctuation">.</span>IP <span class="token punctuation">:</span><span class="token keyword">is</span> now your displayed host
+<span class="token punctuation">:</span>EXP!EXP@hzv<span class="token operator">-</span>9ks<span class="token punctuation">.</span>o51<span class="token punctuation">.</span>eaqa1b<span class="token punctuation">.</span>IP MODE EXP <span class="token operator">+</span>x
+  <span class="token operator">=</span><span class="token operator">></span>  PRIVMSG Candy <span class="token punctuation">:</span>!ep3
+<span class="token punctuation">:</span>Candy!Candy@root<span class="token operator">-</span>me<span class="token punctuation">.</span>org PRIVMSG EXP <span class="token punctuation">:</span>lLv0fyWosSgG3muQj3
+  <span class="token operator">=</span><span class="token operator">></span>  PRIVMSG Candy <span class="token punctuation">:</span>!ep3 <span class="token operator">-</span>rep yYi0slJbfFtT3zhDw3
+<span class="token punctuation">:</span>Candy!Candy@root<span class="token operator">-</span>me<span class="token punctuation">.</span>org PRIVMSG EXP <span class="token punctuation">:</span>You dit it! You can validate the challenge <span class="token keyword">with</span> the password 3bienBr4v0Continuepe7i7PONEY
+  <span class="token operator">=</span><span class="token operator">></span>  QUIT
+
+Process finished <span class="token keyword">with</span> exit code <span class="token number">0</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其实前面一大段 <code>:irc.hackerzvoice.net ******</code> 都是连接到 IRC 聊天室后自动返回的画屏信息，最后几行才是真正的交互内容。显然地，我计算出了结果并成功得到了密码。</p>
+<blockquote>
+<p>注：若网络不好导致 2秒内 没有发送成功， IRC 会提示 <code>too late</code> ，多试几次就好</p>
+</blockquote>
+<hr>
+<h2 id="答案下载"><a href="#答案下载" class="headerlink" title="答案下载"></a>答案下载</h2><ul>
+<li>payload: <a href="#">无</a></li>
+<li>flag: <a href="./flagzip">下载</a></li>
+</ul>
+<blockquote>
+<p>flag 下载后的 flagzip 的文件需要手动更改后缀为 <code>*.zip</code>，然后解压即可（为了避免直接刷答案）</p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/safe/ctf/rootme/programming/the-roman-s-wheel/">https://exp-blog.com/safe/ctf/rootme/programming/the-roman-s-wheel/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/safe/ctf/rootme/programming/the-roman-s-wheel/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fsafe%2Fctf%2Frootme%2Fprogramming%2Fthe-roman-s-wheel%2F&amp;body=%E3%80%90Root-Me%E3%80%91%20The%20Roman%E2%80%99s%20wheel%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fsafe%2Fctf%2Frootme%2Fprogramming%2Fthe-roman-s-wheel%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fsafe%2Fctf%2Frootme%2Fprogramming%2Fthe-roman-s-wheel%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%94%E6%A1%88%E4%B8%8B%E8%BD%BD"><span class="toc-text">答案下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

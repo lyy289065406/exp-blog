@@ -1,0 +1,631 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「Gym 课程笔记 04」经典控制 - Mountain Car 山地车（离散动作） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「Gym 课程笔记 04」经典控制 - Mountain Car 山地车（离散动作）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/gym-bi-ji-04-mountaincar/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「Gym 课程笔记 04」经典控制 - Mountain Car 山地车（离散动作）</h1>
+    <p class="meta">EXP · 2024-03-04</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-问题描述"><a href="#0x00-问题描述" class="headerlink" title="0x00 问题描述"></a>0x00 问题描述</h2><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 是一种确定性 MDP（马尔可夫决策过程）问题：</p>
+<p>目标是控制一个无法直接攀登陡峭山坡的小车，使其到达山顶。</p>
+<p>但小车的动力不足以直接爬上山坡，所以必须利用山坡的反向坡度来获得足够的动量：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/mountain_car_ui_epoch_9507.gif"></p>
+<h2 id="0x10-问题解读"><a href="#0x10-问题解读" class="headerlink" title="0x10 问题解读"></a>0x10 问题解读</h2><p>从 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 页面的描述中，我们可以得到不少关键信息：</p>
+<h3 id="0x11-环境说明"><a href="#0x11-环境说明" class="headerlink" title="0x11 环境说明"></a>0x11 环境说明</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/01.jpg"></p>
+<p>首先看到这个这个表，它的含义是：</p>
+<ol>
+<li>在 python 通过以下语句可以创建 MountainCar（版本 v0）的预设环境：<ul>
+<li><code>import gymnasium</code></li>
+<li><code>env = gymnasium.make("MountainCar-v0")</code></li>
+</ul>
+</li>
+<li>而在这个预设环境中：<ul>
+<li>执行 <code>env.action_space</code> 可以得到动作空间（Action Space）为 <code>Discrete(3)</code></li>
+<li>执行 <code>env.observation_space</code> 可以得到观测空间（Observation Space）为 <code>Box([-1.2 -0.07], [0.6 0.07], (2,), float32)</code></li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>对于 “环境”、“动作空间”、“观测空间” 等术语我们已经在<a href="../gym-bi-ji-01-huan-jing-da-jian-yu-ji-ben-gai-nian/">第一节</a>里面解释过，这里就不再赘述其含义了。</p>
+</blockquote>
+<h3 id="0x12-动作空间"><a href="#0x12-动作空间" class="headerlink" title="0x12 动作空间"></a>0x12 动作空间</h3><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 文档中给出的动作空间为：</p>
+<ul>
+<li>动作 0: 向左加速</li>
+<li>动作 1: 不加速</li>
+<li>动作 2: 向右加速</li>
+</ul>
+<p>与 <code>env.action_space</code> 得到值范围是一致的，这是三个离散动作（<strong>离散空间</strong>）。</p>
+<h3 id="0x13-观测空间"><a href="#0x13-观测空间" class="headerlink" title="0x13 观测空间"></a>0x13 观测空间</h3><p>观测空间 <code>observation_space</code> 初始状态为： <code>Box([-1.2 -0.07], [0.6 0.07], (2,), float32)</code></p>
+<p>因为使用了 Box 类型，显然这是一个<strong>连续空间</strong>，其含义为：</p>
+<ul>
+<li><code>[-1.2 -0.07]</code> 是观察空间中每个维度的最小值</li>
+<li><code>[0.6 0.07]</code> 是观察空间中每个维度的最大值</li>
+<li><code>(2,)</code> 表示观察空间是一个二维的空间。这是一个元组，其中只有一个元素，即 <code>2</code>，表明有 2 个独立的观察值。</li>
+<li><code>float32</code> 表示这些值是 32 位浮点数</li>
+</ul>
+<p>结合 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 文档给出的表格：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/02.jpg"></p>
+<p>从表格可知，<code>observation_space</code> 的 2 个独立的观察值分别代表：</p>
+<ul>
+<li>0: Cart Position： 小车位置，即 x 坐标轴的范围</li>
+<li>1: Cart Velocity： 小车速度</li>
+</ul>
+<h3 id="0x14-奖励"><a href="#0x14-奖励" class="headerlink" title="0x14 奖励"></a>0x14 奖励</h3><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 的目标是尽快到达右侧山顶的旗帜，因此在结束回合前，它的每一步都会收到 -1 的惩罚值。</p>
+<blockquote>
+<p>v0 版本步数的上限值为 200。</p>
+</blockquote>
+<h3 id="0x15-初始状态"><a href="#0x15-初始状态" class="headerlink" title="0x15 初始状态"></a>0x15 初始状态</h3><p>初始状态中，小车位置为 <code>[-0.6, -0.4]</code> 之间的随机值，小车速度总是为 0。</p>
+<h3 id="0x16-回合终止"><a href="#0x16-回合终止" class="headerlink" title="0x16 回合终止"></a>0x16 回合终止</h3><p>如果发生以下情况之一，则回合终止：</p>
+<ul>
+<li>终止： 小车位置 <code>&gt;= 0.5</code> （到达右侧山顶的旗帜）</li>
+<li>中止： 回合步数大于 200</li>
+</ul>
+<h2 id="0x20-解题过程"><a href="#0x20-解题过程" class="headerlink" title="0x20 解题过程"></a>0x20 解题过程</h2><p>这题虽然和前两题的 <a href="../gym-bi-ji-02-acrobot/">Acrobot</a> 和 <a href="../gym-bi-ji-03-cartpole/">Cart Pole</a> 都同属于连续状态空间、离散动作空间问题，但是三者还是有不少区别的：</p>
+<table>
+<thead>
+<tr>
+<th align="center">问题</th>
+<th align="left">成功目标</th>
+<th align="left">DQN 激励方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Acrobot</td>
+<td align="left">是尽快完成特定任务: 使杆子摆动到一定高度</td>
+<td align="left">只要未达目标就持续累积负面惩罚，促使智能体尽快脱离 DEBUFF</td>
+</tr>
+<tr>
+<td align="center">Cart Pole</td>
+<td align="left">尽可能长时间地保持杆子直立</td>
+<td align="left">设置阶梯式诱饵、在关键节点给予智能体正面奖励，促使其继续坚持</td>
+</tr>
+<tr>
+<td align="center">Mountain Car</td>
+<td align="left">尽快到达右侧旗帜、但又首先要学会尽快远离右侧旗帜去 “借力”，行为和目标相反</td>
+<td align="left">？？？</td>
+</tr>
+</tbody></table>
+<p>在 <a href="../gym-bi-ji-03-cartpole/">Cart Pole</a> 问题中，我们已经分析过，DQN 本质是贪婪的（短视的）算法，它只注重短期的收益回报，它是 “短视” 的，所以 Mountain Car 这种类型的问题正好是 DQN 的 “天敌” —— 为了达成目标、首先要远离目标，和 “贪心” 的理念是冲突的。</p>
+<p>我直观感觉就是，DQN 在这种题型已经无法发挥作用。</p>
+<p>但是换一种训练算法我又心有不甘： 起码得试过是否真的不可行才能放弃。</p>
+<hr>
+<h3 id="0x21-成功率-0"><a href="#0x21-成功率-0" class="headerlink" title="0x21 成功率 0%"></a>0x21 成功率 0%</h3><p>在维持默认奖励的情况下，训练了 10000 个回合，小车始终滞留在山谷，没有一次是成功的。</p>
+<p>智能体即使每一步受到 -1 的惩罚，但是由于本身动力不足以爬坡，导致其不像 <a href="../gym-bi-ji-02-acrobot/">Acrobot</a> 可以通过无限试错摆脱 DEBUFF 的境地：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/mountain_car_0.gif"></p>
+<hr>
+<h3 id="0x22-成功率-70"><a href="#0x22-成功率-70" class="headerlink" title="0x22 成功率 70%"></a>0x22 成功率 70%</h3><p>于是我尝试对奖励重塑，仿照了 <a href="../gym-bi-ji-03-cartpole/">Cart Pole</a> 的做法设置了阶梯式的奖励。</p>
+<p>通过观测训练时小车的位置和速度参数，我尝试维护两个最优值：</p>
+<ul>
+<li><code>optimal_x</code>: 本回合训练中、小车走得离目标地点最近的距离</li>
+<li><code>optimal_speed</code>: 本回合训练中、小车最高的速度</li>
+</ul>
+<p>小车只要刷新这两个值，就能获得奖励：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>next_obs<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> optimal_x<span class="token punctuation">,</span> optimal_speed<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    调整奖励算法
+    :params: next_obs 执行当前 action 后、小车处于的状态
+    :params: reward 执行当前 action 后、小车获得的奖励
+    :params: optimal_x 本回合训练中、小车走得离目标地点最近的距离
+    :params: optimal_speed 本回合训练中、小车最高的速度
+    :return: 重塑后的 (reward, optimal_x, optimal_speed)
+    '''</span>
+    x <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>     <span class="token comment" spellcheck="true"># 起始位置在 -0.4 ~ -0.6</span>
+    speed <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token comment" spellcheck="true"># 起始速度 speed = 0，向前为正、向后为负，最大为 +-0.07</span>
+
+    <span class="token keyword">if</span> x <span class="token operator">></span> optimal_x <span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token number">10</span>
+        optimal_x <span class="token operator">=</span> x
+
+    <span class="token keyword">if</span> speed <span class="token operator">></span> optimal_speed <span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token number">10</span>
+        optimal_speed <span class="token operator">=</span> speed
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> optimal_x<span class="token punctuation">,</span> optimal_speed<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>经过调整后，重新训练 10000 个回合，在第 5500 回合训练的挑战成功率达到最大的 70% 。</p>
+<p>说明调整是可行的，但是没有从根本解决小车滞留在山谷的问题。</p>
+<hr>
+<h3 id="0x23-成功率-90"><a href="#0x23-成功率-90" class="headerlink" title="0x23 成功率 90%"></a>0x23 成功率 90%</h3><p>于是我又想： 应该引导小车走反方向，先 “借力加速” 到一定程度后，再冲刺终点。</p>
+<p>关键是 “借力加速”，换言之我们要在两个方向上设置诱饵：</p>
+<ul>
+<li><code>min_x</code>: 本回合训练中、小车走得离目标地点最远的距离（为了借力）</li>
+<li><code>max_x</code>: 本回合训练中、小车走得离目标地点最近的距离</li>
+</ul>
+<p>同时为了增加智能体探索新动作的频率，我把探索衰减率从原本的 <code>0.995</code> 调整到 <code>0.999</code>，这样智能体就能有更多个回合探索离开山谷的方法：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>next_obs<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> min_x<span class="token punctuation">,</span> max_x<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    调整奖励算法
+    :params: next_obs 执行当前 action 后、小车处于的状态
+    :params: reward 执行当前 action 后、小车获得的奖励
+    :params: min_x 本回合训练中、小车走得离目标地点最远的距离（为了借力）
+    :params: max_x 本回合训练中、小车走得离目标地点最近的距离
+    :return: 重塑后的 (reward, optimal_x, optimal_speed)
+    '''</span>
+    x <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>     <span class="token comment" spellcheck="true"># 起始位置在 -0.4 ~ -0.6</span>
+    speed <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token comment" spellcheck="true"># 起始速度 speed = 0，向前为正、向后为负，最大为 +-0.07</span>
+
+    <span class="token keyword">if</span> x <span class="token operator">></span> max_x <span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token number">20</span>
+        max_x <span class="token operator">=</span> x
+
+    <span class="token keyword">elif</span> x <span class="token operator">&lt;</span> min_x <span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token number">10</span>
+        min_x <span class="token operator">=</span> x
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> min_x<span class="token punctuation">,</span> max_x<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>经过调整后，重新训练 10000 个回合，在第 7500 回合训练的挑战成功率达到最大的 90% 。</p>
+<p>说明反向诱导是起作用的，但是还有 10% 是什么原因呢？</p>
+<hr>
+<h3 id="0x24-成功率-100"><a href="#0x24-成功率-100" class="headerlink" title="0x24 成功率 100%"></a>0x24 成功率 100%</h3><p>通过观察失败的回合，发现智能体并不是找不到方法离开山谷，而是 “离开得太慢” 了。</p>
+<p>好几次失败的原因是因为步数已经满 200 了，但是距离终点还有一步之遥。</p>
+<p>为了解决这个问题，我继续调整奖励算法：</p>
+<ul>
+<li>沿用前面双向借力诱饵，当小车刷新 <code>min_x</code> 或 <code>max_x</code> 时，可以获得阶梯式奖励（计算方式略为修改）</li>
+<li>针对小车的速度给予惩罚，长时间滞留在较低速度时，说明小车没有离开山谷，给予一定惩罚</li>
+<li>探索衰减率依然为 <code>0.999</code></li>
+</ul>
+<p>具体调整如下：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">adjust</span><span class="token punctuation">(</span>next_obs<span class="token punctuation">,</span> reward<span class="token punctuation">,</span> min_x<span class="token punctuation">,</span> max_x<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    调整奖励算法，包括对停滞的惩罚
+    :params: next_obs 执行当前 action 后、小车处于的状态
+    :params: reward 执行当前 action 后、小车获得的奖励
+    :params: min_x 本回合训练中、小车走得离目标地点最远的距离（为了借力）
+    :params: max_x 本回合训练中、小车走得离目标地点最近的距离
+    :return: 重塑后的 (reward, min_x, max_x)
+    '''</span>
+    x <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>     <span class="token comment" spellcheck="true"># 小车位置</span>
+    speed <span class="token operator">=</span> next_obs<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span> <span class="token comment" spellcheck="true"># 小车速度，向前为正、向后为负</span>
+
+    <span class="token comment" spellcheck="true"># 鼓励小车向目标移动并更新最远/最近位置</span>
+    <span class="token keyword">if</span> x <span class="token operator">></span> max_x<span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token punctuation">(</span>x <span class="token operator">-</span> max_x<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">10</span>  <span class="token comment" spellcheck="true"># 刷新距离目标最近的距离，给予最大奖励</span>
+        max_x <span class="token operator">=</span> x
+    <span class="token keyword">elif</span> x <span class="token operator">&lt;</span> min_x<span class="token punctuation">:</span>
+        reward <span class="token operator">+=</span> <span class="token punctuation">(</span>min_x <span class="token operator">-</span> x<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">5</span>  <span class="token comment" spellcheck="true"># 刷新距离目标最远的距离，也给予一定的奖励（因为可以借力）</span>
+        min_x <span class="token operator">=</span> x
+
+    <span class="token comment" spellcheck="true"># 根据速度给予奖励或惩罚</span>
+    <span class="token keyword">if</span> abs<span class="token punctuation">(</span>speed<span class="token punctuation">)</span> <span class="token operator">></span> <span class="token number">0.01</span><span class="token punctuation">:</span>  <span class="token comment" spellcheck="true"># 如果小车有明显的移动</span>
+        reward <span class="token operator">+=</span> abs<span class="token punctuation">(</span>speed<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">5</span>  <span class="token comment" spellcheck="true"># 根据速度的绝对值给予奖励</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        reward <span class="token operator">-=</span> <span class="token number">1</span>  <span class="token comment" spellcheck="true"># 对于几乎没有移动的情况给予小的惩罚</span>
+
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>reward<span class="token punctuation">,</span> min_x<span class="token punctuation">,</span> max_x<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>经此调整后，智能体训练到第 500 回合时挑战成功率已经达到 100% 了，经过 1500 回合训练后、成绩已经非常稳定在 100% ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/03.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-04-mountaincar/mountain_car_ui_epoch_1.gif"></p>
+<h2 id="0x30-总结"><a href="#0x30-总结" class="headerlink" title="0x30 总结"></a>0x30 总结</h2><p>在 Mountain Car 问题中，由于 DQN 算法的贪婪（短视）特性，它倾向于根据当前观察到的最大即时奖励来选择动作，这可能导致算法难以学会初始阶段需要进行的看似无效但对长期成功至关重要的动作（远离目标以积累足够的动力）。</p>
+<p>因此，此处设计了一种奖励机制，既能鼓励算法探索非直观的策略（即初期向远离目标的方向移动），又能最终指导它成功达到目标：</p>
+<ul>
+<li>远离旗帜的初期激励：在小车向远离目标的方向移动时，尤其是当它移动到起点左侧较远的地方时，可以给予小的正奖励（鼓励初期的 “借力” 行为）。</li>
+<li>向目标靠近时的增强激励：当小车开始向目标方向移动并接近目标时，逐渐增加奖励的数额，以强化接近旗帜的行为。</li>
+<li>停滞惩罚：如果小车的速度太低（接近于零），这意味着小车可能正处于停滞状态，此时可以给予一个小的负奖励。</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/gym-bi-ji-04-mountaincar/">https://exp-blog.com/ai/gym-bi-ji-04-mountaincar/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/gym-bi-ji-04-mountaincar/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fgym-bi-ji-04-mountaincar%2F&amp;body=%E3%80%8CGym%20%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%2004%E3%80%8D%E7%BB%8F%E5%85%B8%E6%8E%A7%E5%88%B6%20-%20Mountain%20Car%20%E5%B1%B1%E5%9C%B0%E8%BD%A6%EF%BC%88%E7%A6%BB%E6%95%A3%E5%8A%A8%E4%BD%9C%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fgym-bi-ji-04-mountaincar%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fgym-bi-ji-04-mountaincar%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0"><span class="toc-text">0x00 问题描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%97%AE%E9%A2%98%E8%A7%A3%E8%AF%BB"><span class="toc-text">0x10 问题解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E7%8E%AF%E5%A2%83%E8%AF%B4%E6%98%8E"><span class="toc-text">0x11 环境说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E5%8A%A8%E4%BD%9C%E7%A9%BA%E9%97%B4"><span class="toc-text">0x12 动作空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E8%A7%82%E6%B5%8B%E7%A9%BA%E9%97%B4"><span class="toc-text">0x13 观测空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E5%A5%96%E5%8A%B1"><span class="toc-text">0x14 奖励</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x15-%E5%88%9D%E5%A7%8B%E7%8A%B6%E6%80%81"><span class="toc-text">0x15 初始状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x16-%E5%9B%9E%E5%90%88%E7%BB%88%E6%AD%A2"><span class="toc-text">0x16 回合终止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="toc-text">0x20 解题过程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E6%88%90%E5%8A%9F%E7%8E%87-0"><span class="toc-text">0x21 成功率 0%</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E6%88%90%E5%8A%9F%E7%8E%87-70"><span class="toc-text">0x22 成功率 70%</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E6%88%90%E5%8A%9F%E7%8E%87-90"><span class="toc-text">0x23 成功率 90%</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x24-%E6%88%90%E5%8A%9F%E7%8E%87-100"><span class="toc-text">0x24 成功率 100%</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E6%80%BB%E7%BB%93"><span class="toc-text">0x30 总结</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

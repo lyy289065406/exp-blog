@@ -1,0 +1,755 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>21 位大数的水仙花数 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">21 位大数的水仙花数</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/21-wei-shui-xian-hua/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>21 位大数的水仙花数</h1>
+    <p class="meta">EXP · 2011-10-24</p>
+    
+      <div class="prose" id="article-body"><h2 id="生成水仙花数"><a href="#生成水仙花数" class="headerlink" title="生成水仙花数"></a>生成水仙花数</h2><p>为了简化说明，以三位数举例，</p>
+<p>因为 153、135、315、351、513、531 的立方和都是一样的，均为 <code>1^3+3^3+5^3 = 153</code></p>
+<p>而我们可以通过逐位检查 立方和153，发现 <code>1</code> 出现 1次，<code>3</code> 出现 1次，<code>5</code> 出现 1次，而 <code>0~9</code> 中的其他数字均出现 0次，出现的次数之和为 3，刚好等于 153 的长度。</p>
+<h2 id="生成-21-位大数的水仙花数"><a href="#生成-21-位大数的水仙花数" class="headerlink" title="生成 21 位大数的水仙花数"></a>生成 21 位大数的水仙花数</h2><p>我们可以通过枚举 <code>0~9</code> 各个数字出现的次数，得到水仙花数。</p>
+<h3 id="具体方法"><a href="#具体方法" class="headerlink" title="具体方法"></a>具体方法</h3><p>通过 10 层循环，枚举 <code>0~9</code> 这 10 个数字出现的次数（每个数字都可能出现 <code>0~21</code> 次），当所有数字出现次数之和等于 21 时，说明这时数字的组合有可能为 21 位水仙花数，进而求出 <strong>{[（每个数字的 3 次方）并分别乘以其出现的次数]后的值 之和 sum}</strong> 。</p>
+<p>例如，当我们枚举到数字 <code>6</code> 出现了 5 次， <code>8</code> 出现 16次 时，由于 <code>8+16=21</code>，此时我们计算 <code>sum = 6^21*5 + 8^21*16</code>，检查得到的和 <code>sum</code> 的各个位，若恰好出现 5 个 <code>6</code> 和 16 个 <code>8</code>，说明这种数字组合使得其和为 <strong>水仙花数</strong>。</p>
+<p>为了减少程序运行时间，我们可以先把 <code>0~9</code> 的 21 次方及其不同的出现次数的值利用另外的程序<strong>打表</strong>，数值存储到本程序的三维数组 <code>valus[i][j][k]</code>，表示数字 <code>i</code> 的 21次方 乘以 <code>j</code>（出现次数）得到的值。需要用到这些值时可直接调用，此时我们只需要计算的是 10 个大数连加，无需计算求幂和乘法，大大节约时间。</p>
+<p><code>valus[i][j][k]</code> 数组内容如下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">数字</th>
+<th align="center">出现次数</th>
+<th align="center">0</th>
+<th align="center">1</th>
+<th align="center">2</th>
+<th align="center">……</th>
+<th align="center">19</th>
+<th align="center">20</th>
+<th align="center">21</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">0</td>
+<td align="center"><code>0^21</code></td>
+<td align="center"><code>0^21*0</code></td>
+<td align="center"><code>0^21*1</code></td>
+<td align="center"><code>0^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>0^21*19</code></td>
+<td align="center"><code>0^21*20</code></td>
+<td align="center"><code>0^21*21</code></td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center"><code>1^21</code></td>
+<td align="center"><code>1^21*0</code></td>
+<td align="center"><code>1^21*1</code></td>
+<td align="center"><code>1^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>1^21*19</code></td>
+<td align="center"><code>1^21*20</code></td>
+<td align="center"><code>1^21*21</code></td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><code>2^21</code></td>
+<td align="center"><code>2^21*0</code></td>
+<td align="center"><code>2^21*1</code></td>
+<td align="center"><code>2^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>2^21*19</code></td>
+<td align="center"><code>2^21*20</code></td>
+<td align="center"><code>2^21*21</code></td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center"><code>3^21</code></td>
+<td align="center"><code>3^21*0</code></td>
+<td align="center"><code>3^21*1</code></td>
+<td align="center"><code>3^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>3^21*19</code></td>
+<td align="center"><code>3^21*20</code></td>
+<td align="center"><code>3^21*21</code></td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center"><code>4^21</code></td>
+<td align="center"><code>4^21*0</code></td>
+<td align="center"><code>4^21*1</code></td>
+<td align="center"><code>4^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>4^21*19</code></td>
+<td align="center"><code>4^21*20</code></td>
+<td align="center"><code>4^21*21</code></td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center"><code>5^21</code></td>
+<td align="center"><code>5^21*0</code></td>
+<td align="center"><code>5^21*1</code></td>
+<td align="center"><code>5^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>5^21*19</code></td>
+<td align="center"><code>5^21*20</code></td>
+<td align="center"><code>5^21*21</code></td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center"><code>6^21</code></td>
+<td align="center"><code>6^21*0</code></td>
+<td align="center"><code>6^21*1</code></td>
+<td align="center"><code>6^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>6^21*19</code></td>
+<td align="center"><code>6^21*20</code></td>
+<td align="center"><code>6^21*21</code></td>
+</tr>
+<tr>
+<td align="center">7</td>
+<td align="center"><code>7^21</code></td>
+<td align="center"><code>7^21*0</code></td>
+<td align="center"><code>7^21*1</code></td>
+<td align="center"><code>7^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>7^21*19</code></td>
+<td align="center"><code>7^21*20</code></td>
+<td align="center"><code>7^21*21</code></td>
+</tr>
+<tr>
+<td align="center">8</td>
+<td align="center"><code>8^21</code></td>
+<td align="center"><code>8^21*0</code></td>
+<td align="center"><code>8^21*1</code></td>
+<td align="center"><code>8^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>8^21*19</code></td>
+<td align="center"><code>8^21*20</code></td>
+<td align="center"><code>8^21*21</code></td>
+</tr>
+<tr>
+<td align="center">9</td>
+<td align="center"><code>9^21</code></td>
+<td align="center"><code>9^21*0</code></td>
+<td align="center"><code>9^21*1</code></td>
+<td align="center"><code>9^21*2</code></td>
+<td align="center">……</td>
+<td align="center"><code>9^21*19</code></td>
+<td align="center"><code>9^21*20</code></td>
+<td align="center"><code>9^21*21</code></td>
+</tr>
+</tbody></table>
+<h3 id="剪枝"><a href="#剪枝" class="headerlink" title="剪枝"></a>剪枝</h3><p><code>9^21</code> 是一个 21位数，<code>9^21*10</code> 是一个22位数（超过21），即 <code>9^21</code> 最多出现 9次，因此 <code>9</code> 只需从 <code>0~9</code> 次枚举其出现次数，而 <code>0</code> 不能做数字开头，<code>0</code> 从 <code>0~20</code> 次枚举，其他数字从 <code>0~21</code> 次枚举。</p>
+<p>需要注意的是，在 10 层的多重枚举循环中， CPU 切换循环层时也需要时间，所以一般来说将次数少的循环放在外层，将循环次数多的放在内层。故十重循环中将 <code>9</code> 放在最外层，然后是 <code>0</code>、<code>1</code>，最后是剩余的。</p>
+<blockquote>
+<p>其他位的水仙花也可采用一样的做法，只需改变 <code>valus[i][j][k]</code> 存储的内容 及 数字出现的次数 即可。</p>
+</blockquote>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;windows.h></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+
+<span class="token comment" spellcheck="true">//value[i][j][k]为数字i的21次方出现j次的值(即i^21 * j)，其中k为该值的长度</span>
+<span class="token keyword">char</span> value<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000001"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000002"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000003"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000004"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000005"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000006"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000007"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000008"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000009"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000010"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000011"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000012"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000013"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000014"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000015"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000016"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000017"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000018"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000019"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000020"</span><span class="token punctuation">,</span><span class="token string">"000000000000000000021"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000000002097152"</span><span class="token punctuation">,</span><span class="token string">"000000000000004194304"</span><span class="token punctuation">,</span><span class="token string">"000000000000006291456"</span><span class="token punctuation">,</span><span class="token string">"000000000000008388608"</span><span class="token punctuation">,</span><span class="token string">"000000000000010485760"</span><span class="token punctuation">,</span><span class="token string">"000000000000012582912"</span><span class="token punctuation">,</span><span class="token string">"000000000000014680064"</span><span class="token punctuation">,</span><span class="token string">"000000000000016777216"</span><span class="token punctuation">,</span><span class="token string">"000000000000018874368"</span><span class="token punctuation">,</span><span class="token string">"000000000000020971520"</span><span class="token punctuation">,</span><span class="token string">"000000000000023068672"</span><span class="token punctuation">,</span><span class="token string">"000000000000025165824"</span><span class="token punctuation">,</span><span class="token string">"000000000000027262976"</span><span class="token punctuation">,</span><span class="token string">"000000000000029360128"</span><span class="token punctuation">,</span><span class="token string">"000000000000031457280"</span><span class="token punctuation">,</span><span class="token string">"000000000000033554432"</span><span class="token punctuation">,</span><span class="token string">"000000000000035651584"</span><span class="token punctuation">,</span><span class="token string">"000000000000037748736"</span><span class="token punctuation">,</span><span class="token string">"000000000000039845888"</span><span class="token punctuation">,</span><span class="token string">"000000000000041943040"</span><span class="token punctuation">,</span><span class="token string">"000000000000044040192"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000000010460353203"</span><span class="token punctuation">,</span><span class="token string">"000000000020920706406"</span><span class="token punctuation">,</span><span class="token string">"000000000031381059609"</span><span class="token punctuation">,</span><span class="token string">"000000000041841412812"</span><span class="token punctuation">,</span><span class="token string">"000000000052301766015"</span><span class="token punctuation">,</span><span class="token string">"000000000062762119218"</span><span class="token punctuation">,</span><span class="token string">"000000000073222472421"</span><span class="token punctuation">,</span><span class="token string">"000000000083682825624"</span><span class="token punctuation">,</span><span class="token string">"000000000094143178827"</span><span class="token punctuation">,</span><span class="token string">"000000000104603532030"</span><span class="token punctuation">,</span><span class="token string">"000000000115063885233"</span><span class="token punctuation">,</span><span class="token string">"000000000125524238436"</span><span class="token punctuation">,</span><span class="token string">"000000000135984591639"</span><span class="token punctuation">,</span><span class="token string">"000000000146444944842"</span><span class="token punctuation">,</span><span class="token string">"000000000156905298045"</span><span class="token punctuation">,</span><span class="token string">"000000000167365651248"</span><span class="token punctuation">,</span><span class="token string">"000000000177826004451"</span><span class="token punctuation">,</span><span class="token string">"000000000188286357654"</span><span class="token punctuation">,</span><span class="token string">"000000000198746710857"</span><span class="token punctuation">,</span><span class="token string">"000000000209207064060"</span><span class="token punctuation">,</span><span class="token string">"000000000219667417263"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000004398046511104"</span><span class="token punctuation">,</span><span class="token string">"000000008796093022208"</span><span class="token punctuation">,</span><span class="token string">"000000013194139533312"</span><span class="token punctuation">,</span><span class="token string">"000000017592186044416"</span><span class="token punctuation">,</span><span class="token string">"000000021990232555520"</span><span class="token punctuation">,</span><span class="token string">"000000026388279066624"</span><span class="token punctuation">,</span><span class="token string">"000000030786325577728"</span><span class="token punctuation">,</span><span class="token string">"000000035184372088832"</span><span class="token punctuation">,</span><span class="token string">"000000039582418599936"</span><span class="token punctuation">,</span><span class="token string">"000000043980465111040"</span><span class="token punctuation">,</span><span class="token string">"000000048378511622144"</span><span class="token punctuation">,</span><span class="token string">"000000052776558133248"</span><span class="token punctuation">,</span><span class="token string">"000000057174604644352"</span><span class="token punctuation">,</span><span class="token string">"000000061572651155456"</span><span class="token punctuation">,</span><span class="token string">"000000065970697666560"</span><span class="token punctuation">,</span><span class="token string">"000000070368744177664"</span><span class="token punctuation">,</span><span class="token string">"000000074766790688768"</span><span class="token punctuation">,</span><span class="token string">"000000079164837199872"</span><span class="token punctuation">,</span><span class="token string">"000000083562883710976"</span><span class="token punctuation">,</span><span class="token string">"000000087960930222080"</span><span class="token punctuation">,</span><span class="token string">"000000092358976733184"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000000476837158203125"</span><span class="token punctuation">,</span><span class="token string">"000000953674316406250"</span><span class="token punctuation">,</span><span class="token string">"000001430511474609375"</span><span class="token punctuation">,</span><span class="token string">"000001907348632812500"</span><span class="token punctuation">,</span><span class="token string">"000002384185791015625"</span><span class="token punctuation">,</span><span class="token string">"000002861022949218750"</span><span class="token punctuation">,</span><span class="token string">"000003337860107421875"</span><span class="token punctuation">,</span><span class="token string">"000003814697265625000"</span><span class="token punctuation">,</span><span class="token string">"000004291534423828125"</span><span class="token punctuation">,</span><span class="token string">"000004768371582031250"</span><span class="token punctuation">,</span><span class="token string">"000005245208740234375"</span><span class="token punctuation">,</span><span class="token string">"000005722045898437500"</span><span class="token punctuation">,</span><span class="token string">"000006198883056640625"</span><span class="token punctuation">,</span><span class="token string">"000006675720214843750"</span><span class="token punctuation">,</span><span class="token string">"000007152557373046875"</span><span class="token punctuation">,</span><span class="token string">"000007629394531250000"</span><span class="token punctuation">,</span><span class="token string">"000008106231689453125"</span><span class="token punctuation">,</span><span class="token string">"000008583068847656250"</span><span class="token punctuation">,</span><span class="token string">"000009059906005859375"</span><span class="token punctuation">,</span><span class="token string">"000009536743164062500"</span><span class="token punctuation">,</span><span class="token string">"000010013580322265625"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000021936950640377856"</span><span class="token punctuation">,</span><span class="token string">"000043873901280755712"</span><span class="token punctuation">,</span><span class="token string">"000065810851921133568"</span><span class="token punctuation">,</span><span class="token string">"000087747802561511424"</span><span class="token punctuation">,</span><span class="token string">"000109684753201889280"</span><span class="token punctuation">,</span><span class="token string">"000131621703842267136"</span><span class="token punctuation">,</span><span class="token string">"000153558654482644992"</span><span class="token punctuation">,</span><span class="token string">"000175495605123022848"</span><span class="token punctuation">,</span><span class="token string">"000197432555763400704"</span><span class="token punctuation">,</span><span class="token string">"000219369506403778560"</span><span class="token punctuation">,</span><span class="token string">"000241306457044156416"</span><span class="token punctuation">,</span><span class="token string">"000263243407684534272"</span><span class="token punctuation">,</span><span class="token string">"000285180358324912128"</span><span class="token punctuation">,</span><span class="token string">"000307117308965289984"</span><span class="token punctuation">,</span><span class="token string">"000329054259605667840"</span><span class="token punctuation">,</span><span class="token string">"000350991210246045696"</span><span class="token punctuation">,</span><span class="token string">"000372928160886423552"</span><span class="token punctuation">,</span><span class="token string">"000394865111526801408"</span><span class="token punctuation">,</span><span class="token string">"000416802062167179264"</span><span class="token punctuation">,</span><span class="token string">"000438739012807557120"</span><span class="token punctuation">,</span><span class="token string">"000460675963447934976"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"000558545864083284007"</span><span class="token punctuation">,</span><span class="token string">"001117091728166568014"</span><span class="token punctuation">,</span><span class="token string">"001675637592249852021"</span><span class="token punctuation">,</span><span class="token string">"002234183456333136028"</span><span class="token punctuation">,</span><span class="token string">"002792729320416420035"</span><span class="token punctuation">,</span><span class="token string">"003351275184499704042"</span><span class="token punctuation">,</span><span class="token string">"003909821048582988049"</span><span class="token punctuation">,</span><span class="token string">"004468366912666272056"</span><span class="token punctuation">,</span><span class="token string">"005026912776749556063"</span><span class="token punctuation">,</span><span class="token string">"005585458640832840070"</span><span class="token punctuation">,</span><span class="token string">"006144004504916124077"</span><span class="token punctuation">,</span><span class="token string">"006702550368999408084"</span><span class="token punctuation">,</span><span class="token string">"007261096233082692091"</span><span class="token punctuation">,</span><span class="token string">"007819642097165976098"</span><span class="token punctuation">,</span><span class="token string">"008378187961249260105"</span><span class="token punctuation">,</span><span class="token string">"008936733825332544112"</span><span class="token punctuation">,</span><span class="token string">"009495279689415828119"</span><span class="token punctuation">,</span><span class="token string">"010053825553499112126"</span><span class="token punctuation">,</span><span class="token string">"010612371417582396133"</span><span class="token punctuation">,</span><span class="token string">"011170917281665680140"</span><span class="token punctuation">,</span><span class="token string">"011729463145748964147"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"009223372036854775808"</span><span class="token punctuation">,</span><span class="token string">"018446744073709551616"</span><span class="token punctuation">,</span><span class="token string">"027670116110564327424"</span><span class="token punctuation">,</span><span class="token string">"036893488147419103232"</span><span class="token punctuation">,</span><span class="token string">"046116860184273879040"</span><span class="token punctuation">,</span><span class="token string">"055340232221128654848"</span><span class="token punctuation">,</span><span class="token string">"064563604257983430656"</span><span class="token punctuation">,</span><span class="token string">"073786976294838206464"</span><span class="token punctuation">,</span><span class="token string">"083010348331692982272"</span><span class="token punctuation">,</span><span class="token string">"092233720368547758080"</span><span class="token punctuation">,</span><span class="token string">"101457092405402533888"</span><span class="token punctuation">,</span><span class="token string">"110680464442257309696"</span><span class="token punctuation">,</span><span class="token string">"119903836479112085504"</span><span class="token punctuation">,</span><span class="token string">"129127208515966861312"</span><span class="token punctuation">,</span><span class="token string">"138350580552821637120"</span><span class="token punctuation">,</span><span class="token string">"147573952589676412928"</span><span class="token punctuation">,</span><span class="token string">"156797324626531188736"</span><span class="token punctuation">,</span><span class="token string">"166020696663385964544"</span><span class="token punctuation">,</span><span class="token string">"175244068700240740352"</span><span class="token punctuation">,</span><span class="token string">"184467440737095516160"</span><span class="token punctuation">,</span><span class="token string">"193690812773950291968"</span><span class="token punctuation">,</span>
+                        <span class="token string">"000000000000000000000"</span><span class="token punctuation">,</span><span class="token string">"109418989131512359209"</span><span class="token punctuation">,</span><span class="token string">"218837978263024718418"</span><span class="token punctuation">,</span><span class="token string">"328256967394537077627"</span><span class="token punctuation">,</span><span class="token string">"437675956526049436836"</span><span class="token punctuation">,</span><span class="token string">"547094945657561796045"</span><span class="token punctuation">,</span><span class="token string">"656513934789074155254"</span><span class="token punctuation">,</span><span class="token string">"765932923920586514463"</span><span class="token punctuation">,</span><span class="token string">"875351913052098873672"</span><span class="token punctuation">,</span><span class="token string">"984770902183611232881"</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+
+<span class="token comment" spellcheck="true">/*10个大数求和*/</span>
+<span class="token keyword">void</span> <span class="token function">add</span><span class="token punctuation">(</span><span class="token keyword">char</span><span class="token operator">*</span> A0<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A1<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A2<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A3<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A4<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A5<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A6<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A7<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A8<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> A9<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> ans<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> a0<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a1<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a2<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a3<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a4<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a5<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a6<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a7<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a8<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">,</span>a9<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> p<span class="token operator">=</span><span class="token number">20</span><span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">/*倒序 &amp; 转换*/</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> q<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>q<span class="token operator">&lt;=</span><span class="token number">20</span><span class="token punctuation">;</span>q<span class="token operator">++</span><span class="token punctuation">,</span>p<span class="token operator">--</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        a0<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A0<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a1<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A1<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a2<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A2<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a3<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A3<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a4<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A4<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a5<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A5<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a6<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A6<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a7<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A7<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a8<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A8<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        a9<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token operator">=</span>A9<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">int</span> w<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//低位到高位的进位</span>
+    <span class="token keyword">char</span><span class="token operator">*</span> b<span class="token operator">=</span><span class="token keyword">new</span> <span class="token keyword">char</span><span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span>p<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>p<span class="token operator">&lt;=</span><span class="token number">20</span><span class="token punctuation">;</span>p<span class="token operator">++</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token keyword">int</span> temp<span class="token operator">=</span>a0<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a1<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a2<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a3<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a4<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a5<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a6<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a7<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a8<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>a9<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">+</span>w<span class="token punctuation">;</span>
+        b<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token operator">=</span>temp<span class="token operator">%</span><span class="token number">10</span><span class="token operator">+</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        w<span class="token operator">=</span>temp<span class="token operator">/</span><span class="token number">10</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>w<span class="token operator">!=</span><span class="token number">0</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//说明ans有22位，不符合</span>
+    <span class="token punctuation">{</span>
+        ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token string">'0'</span><span class="token punctuation">;</span>
+        ans<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token string">'\0'</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span>p<span class="token operator">=</span><span class="token number">20</span><span class="token punctuation">;</span>w<span class="token operator">&lt;=</span><span class="token number">20</span><span class="token punctuation">;</span>w<span class="token operator">++</span><span class="token punctuation">)</span>
+        ans<span class="token punctuation">[</span>w<span class="token punctuation">]</span><span class="token operator">=</span>b<span class="token punctuation">[</span>p<span class="token operator">--</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//ans可能不足21位</span>
+    ans<span class="token punctuation">[</span>w<span class="token punctuation">]</span><span class="token operator">=</span><span class="token string">'\0'</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+
+<span class="token comment" spellcheck="true">/*判断ans内各个数字出现的次数 是否与 枚举各个数字时每个数字出现的次数分别相同*/</span>
+<span class="token keyword">bool</span> <span class="token function">judge</span><span class="token punctuation">(</span><span class="token keyword">int</span> i0<span class="token punctuation">,</span><span class="token keyword">int</span> i1<span class="token punctuation">,</span><span class="token keyword">int</span> i2<span class="token punctuation">,</span><span class="token keyword">int</span> i3<span class="token punctuation">,</span><span class="token keyword">int</span> i4<span class="token punctuation">,</span><span class="token keyword">int</span> i5<span class="token punctuation">,</span><span class="token keyword">int</span> i6<span class="token punctuation">,</span><span class="token keyword">int</span> i7<span class="token punctuation">,</span><span class="token keyword">int</span> i8<span class="token punctuation">,</span><span class="token keyword">int</span> i9<span class="token punctuation">,</span><span class="token keyword">char</span><span class="token operator">*</span> ans<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> time<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//ans各个数字出现的次数</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;=</span><span class="token number">20</span><span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        time<span class="token punctuation">[</span> ans<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span> <span class="token punctuation">]</span><span class="token operator">++</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>time<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">==</span>i0 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token operator">==</span>i1 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token operator">==</span>i2 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token operator">==</span>i3 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token operator">==</span>i4 <span class="token operator">&amp;&amp;</span> 
+        time<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token operator">==</span>i5 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token operator">==</span>i6 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token operator">==</span>i7 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token operator">==</span>i8 <span class="token operator">&amp;&amp;</span> time<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token operator">==</span>i9<span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> time<span class="token operator">=</span><span class="token function">GetTickCount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">char</span> ans<span class="token punctuation">[</span><span class="token number">22</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">/*枚举数字0~9出现的次数*/</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i9<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i9<span class="token operator">&lt;=</span><span class="token number">9</span><span class="token punctuation">;</span>i9<span class="token operator">++</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i0<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i0<span class="token operator">&lt;=</span><span class="token number">20</span><span class="token punctuation">;</span>i0<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//ans[0]!='0'保证ans为21位</span>
+                    cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//剪枝，此后枚举的 各个数字出现次数之和必定大于21</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i1<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i1<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i1<span class="token operator">++</span><span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                <span class="token punctuation">{</span>
+                    <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                    <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                        cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                    <span class="token keyword">break</span><span class="token punctuation">;</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i2<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i2<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i2<span class="token operator">++</span><span class="token punctuation">)</span>
+                <span class="token punctuation">{</span>
+                    <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                    <span class="token punctuation">{</span>
+                        <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                        <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                            cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                        <span class="token keyword">break</span><span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span>
+                    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i3<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i3<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i3<span class="token operator">++</span><span class="token punctuation">)</span>
+                    <span class="token punctuation">{</span>
+                        <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                        <span class="token punctuation">{</span>
+                            <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                            <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                            <span class="token keyword">break</span><span class="token punctuation">;</span>
+                        <span class="token punctuation">}</span>
+                        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i4<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i4<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i4<span class="token operator">++</span><span class="token punctuation">)</span>
+                        <span class="token punctuation">{</span>
+                            <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i4<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                            <span class="token punctuation">{</span>
+                                <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i4<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                                <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span>i4<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                    cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                                <span class="token keyword">break</span><span class="token punctuation">;</span>
+                            <span class="token punctuation">}</span>
+                            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i5<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i5<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i5<span class="token operator">++</span><span class="token punctuation">)</span>
+                            <span class="token punctuation">{</span>
+                                <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i4<span class="token operator">+</span>i5<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                                <span class="token punctuation">{</span>
+                                    <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i4<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i5<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                                    <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span>i4<span class="token punctuation">,</span>i5<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                        cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                                    <span class="token keyword">break</span><span class="token punctuation">;</span>
+                                <span class="token punctuation">}</span>
+                                <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i6<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i6<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i6<span class="token operator">++</span><span class="token punctuation">)</span>
+                                <span class="token punctuation">{</span>
+                                    <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i4<span class="token operator">+</span>i5<span class="token operator">+</span>i6<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                                    <span class="token punctuation">{</span>
+                                        <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i4<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i5<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i6<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                                        <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span>i4<span class="token punctuation">,</span>i5<span class="token punctuation">,</span>i6<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                            cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                                        <span class="token keyword">break</span><span class="token punctuation">;</span>
+                                    <span class="token punctuation">}</span>
+                                    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i7<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i7<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i7<span class="token operator">++</span><span class="token punctuation">)</span>
+                                    <span class="token punctuation">{</span>
+                                        <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i4<span class="token operator">+</span>i5<span class="token operator">+</span>i6<span class="token operator">+</span>i7<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                                        <span class="token punctuation">{</span>
+                                            <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i4<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i5<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i6<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i7<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                                            <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span>i4<span class="token punctuation">,</span>i5<span class="token punctuation">,</span>i6<span class="token punctuation">,</span>i7<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                                cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                                            <span class="token keyword">break</span><span class="token punctuation">;</span>
+                                        <span class="token punctuation">}</span>
+                                        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i8<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i8<span class="token operator">&lt;=</span><span class="token number">21</span><span class="token punctuation">;</span>i8<span class="token operator">++</span><span class="token punctuation">)</span>
+                                        <span class="token punctuation">{</span>
+                                            <span class="token keyword">if</span><span class="token punctuation">(</span>i0<span class="token operator">+</span>i1<span class="token operator">+</span>i2<span class="token operator">+</span>i3<span class="token operator">+</span>i4<span class="token operator">+</span>i5<span class="token operator">+</span>i6<span class="token operator">+</span>i7<span class="token operator">+</span>i8<span class="token operator">+</span>i9<span class="token operator">==</span><span class="token number">21</span><span class="token punctuation">)</span>
+                                            <span class="token punctuation">{</span>
+                                                <span class="token function">add</span><span class="token punctuation">(</span>value<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i0<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i1<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i2<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i3<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i4<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i5<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i6<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">7</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i7<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">8</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i8<span class="token punctuation">]</span><span class="token punctuation">,</span>value<span class="token punctuation">[</span><span class="token number">9</span><span class="token punctuation">]</span><span class="token punctuation">[</span>i9<span class="token punctuation">]</span><span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                                                <span class="token keyword">if</span><span class="token punctuation">(</span>ans<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token operator">!=</span><span class="token string">'0'</span> <span class="token operator">&amp;&amp;</span> <span class="token function">judge</span><span class="token punctuation">(</span>i0<span class="token punctuation">,</span>i1<span class="token punctuation">,</span>i2<span class="token punctuation">,</span>i3<span class="token punctuation">,</span>i4<span class="token punctuation">,</span>i5<span class="token punctuation">,</span>i6<span class="token punctuation">,</span>i7<span class="token punctuation">,</span>i8<span class="token punctuation">,</span>i9<span class="token punctuation">,</span>ans<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                                                    cout<span class="token operator">&lt;&lt;</span>ans<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+                                                <span class="token keyword">break</span><span class="token punctuation">;</span>
+                                            <span class="token punctuation">}</span>
+                                        <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i8</span>
+                                    <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i7</span>
+                                <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i6</span>
+                            <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i5</span>
+                        <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i4</span>
+                    <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i3</span>
+                <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i2</span>
+            <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i1</span>
+        <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i0</span>
+    <span class="token punctuation">}</span> <span class="token comment" spellcheck="true">//i9</span>
+    cout<span class="token operator">&lt;&lt;</span><span class="token string">"Run Time : "</span><span class="token operator">&lt;&lt;</span><span class="token function">GetTickCount</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">-</span>time<span class="token operator">&lt;&lt;</span><span class="token string">"ms"</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/21-wei-shui-xian-hua/">https://exp-blog.com/algorithm/21-wei-shui-xian-hua/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/21-wei-shui-xian-hua/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2F21-wei-shui-xian-hua%2F&amp;body=21%20%E4%BD%8D%E5%A4%A7%E6%95%B0%E7%9A%84%E6%B0%B4%E4%BB%99%E8%8A%B1%E6%95%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2F21-wei-shui-xian-hua%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2F21-wei-shui-xian-hua%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E6%B0%B4%E4%BB%99%E8%8A%B1%E6%95%B0"><span class="toc-text">生成水仙花数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E6%88%90-21-%E4%BD%8D%E5%A4%A7%E6%95%B0%E7%9A%84%E6%B0%B4%E4%BB%99%E8%8A%B1%E6%95%B0"><span class="toc-text">生成 21 位大数的水仙花数</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E6%96%B9%E6%B3%95"><span class="toc-text">具体方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%AA%E6%9E%9D"><span class="toc-text">剪枝</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,587 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Visual Studio 搭建 Boost + CryptoPP 开发环境 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Visual Studio 搭建 Boost + CryptoPP 开发环境</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+      
+    </div>
+    <h1>Visual Studio 搭建 Boost + CryptoPP 开发环境</h1>
+    <p class="meta">EXP · 2023-05-21</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-简介"><a href="#0x00-简介" class="headerlink" title="0x00 简介"></a>0x00 简介</h2><p><a target="_blank" rel="noopener" href="https://www.boost.org/">Boost</a> 和 <a target="_blank" rel="noopener" href="https://www.cryptopp.com/">CryptoPP</a> 都是在 C++ 社区中广泛使用的库，可以扩展和增强 C++ 的功能。</p>
+<ul>
+<li>Boost 是一个被广泛接受和使用的 C++ 库集合，其包含了大量高质量的、可移植的和有效的库。Boost 在许多方面都增强了 C++ 的功能，包括智能指针、图形处理、正则表达式、线程和同步原语、测试框架等等。目前 Boost 的许多组件都已经成为了 C++ 标准库的一部分。</li>
+<li>CryptoPP 也被称为 Crypto++，是一个免费的、开源的 C++ 加密库，提供了一系列密码学算法的实现，包括散列函数、对称加密算法、非对称加密算法、密码学协议等等。</li>
+</ul>
+<p>本文主要记录了如何在 Visual Studio 2022 搭建这两个库的开发环境。</p>
+<h2 id="0x10-安装"><a href="#0x10-安装" class="headerlink" title="0x10 安装"></a>0x10 安装</h2><h3 id="0x11-编译-安装-Boost"><a href="#0x11-编译-安装-Boost" class="headerlink" title="0x11 编译/安装 Boost"></a>0x11 编译/安装 Boost</h3><ol>
+<li>从 <a target="_blank" rel="noopener" href="https://www.boost.org/">Boost</a> 官方网站并下载源码压缩包。</li>
+<li>把下载的压缩包解压到希望存放 Boost 库的地方，如： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\boost</code></li>
+<li>在 CMD 中进入该目录，执行命令编译 Boost 库： <code>bootstrap.bat</code> （Boost 库的一部分是 header-only 的，但有一部分库需要编译才能使用）</li>
+<li>编译后会生成 b2.exe 文件，再执行命令: <code>.\b2.exe</code></li>
+</ol>
+<p>至此 Boost 库安装完成，可以在 <code>boost/stage/lib</code> （<strong>需要记住这个位置</strong>）下看到生成的库文件：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/04.jpg"></p>
+<details>
+<summary><b>如何选择 Boost 的部分库安装</b></summary>
+<br>
+
+<p>编译前可以修改 bootstrap.bat 选择要安装哪些库，声明方式为 <code>--with-${MODULE_NAME}</code>，例如：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/01.jpg"></p>
+<p>此时最终生成哪些库文件是根据你选择的模块决定的。</p>
+</details>
+
+
+
+<h3 id="0x12-编译-安装-CryptoPP"><a href="#0x12-编译-安装-CryptoPP" class="headerlink" title="0x12 编译/安装 CryptoPP"></a>0x12 编译/安装 CryptoPP</h3><ol>
+<li>从 <a target="_blank" rel="noopener" href="https://github.com/weidai11/cryptopp">CryptoPP</a> 的 GitHub 下载源码</li>
+<li>找到 cryptest.sln，双击使用 Visual Studio 打开</li>
+<li>打开后可以看到这个解决方案实际上由 4 个子项目构成：<ul>
+<li>cryptdll</li>
+<li>cryptest</li>
+<li>cryptlib</li>
+<li>dlltest</li>
+</ul>
+</li>
+</ol>
+<p>这 4 个子项目的关系是：</p>
+<ul>
+<li>cryptlib: 基础库，用来生成静态链接库 <code>cryptlib.lib</code></li>
+<li>cryptest: cryptlib 的测试项目，可以不用管</li>
+<li>cryptdll: 依赖 cryptlib，用来生成动态链接库 <code>cryptdll.dll</code>，本文不讨论这个库</li>
+<li>dlltest: cryptdll 的测试项目，可以不用管</li>
+</ul>
+<hr>
+<p>搞清楚关系之后，我们只需要构建 cryptlib.lib 即可，步骤如下：</p>
+<ol>
+<li>右键 cryptlib <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 代码生成：<ul>
+<li>若平台选择 Release x64，那么 运行库 要选择 多线程 MT</li>
+<li>若平台选择 Debug x64，那么 运行库 要选择 多线程 MTd</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/02.jpg"></p>
+<ol start="2">
+<li>确保工具栏当前选择的平台是你期望的，例如 Release x64</li>
+<li>右键 cryptlib <code>-&gt;&gt;</code> 重新生成</li>
+<li>生成结果会打印 cryptlib.lib 的生成路径，<strong>需要记住这个位置</strong>，之后会用到。例如我这里的生成路径为： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\cryptopp\.vs\build\x64\Release\cryptlib.lib</code></li>
+<li>你可以使用同样的方法再编译 Debug x64 的 cryptlib.lib 备用，类似地其生成 cryptlib.lib 的路径为： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\cryptopp\.vs\build\x64\Debug\cryptlib.lib</code></li>
+</ol>
+<p>至此 CryptoPP （静态）库安装完成，可以在生成目录下找到 cryptlib.lib 库文件，而且由于它是静态链接库，所以可以拷贝到任意地方使用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/05.jpg"></p>
+<blockquote>
+<p>cryptlib.pdb 文件无需理会，它只是存储程序调试信息的文件。</p>
+</blockquote>
+<h2 id="0x20-项目配置依赖库"><a href="#0x20-项目配置依赖库" class="headerlink" title="0x20 项目配置依赖库"></a>0x20 项目配置依赖库</h2><p>回到我们这篇文章的最终目标，是搭建 Boost 和 CryptoPP 的开发环境。</p>
+<p>那么如何在自己的解决方案（项目/工程）中配置这两个库的依赖呢？</p>
+<hr>
+<h3 id="0x21-配置-Boost"><a href="#0x21-配置-Boost" class="headerlink" title="0x21 配置 Boost"></a>0x21 配置 Boost</h3><p>为了方便起见，这里我们假设 cryptest 就是我们要开发的项目，用它来进行说明：</p>
+<p>首先添加 头文件 目录：</p>
+<ol>
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 常规 <code>-&gt;&gt;</code> 附加包含目录</li>
+<li>添加 Boost 的 头文件 目录（即根目录），例如我这里是： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\boost</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/06.jpg"></p>
+<ol start="3">
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> 链接器 <code>-&gt;&gt;</code> 常规 <code>-&gt;&gt;</code> 附加库目录</li>
+<li>添加 Boost 的库目录，这个目录就是前面编译后生成的位置，例如我这里是： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\boost\stage\lib</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/07.jpg"></p>
+<p>至此项目完成 Boost 库的配置。</p>
+<p>现在代码中只要声明诸如 <code>#include &lt;regex.hpp&gt;</code> 这样的头文件，就能引用 Boost 的相关库了。</p>
+<hr>
+<h3 id="0x22-配置-CryptoPP"><a href="#0x22-配置-CryptoPP" class="headerlink" title="0x22 配置 CryptoPP"></a>0x22 配置 CryptoPP</h3><p>配置之前，需要明确自己的项目所在的阶段：</p>
+<ul>
+<li>开发阶段：选择 Debug x64，易于调试但文件较大、运行较慢</li>
+<li>发布阶段：选择 Release x64，不易调试但文件较小、运行较快</li>
+</ul>
+<p>之所以要区分，是因为在配置依赖库时，这两个环境是不能同时配置的，否则会编译失败。</p>
+<blockquote>
+<p>C/C++ 的链接器目前还不能智能地选择自己需要哪个库文件</p>
+</blockquote>
+<p>下面以选择 <strong>Release x64</strong> 为例。</p>
+<hr>
+<p>同样地，首先添加 头文件 目录：</p>
+<ol>
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 常规 <code>-&gt;&gt;</code> 附加包含目录</li>
+<li>添加 CryptoPP 的 头文件 目录（即根目录），例如我这里是： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\cryptopp</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/08.jpg"></p>
+<ol start="3">
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> 链接器 <code>-&gt;&gt;</code> 常规 <code>-&gt;&gt;</code> 附加库目录</li>
+<li>添加 CryptoPP 的库目录，这个目录就是前面编译后生成的位置，例如我这里是： <code>S:\04_work\MicrosoftVisualStudio\3rdparty\cryptopp\.vs\build\x64\Release</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/09.jpg"></p>
+<ol start="5">
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> 链接器 <code>-&gt;&gt;</code> 输入 <code>-&gt;&gt;</code> 附加依赖项</li>
+<li>填写 <code>cryptlib.lib</code> （只需要名称即可，会自动从 附加库目录 中寻找）</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/10.jpg"></p>
+<ol start="7">
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 代码生成 <code>-&gt;&gt;</code> </li>
+<li>选择 <code>多线程 MT</code>（需要和前面编译 CryptoPP 时的选择一致）</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/11.jpg"></p>
+<p>至此项目完成 CryptoPP 库的配置。</p>
+<p>现在代码中只要声明诸如 <code>#include &lt;aes.h&gt;</code> 这样的头文件，就能引用 CryptoPP 库了。</p>
+<h2 id="0xF0-FAQ"><a href="#0xF0-FAQ" class="headerlink" title="0xF0 FAQ"></a>0xF0 FAQ</h2><h3 id="0xF1-报错-ITERATOR-DEBUG-LEVEL-不匹配"><a href="#0xF1-报错-ITERATOR-DEBUG-LEVEL-不匹配" class="headerlink" title="0xF1 报错 _ITERATOR_DEBUG_LEVEL 不匹配"></a>0xF1 报错 _ITERATOR_DEBUG_LEVEL 不匹配</h3><p>如果生成解决方案时，有类似报错：</p>
+<pre><code>严重性    代码    说明    项目    文件    行    禁止显示状态
+错误    LNK2038    检测到“_ITERATOR_DEBUG_LEVEL”的不匹配项: 值“0”不匹配值“2”</code></pre>
+<p>说明你正在尝试将以不同配置（具体来说是迭代器调试级别）编译的库（如 cryptlib.lib）链接到你当前的项目。</p>
+<p>首先需要知道，_ITERATOR_DEBUG_LEVEL（迭代器调试级别）是 Microsoft C++ 编译器用于控制其 STL 容器进行迭代器调试的级别：</p>
+<ul>
+<li>值为 0 : 表示没有迭代器调试（Release）</li>
+<li>值为 2 : 表示启用了迭代器调试（Debug）</li>
+</ul>
+<p>更具体的解释，就是当前项目指定了 Debug，但是用了 Release 编译的库（如 cryptlib.lib）； 或当前项目指定了 Release，但是用了 Debug 编译的库。</p>
+<p>解决方法就是保持 项目 与 依赖库 两者 _ITERATOR_DEBUG_LEVEL 的一致性。</p>
+<p>修改位置在前面已经提到很多次了，右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> 链接器 <code>-&gt;&gt;</code> 常规 <code>-&gt;&gt;</code> 附加库目录。</p>
+<blockquote>
+<p>不要同时把 Debug 和 Release 的附加库都依赖到项目中</p>
+</blockquote>
+<p>但有时即使附加库配置正确了，还是会出现这个问题，这时可能 _ITERATOR_DEBUG_LEVEL 在项目中被明确设定为了某个值。</p>
+<p>检查方法为：</p>
+<ol>
+<li>右键项目 <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 预处理器 <code>-&gt;&gt;</code> 预处理器定义</li>
+<li>查找是否存在 _ITERATOR_DEBUG_LEVEL 被设定为某个值的项，将其删除即可</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/12.jpg"></p>
+<h3 id="0xF2-报错-MTd-StaticDebug-不匹配"><a href="#0xF2-报错-MTd-StaticDebug-不匹配" class="headerlink" title="0xF2 报错 MTd_StaticDebug 不匹配"></a>0xF2 报错 MTd_StaticDebug 不匹配</h3><p>如果生成解决方案时，有类似报错：</p>
+<pre><code>严重性    代码    说明    项目    文件    行    禁止显示状态
+错误    LNK2038    检测到“RuntimeLibrary”的不匹配项: 值“MTd_StaticDebug”不匹配值“MT_StaticRelease”</code></pre>
+<p>说明你当前的项目，依赖了一个以不同的 运行时库 所编译的库（如 cryptlib.lib）。</p>
+<p>在 Visual Studio 中，有两种 C++ 运行时库 可以选择：</p>
+<ul>
+<li><code>/MD</code>: 对应动态多线程 DLL 运行时库 <code>Multi-threaded DLL (/MD)</code></li>
+<li><code>/MT</code>: 对应静态多线程运行时库 <code>Multi-threaded (/MT)</code></li>
+<li><code>d</code> 后缀表示 Debug 版本（例如 <code>/MDd</code> 和 <code>/MTd</code>）。</li>
+</ul>
+<p>回到这个报错本身，其意思是： cryptlib.lib 是使用 <code>/MT</code>（MT_StaticRelease）编译的，而当前项目正在用 <code>/MTd</code>（MTd_StaticDebug）编译。</p>
+<p>解决方法就是保持 项目 与 依赖库 两者的 运行时库 一致。</p>
+<p>修改位置在前面已经提及过了，右键 cryptlib <code>-&gt;&gt;</code> 属性 <code>-&gt;&gt;</code> C/C++ <code>-&gt;&gt;</code> 代码生成，根据实际情况修改即可。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/">https://exp-blog.com/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/lang/vs-da-jian-boostcryptopp-kai-fa-huan-jing/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Flang%2Fvs-da-jian-boostcryptopp-kai-fa-huan-jing%2F&amp;body=Visual%20Studio%20%E6%90%AD%E5%BB%BA%20Boost%20%2B%20CryptoPP%20%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Flang%2Fvs-da-jian-boostcryptopp-kai-fa-huan-jing%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Flang%2Fvs-da-jian-boostcryptopp-kai-fa-huan-jing%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E7%AE%80%E4%BB%8B"><span class="toc-text">0x00 简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%AE%89%E8%A3%85"><span class="toc-text">0x10 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E7%BC%96%E8%AF%91-%E5%AE%89%E8%A3%85-Boost"><span class="toc-text">0x11 编译&#x2F;安装 Boost</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E7%BC%96%E8%AF%91-%E5%AE%89%E8%A3%85-CryptoPP"><span class="toc-text">0x12 编译&#x2F;安装 CryptoPP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E9%A1%B9%E7%9B%AE%E9%85%8D%E7%BD%AE%E4%BE%9D%E8%B5%96%E5%BA%93"><span class="toc-text">0x20 项目配置依赖库</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E9%85%8D%E7%BD%AE-Boost"><span class="toc-text">0x21 配置 Boost</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E9%85%8D%E7%BD%AE-CryptoPP"><span class="toc-text">0x22 配置 CryptoPP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-FAQ"><span class="toc-text">0xF0 FAQ</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF1-%E6%8A%A5%E9%94%99-ITERATOR-DEBUG-LEVEL-%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">0xF1 报错 _ITERATOR_DEBUG_LEVEL 不匹配</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF2-%E6%8A%A5%E9%94%99-MTd-StaticDebug-%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-text">0xF2 报错 MTd_StaticDebug 不匹配</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

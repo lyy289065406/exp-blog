@@ -1,0 +1,949 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>白帽子渗透测试入门资源：参考书、课程、工具、认证 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">白帽子渗透测试入门资源：参考书、课程、工具、认证</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/safe/bai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+      
+    </div>
+    <h1>白帽子渗透测试入门资源：参考书、课程、工具、认证</h1>
+    <p class="meta">EXP · 2018-12-16</p>
+    
+      <div class="prose" id="article-body"><h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>初入渗透测试领域，过程中遇到不少错综复杂的知识，也遇到不少坑，特此记录，慢慢整理慢慢填。</p>
+<h2 id="名词解析"><a href="#名词解析" class="headerlink" title="名词解析"></a>名词解析</h2><table>
+<thead>
+<tr>
+<th align="center">名词</th>
+<th align="center">全称</th>
+<th align="center">解析</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-training/penetration-testing-training-kali-linux/">PwK</a></td>
+<td align="center">Penetration Testing with Kali Linux</td>
+<td align="center">Kali-Linux 渗透测试培训课程</td>
+</tr>
+<tr>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-certifications/oscp-offensive-security-certified-professional/?utm_expid=.TeGY58QMT8CDoyMIsdzldg.0&amp;utm_referrer=https://xz.aliyun.com/t/1587/">OSCP</a></td>
+<td align="center">Offensive Security Certified Professional</td>
+<td align="center">攻防安全专家认证</td>
+</tr>
+<tr>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.owasp.org/">OWASP</a></td>
+<td align="center">Open Web Application Security Project</td>
+<td align="center">开放式Web应用程序安全项目<br>它提供有关计算机和互联网应用程序的公正、实际、<br>有成本效益的信息，如<a target="_blank" rel="noopener" href="https://www.owasp.org/index.php/Category:OWASP_Top_Ten_2017_Project">《2017 Top 10 应用风险评估报告》</a><br>其目的是协助个人、企业和机构来发现和使用可信赖软件</td>
+</tr>
+<tr>
+<td align="center">SCAP</td>
+<td align="center">Security Content Automation Protocol</td>
+<td align="center">安全内容自动化协议<br>已成立了<a target="_blank" rel="noopener" href="http://www.scap.org.cn/">SCAP中文社区</a>，集成了协议框架中的CVE、CCE、<br>CPE、CWE、CVSS、OVAL等6种网络安全相关标准数据库</td>
+</tr>
+<tr>
+<td align="center">CVE</td>
+<td align="center">Common Vulnerabilities and Exposures</td>
+<td align="center">公共漏洞与暴露<br>每个CVE都有唯一编号，是一个漏洞字典表</td>
+</tr>
+<tr>
+<td align="center">EXP</td>
+<td align="center">Exploit</td>
+<td align="center">安全术语，指可利用点（如漏洞、代码等）</td>
+</tr>
+<tr>
+<td align="center">vul</td>
+<td align="center">Vulnerabilities</td>
+<td align="center">安全术语，泛指漏洞</td>
+</tr>
+<tr>
+<td align="center">PoC</td>
+<td align="center">Proof of Concept</td>
+<td align="center">漏洞的概念证明，常见是一段可复盘漏洞的代码</td>
+</tr>
+<tr>
+<td align="center">payload</td>
+<td align="center">-</td>
+<td align="center">安全术语，有效载荷，泛指漏洞利用成功后所要做的事情<br>（如Cracker会做一些有害的或者恶性的动作）</td>
+</tr>
+<tr>
+<td align="center">shellcode</td>
+<td align="center">-</td>
+<td align="center">安全术语，payload的一种，让攻击者获得 shell<br>（由于其建立正向/反向shell而得名）</td>
+</tr>
+<tr>
+<td align="center">WAF</td>
+<td align="center">Web Application Firewall</td>
+<td align="center">Web应用防护系统（也称为：网站应用级入侵防御系统）</td>
+</tr>
+<tr>
+<td align="center">Fuzz</td>
+<td align="center">Fuzz testing</td>
+<td align="center">模糊测试，一种安全测试方法<br>它介于完全的手工测试和完全的自动化测试之间<br>而手工测试是指渗透测试，即模拟Cracker进入系统查找漏洞</td>
+</tr>
+<tr>
+<td align="center">社工</td>
+<td align="center">社会工程学攻击</td>
+<td align="center">安全术语，泛指通过心理战术，欺诈他人<br>以收集信息、行骗和入侵计算机系统的行为</td>
+</tr>
+<tr>
+<td align="center">XSS</td>
+<td align="center">Cross Site Scripting</td>
+<td align="center">跨站脚本攻击（缩写首字母为X是为了不与CSS混淆）<br>根据攻击特点分为：反射型XSS、存储型XSS、DOM-XSS</td>
+</tr>
+<tr>
+<td align="center">DoS</td>
+<td align="center">Denial of Service</td>
+<td align="center">拒绝服务攻击</td>
+</tr>
+<tr>
+<td align="center">DDoS</td>
+<td align="center">Distributed Denial of Service</td>
+<td align="center">分布式拒绝服务攻击</td>
+</tr>
+<tr>
+<td align="center">SQLi</td>
+<td align="center">SQL Inject</td>
+<td align="center">SQL注入式攻击</td>
+</tr>
+<tr>
+<td align="center">CSRF</td>
+<td align="center">Cross-site request forgery</td>
+<td align="center">跨站请求伪造攻击</td>
+</tr>
+<tr>
+<td align="center">CORS</td>
+<td align="center">Cross-Origin Resource Sharing</td>
+<td align="center">跨源资源共享</td>
+</tr>
+<tr>
+<td align="center"><a target="_blank" rel="noopener" href="https://gdpr-info.eu/">GDPR</a></td>
+<td align="center">General Data Protection Regulation</td>
+<td align="center">通用数据保护条例，在2018-5-25由欧盟正式出台<br>该条例的适用范围极为广泛，任何收集、传输、保留<br>或处理涉及到欧盟所有成员国内的个人信息的机构组织<br>均受该条例的约束，号称<a target="_blank" rel="noopener" href="http://zhuanlan.51cto.com/art/201801/563326.htm">史上最严个人数据保护条例</a></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>想象自己是一个特工，你的目标是监控一个重要的人，有一天你怀疑目标家里的窗子可能没有关，于是你上前推了推，结果推开了，这是一个 <code>PoC</code>，于是你回去了，开始准备第二天的渗透计划，第二天你通过同样的漏洞渗透进了他家，仔细查看了所有的重要文件，离开时还安装了一个隐蔽的窃听器，这一天你所做的就是一个 <code>Exp</code>，你在他家所做的行为就是不同的 <code>Payload</code>，就把窃听器当作 <code>Shellcode</code> 吧！</p>
+</blockquote>
+<h2 id="Pwk课程与OSCP证书"><a href="#Pwk课程与OSCP证书" class="headerlink" title="Pwk课程与OSCP证书"></a>Pwk课程与OSCP证书</h2><p><a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-certifications/oscp-offensive-security-certified-professional/?utm_expid=.TeGY58QMT8CDoyMIsdzldg.0&amp;utm_referrer=https://xz.aliyun.com/t/1587/"><strong>OSCP认证</strong></a>：是一个专门针对 <a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-training/penetration-testing-training-kali-linux/"><strong>PwK课程</strong></a> 的国际安全专业认证。该认证机构声称，OSCP认证是一个区别于所有其它认证的考试，考试全程采取手动操作实战的方式，而不设笔试环节。这是在安全领域含金量非常高的国际认证。</p>
+<p><strong>认证条件</strong>：无</p>
+<p><strong>考试模式</strong>：OSCP的认证考试也是另类的存在，考生拥有24小时的时间（实际是23小时45分钟）去完成考试，具体如何分配时间由考生自己决定。题目是5台主机（随机抽取），目标是攻入并拿到最高权限（ROOT/SYSTEM）。基于难度级别，成功执行的攻击会获得相应的积分。24小时结束之后，你还有24小时去完成并提交考试报告（需要详细说明攻击步骤和里程碑截屏来证明确实攻破并获得相应权限）。</p>
+<p><strong>考试费用</strong>：最低 $ 800 （30天实验室访问学习 + 考试认证）</p>
+<p><strong>相关链接</strong>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-certifications/oscp-offensive-security-certified-professional/?utm_expid=.TeGY58QMT8CDoyMIsdzldg.0&amp;utm_referrer=https://xz.aliyun.com/t/1587/">OSCP概述</a> </li>
+<li><a target="_blank" rel="noopener" href="https://www.offensive-security.com/information-security-training/penetration-testing-training-kali-linux/">PwK培训材料</a> </li>
+</ul>
+<h2 id="CTF"><a href="#CTF" class="headerlink" title="CTF"></a>CTF</h2><p>Capture The Flag，夺旗赛。</p>
+<p>通过在线靶场进行实战，磨炼网络安全技巧的一种竞技。这里推荐几个免费的 CTF 站点：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.root-me.org/?lang=en">Root Me</a></li>
+<li><a target="_blank" rel="noopener" href="https://cgctf.nuptsast.com/challenges#Web">CG-CTF</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/vulhub/vulhub">Vulhub</a></li>
+</ul>
+<p>不建议找答案，勇敢地刷题吧！ 可以很好地锻炼发掘 EXP 的能（nao）力（dong）~</p>
+<h2 id="工具"><a href="#工具" class="headerlink" title="工具"></a>工具</h2><table>
+<thead>
+<tr>
+<th align="center">工具</th>
+<th align="center">简介</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Kali-Linux</td>
+<td align="center">渗透测试的必备工具包<br>Kali是一个基于 Debian 的 Linux 发行版，专门用于渗透测试的工具系统<br>大多数做安全测试的渗透和审计开源工具都被尽可能多地囊括在内</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.kali.org/downloads/">官网</a></td>
+</tr>
+<tr>
+<td align="center">CVEList</td>
+<td align="center">CVE字典表</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/CVEProject/cvelist">Github</a></td>
+</tr>
+<tr>
+<td align="center">SecLists</td>
+<td align="center">OWASP维护的一个安全信息列表集合<br>该集合包括了用于渗透的各种类型的列表，<br>这些列表包含了237个字典文件以及常用的 Web Shell 攻击载荷，<br>字典文件类型众多，如用户名、密码、域名、敏感数据特征码、模糊测试载荷等</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/danielmiessler/SecLists">Github</a></td>
+</tr>
+<tr>
+<td align="center">Exploit Database</td>
+<td align="center">可利用漏洞数据库（在线）<br>罗列了最新被发现的CVE和PoC等信息，可用于学习漏洞原理和复盘</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.exploit-db.com/">官网</a></td>
+</tr>
+<tr>
+<td align="center">SearchSploit</td>
+<td align="center">与 Exploit Database 配套的命令行工具包（已集成到Kali）<br>它把Exploit Database的数据保存在本地机器（攻击方），<br>通过搜集目标机器（防御方）的信息，在本地发现这些信息的EXP，<br>然后在本地机器提取对应的PoC上传到目标机器实现渗透</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.exploit-db.com/searchsploit">官网</a></td>
+</tr>
+<tr>
+<td align="center">Hydra</td>
+<td align="center">弱密码爆破工具（已集成到Kali）</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/vanhauser-thc/thc-hydra">Github</a></td>
+</tr>
+<tr>
+<td align="center">Burp Suite</td>
+<td align="center">用于攻击web 应用程序的集成平台（谁用谁知道）</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://portswigger.net/burp">官网</a><br><a target="_blank" rel="noopener" href="https://share.weiyun.com/5LDUkNW">破解版</a><br>密：gsqygf</td>
+</tr>
+<tr>
+<td align="center">Arachni</td>
+<td align="center">基于Ruby的Web漏洞扫描工具<br>算不上强大但有其特色，用于评估web应用程序的安全性<br>不仅能对基本的静态或CMS网站进行扫描，<br>还能识别大部分平台的指纹信息（硬盘序列号和网卡物理地址）</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://www.arachni-scanner.com/">官网</a><br><a target="_blank" rel="noopener" href="https://github.com/Arachni/arachni">Github</a></td>
+</tr>
+<tr>
+<td align="center">XSStrike</td>
+<td align="center">基于python的XSS漏洞扫描和利用工具<br>它对参数进行模糊测试之后构建合适的payload，<br>然后对参数进行穷举匹配，大多数payload都是由作者精心构造。<br>其内置爬虫功能，能够检测并尝试绕过WAF，且误报率极低</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/s0md3v/XSStrike">Github</a></td>
+</tr>
+<tr>
+<td align="center">XssPy</td>
+<td align="center">基于python的Web应用XSS漏洞智能扫描器<br>它不仅能检查主页或给定页面，还能够检查网站上的所有链接以及子域<br>微软、斯坦福、摩托罗拉、Informatica等很多大型企业机构都在用</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/faizann24/XssPy">Github</a></td>
+</tr>
+<tr>
+<td align="center">Wfuzz</td>
+<td align="center">Web Fuzzer：Web应用程序评估审查工具<br>它可以对任何字段的HTTP请求中的数据进行模糊处理</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/xmendez/wfuzz">Github</a></td>
+</tr>
+<tr>
+<td align="center">OpenSCAP</td>
+<td align="center">基于C/C++实现的SCAP协议开源框架<br>目的是为SCAP各个标准协议的使用者提供一套简单易用的接口</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://www.open-scap.org/">官网</a><br><a target="_blank" rel="noopener" href="http://www.scap.org.cn/">中文社区</a><br><a target="_blank" rel="noopener" href="https://github.com/OpenSCAP/openscap">Github</a></td>
+</tr>
+<tr>
+<td align="center">Hackvertor</td>
+<td align="center">黑客工具包<br>看看黑客们平时都在用什么工具</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://hackvertor.co.uk/public">官网</a></td>
+</tr>
+<tr>
+<td align="center">SSL/TLS安全评估报告</td>
+<td align="center">检查HTTPS网站的SSL证书安全性</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://myssl.com/">在线检查</a></td>
+</tr>
+<tr>
+<td align="center">SecurityHeaders</td>
+<td align="center">通过分析HTTP响应头，评估相关安全选项是否配置得当<br>可根据评估建议修改配置</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://securityheaders.com/">在线检查</a></td>
+</tr>
+<tr>
+<td align="center">URL Fuzzer</td>
+<td align="center">扫描Web服务器上的隐藏文件/目录是否存在敏感信息</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://pentest-tools.com/website-vulnerability-scanning/discover-hidden-directories-and-files">在线检查</a></td>
+</tr>
+<tr>
+<td align="center">MD5Online</td>
+<td align="center">MD5解密：通过已知的Hash字典逆向爆破<br>（论 MD5 加 salt 的重要性）</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.md5online.org/">在线使用</a></td>
+</tr>
+<tr>
+<td align="center">truffleHog</td>
+<td align="center">排查 Git 项目中是否包含可疑的敏感信息</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/dxa4481/truffleHog">Github</a></td>
+</tr>
+<tr>
+<td align="center">BFG Repo-Cleaner</td>
+<td align="center">移除 Git 库中的大文件或污点提交</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://rtyley.github.io/bfg-repo-cleaner/">官网</a><br><a target="_blank" rel="noopener" href="https://help.github.com/articles/removing-sensitive-data-from-a-repository/">Github</a></td>
+</tr>
+<tr>
+<td align="center">brakeman</td>
+<td align="center">通过静态代码扫描发现代码里的SQL注入问题</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/presidentbeef/brakeman">Github</a></td>
+</tr>
+<tr>
+<td align="center">gixy</td>
+<td align="center">Nginx 配置文件静态分析器<br>防止安全配置错误，并自动进行缺陷检测</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/yandex/gixy">Github</a></td>
+</tr>
+<tr>
+<td align="center">bleach</td>
+<td align="center">HTML净化器<br>对HTML片段进行标签或属性过滤，预防XSS攻击</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://github.com/ecto/bleach">Github</a><br><a target="_blank" rel="noopener" href="https://pypi.org/project/bleach/">Python版</a><br><a target="_blank" rel="noopener" href="http://htmlpurifier.org/">PHP版</a></td>
+</tr>
+<tr>
+<td align="center">New PHP Snippet</td>
+<td align="center">PHP 在线运行环境</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://glot.io/new/php">在线使用</a></td>
+</tr>
+<tr>
+<td align="center">RequestBin</td>
+<td align="center">临时 HTTP 服务器，用于收集 HTTP 请求，XSS 利器</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://requestbin.fullcontact.com/">在线使用</a></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="参考书"><a href="#参考书" class="headerlink" title="参考书"></a>参考书</h2><table>
+<thead>
+<tr>
+<th align="center">参考书（Kali系列）</th>
+<th align="center">简介/版本</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Penetration Testing with Kali Linux (pwk.1.0)</td>
+<td align="center">Kali-Linux渗透测试学习指南<br>PwK 官方文档 v1.0.1 - 2014版</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5Z23CiY">腾讯微云</a><br>密码：4vi4bw</td>
+</tr>
+<tr>
+<td align="center">Instant Kali Linux</td>
+<td align="center">2013<br>Kali快速入门指导</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5ar7k9m">腾讯微云</a><br>密码：ryxi47</td>
+</tr>
+<tr>
+<td align="center">Basic Security Testing with Kali Linux</td>
+<td align="center">2014<br>基于Kali的安全测试</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5PrItbo">腾讯微云</a><br>密码：qw9ym8</td>
+</tr>
+<tr>
+<td align="center">Hacking with Kali - <br>Practical Penetration Testing Techniques</td>
+<td align="center">2014<br>渗透测试实践技术</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/55GnaFY">腾讯微云</a><br>密码：xk8a3z</td>
+</tr>
+<tr>
+<td align="center">Kali Linux Cookbook</td>
+<td align="center">2013<br>Kali指导手册</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5sAQ8mB">腾讯微云</a><br>密码：xhgjcd</td>
+</tr>
+<tr>
+<td align="center">Kali Linux Social Engineering</td>
+<td align="center">2013<br>基于Kali的社会工程</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5eT0MG3">腾讯微云</a><br>密码：gs4xay</td>
+</tr>
+<tr>
+<td align="center">Kali Linux：Assuring Security By Penetration Testing</td>
+<td align="center">2014<br>通过渗透测试确保安全</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5A6P3Ak">腾讯微云</a><br>密码：6nrp2k</td>
+</tr>
+<tr>
+<td align="center">Web Penetration Testing with Kali Linux</td>
+<td align="center">2013<br>web应用渗透测试</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5zhW9me">腾讯微云</a><br>密码：2cxp9c</td>
+</tr>
+</tbody></table>
+<br>
+
+<table>
+<thead>
+<tr>
+<th align="center">参考书（Metasploit系列）</th>
+<th align="center">简介/版本</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Metasploit渗透测试魔鬼训练营</td>
+<td align="center">2013.国内中文原创<br>详细讲解了Metasploit渗透测试的<br>技术、方法和技巧，并提供实战的实验室环境</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5zAbIeM">腾讯微云</a><br>密码：i9ihtu</td>
+</tr>
+<tr>
+<td align="center">Metasploit The Penetration Tester's Guide</td>
+<td align="center">2011<br>渗透测试入门指导</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5bl1xRV">腾讯微云</a><br>密码：6gurxk</td>
+</tr>
+<tr>
+<td align="center">Metasploit Penetration Testing Cookbook</td>
+<td align="center">Jun.2012<br>渗透测试指导手册</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5KfMxPQ">腾讯微云</a><br>密码：r4q73x</td>
+</tr>
+</tbody></table>
+<br>
+
+<table>
+<thead>
+<tr>
+<th align="center">参考书（BackTrack5系列）</th>
+<th align="center">简介/版本</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Offensive Security - <br>Penetration Testing with BackTrack (Lab Guide)</td>
+<td align="center">v3.2<br>渗透测试实验室指导手册</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5XzmA5I">腾讯微云</a><br>密码：fj9sqt</td>
+</tr>
+<tr>
+<td align="center">BackTrack 5 Wireless Penetration Testing Beginner's Guide</td>
+<td align="center">无线网络渗透测试入门指导</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5Ql8le1">腾讯微云</a><br>密码：pdeqfn</td>
+</tr>
+</tbody></table>
+<br>
+
+<table>
+<thead>
+<tr>
+<th align="center">参考书（其他）</th>
+<th align="center">简介/版本</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">影响力（中文版）</td>
+<td align="center">社会工程学<br>人为什么犯贱？</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5mcRzVn">腾讯微云</a><br>密码：ssyf25</td>
+</tr>
+<tr>
+<td align="center">欺骗的艺术（中文版）</td>
+<td align="center">社会工程学<br>世界著名黑客传奇</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5s0Wwqr">腾讯微云</a><br>密码：wtpih9</td>
+</tr>
+<tr>
+<td align="center">Learning Nessus for Penetration Testing</td>
+<td align="center">Jan.2014<br>基于Nessus的渗透测试</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5F4iVQ7">腾讯微云</a><br>密码：dak9um</td>
+</tr>
+<tr>
+<td align="center">PP.Penetration Testing with the Bash shell</td>
+<td align="center">May.2014<br>基于Bash的渗透测试</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/59Ltlbj">腾讯微云</a><br>密码：7saehu</td>
+</tr>
+<tr>
+<td align="center">The Basics of Hacking and Penetration Testing<br>( Ethical Hacking and Penetration Testing Made Easy )</td>
+<td align="center">2011<br>渗透测试的基本理论</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/50E2OGL">腾讯微云</a><br>密码：z9enyr</td>
+</tr>
+<tr>
+<td align="center">The Basics of Hacking and Penetration Testing<br>( Ethical Hacking and Penetration Testing Made Easy )</td>
+<td align="center">The 2nd Edition, 2013<br>渗透测试的基本理论</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5PKAJAU">腾讯微云</a><br>密码：5nwjt3</td>
+</tr>
+<tr>
+<td align="center">Advanced Penetration Testing For Highly-Secured <br>Environments The Ultimate Security Guide</td>
+<td align="center">2012<br>终极指南：高安全环境的渗透测试</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5VoihK7">腾讯微云</a><br>密码：3u3c9t</td>
+</tr>
+<tr>
+<td align="center">Gray Hat Hacking</td>
+<td align="center">The 2nd Edition<br>灰帽子黑客</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5EwizdA">腾讯微云</a><br>密码：4tvjgb</td>
+</tr>
+<tr>
+<td align="center">Hacking - Firewalls And Networks <br>How To Hack Into Remote Computers</td>
+<td align="center">防火墙突破：远程网络渗透</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5CAc1BG">腾讯微云</a><br>密码：k93xfx</td>
+</tr>
+<tr>
+<td align="center">Hacking The Art Of Exploitation</td>
+<td align="center">The 2nd Edition, 2018<br>漏洞利用的艺术</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5FDCNeP">腾讯微云</a><br>密码：5c5ee6</td>
+</tr>
+<tr>
+<td align="center">Hacking Wireless Networks For Dummies</td>
+<td align="center">2005<br>无线网络窃听</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5f7y3QF">腾讯微云</a><br>密码：px7hgj</td>
+</tr>
+<tr>
+<td align="center">Penetration Testing A Hands-On Introduction to Hacking</td>
+<td align="center">2014<br>渗透测试实践指导</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5Wbiij7">腾讯微云</a><br>密码：996jfr</td>
+</tr>
+<tr>
+<td align="center">Practical Hacking - Techniques and Countermeasures</td>
+<td align="center">黑客实践的技术与对策</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://share.weiyun.com/5ON5FQG">腾讯微云</a><br>密码：ne75b9</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="相关文献推荐"><a href="#相关文献推荐" class="headerlink" title="相关文献推荐"></a>相关文献推荐</h2><p><strong>社会工程：</strong></p>
+<ul>
+<li>信息安全之社会工程学（<strong>需梯子</strong>）：<a target="_blank" rel="noopener" href="https://program-think.blogspot.com/2009/05/social-engineering-0-overview.html">常识扫盲</a>、<a target="_blank" rel="noopener" href="https://program-think.blogspot.com/2009/05/social-engineering-1-gather-information.html">信息收集</a>、<a target="_blank" rel="noopener" href="https://program-think.blogspot.com/2009/05/social-engineering-2-pretend.html">假冒身份</a>、<a target="_blank" rel="noopener" href="https://program-think.blogspot.com/2009/05/social-engineering-3-influence.html">施加影响</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/pongba/article/details/1662148">《影响力》——人为什么犯贱</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.zhihu.com/question/26113526">有哪些「社会工程学」攻击手段？</a></li>
+<li><a target="_blank" rel="noopener" href="https://guanjia.qq.com/news/n4/201505/12_18.html">防范社会工程学攻击的技巧与姿势</a></li>
+</ul>
+<p><strong>场景案例：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.douban.com/note/624958066/">Penetration Testing with Kali (PWK) 课程和 Offensive Security Certified Professional (OSCP) 考试回顾</a></li>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/24249045">XSS实战：我是如何拿下你的百度账号</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.kali.org.cn/thread-27331-1-1.html?tdsourcetag=s_pcqq_aiomsg">如何构建自己的渗透测试环境</a></li>
+<li><a target="_blank" rel="noopener" href="https://security.tencent.com/index.php/blog/msg/107">驱散前端安全梦魇——DOMXSS典型场景分析与修复指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.ibm.com/developerworks/cn/web/1102_niugang_csrf/index.html">CSRF 攻击的应对之道</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.ruanyifeng.com/blog/2018/06/ddos.html">DDOS 攻击的防范教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/column/138074.html">海量日志中，如何实时在线检测未知异常行为？看瀚思的序列异常算法</a></li>
+<li><a target="_blank" rel="noopener" href="https://xz.aliyun.com/t/2860">记一次在实战靶机中使用SearchSploit的总结</a></li>
+<li><a target="_blank" rel="noopener" href="https://henryhoggard.co.uk/blog/Paypal-2FA-Bypass">Paypal 2FA Bypass（通过删掉HTTP请求参数绕过验证）</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.antiy.com/response/Upatre.html">部分利用社工技巧的群发邮件样本关联分析</a></li>
+</ul>
+<p><strong>主机入侵：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.qa-knowhow.com/?p=4688">主机威胁入侵检测开源工具与规则</a></li>
+<li><a target="_blank" rel="noopener" href="https://blog.csdn.net/AlexTan_/article/details/52080171">OSSEC主要功能及原理+详细配置+日志文件分析</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.ibm.com/developerworks/cn/opensource/os-cn-elk/index.html">集中式日志系统 ELK 协议栈详解</a></li>
+<li><a target="_blank" rel="noopener" href="https://security.tencent.com/index.php/blog/msg/21">浅谈大型网络入侵检测建设</a></li>
+</ul>
+<p><strong>Linux提权：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://payatu.com/guide-linux-privilege-escalation/">A GUIDE TO LINUX PRIVILEGE ESCALATION</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.xmsec.cc/guide-linux-privilege-escalation/">Linux提权基础介绍</a>（是前一篇的译文）</li>
+<li><a target="_blank" rel="noopener" href="https://blog.g0tmi1k.com/2011/08/basic-linux-privilege-escalation/">Basic Linux Privilege Escalation</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/system/23993.html">史上最全Linux提权后获取敏感信息方法</a>（是前一篇的译文）</li>
+<li><a target="_blank" rel="noopener" href="https://xz.aliyun.com/t/2512">初识linux提权</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.4hou.com/technology/2422.html">渗透测试中的Linux提权</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/sectool/121847.html">Linux提权？这四个脚本可以帮助你</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/system/129549.html">Linux提权：从入门到放弃</a></li>
+</ul>
+<p><strong>Windows提权：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://www.fuzzysecurity.com/tutorials/16.html">Windows Privilege Escalation Fundamentals</a></li>
+<li>Windows下的渗透测试之提权的基本套路<a target="_blank" rel="noopener" href="https://www.anquanke.com/post/id/84852">[上]</a><a target="_blank" rel="noopener" href="https://www.anquanke.com/post/id/84855">[下]</a>（是前一篇的译文）</li>
+<li><a target="_blank" rel="noopener" href="https://xz.aliyun.com/t/2519">Windows提权笔记</a></li>
+<li><a target="_blank" rel="noopener" href="https://xapax.gitbooks.io/security/content/privilege_escalation_windows.html">Privilege Escalation Windows</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.4hou.com/system/10212.html">Windows 提权命令指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/vuls/87463.html">Windows提权的几种姿势</a></li>
+<li><a target="_blank" rel="noopener" href="http://www.secist.com/archives/1070.html">内网渗透之如何玩转Meterpreter？</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/system/184289.html">Windows内核漏洞利用提权教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://xz.aliyun.com/t/203">Metasploit、Powershell之AlwaysInstallElevated提权实战</a></li>
+<li><a target="_blank" rel="noopener" href="http://drops.xmd5.com/static/drops/tips-2227.html">metasploit 渗透测试笔记(meterpreter篇)</a></li>
+</ul>
+<p><strong>WebShell：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/02aac12e459f">webshell原理</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.00theway.org/2017/07/11/bash%20%E5%8F%8D%E5%BC%B9shell/">bash反弹shell原理解析</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.wxwenku.com/d/244863">基于机器学习的web异常检测</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/rookie/190953.html">机器学习入门之像使用Print一样使用算法检测WebShell</a></li>
+<li><a target="_blank" rel="noopener" href="https://sec.ctrip.com/doc/%E6%B6%82%E5%AE%8F%E4%BC%9F-OSSEC%E4%B8%8Ewebshell%E7%9B%91%E6%8E%A7%E6%8E%A2%E7%B4%A2.pdf">OSSEC与webshell实时监控探索</a></li>
+</ul>
+<p><strong>HTTP相关：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Cookies">HTTP cookies</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/jin5354/404forest/issues/54">HTTP 安全最佳实践</a></li>
+<li><a target="_blank" rel="noopener" href="http://cizixs.com/2016/12/12/restful-api-design-guide/">跟着 Github 学习 Restful HTTP API 设计</a></li>
+</ul>
+<p><strong>其他：</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://wizardforcel.gitbooks.io/mst-sec-lecture-notes/content/">米斯特白帽培训讲义</a></li>
+<li><a target="_blank" rel="noopener" href="http://blog.knownsec.com/Knownsec_RD_Checklist/">知道创宇研发技能表v3.1</a></li>
+<li><a target="_blank" rel="noopener" href="https://wizardforcel.gitbooks.io/daxueba-kali-linux-tutorial/content/index.html">大学霸 Kali Linux 安全渗透教程</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/database/68877.html">大数据安全分析漫谈</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/network/124422.html">浅析ReDoS的原理与实践</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freebuf.com/articles/web/155209.html">最好用的开源Web漏扫工具梳理</a></li>
+<li><a target="_blank" rel="noopener" href="https://itextpdf.com/blog/how-completely-remove-file-git-repository">How to completely remove a file from a Git repository</a></li>
+<li><a target="_blank" rel="noopener" href="http://mannix.top/2018/11/25/%E6%B8%97%E9%80%8F%E6%B5%8B%E8%AF%95%E5%B8%B8%E7%94%A8%E5%B7%A5%E5%85%B7%E9%9B%86%E5%90%88/">渗透测试常用工具集合</a></li>
+</ul>
+<hr>
+<h2 id="资源下载"><a href="#资源下载" class="headerlink" title="资源下载"></a>资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://share.weiyun.com/5eRmvxa">腾讯微云（密码：mpgksn）</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/safe/bai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan/">https://exp-blog.com/safe/bai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/safe/bai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fsafe%2Fbai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan%2F&amp;body=%E7%99%BD%E5%B8%BD%E5%AD%90%E6%B8%97%E9%80%8F%E6%B5%8B%E8%AF%95%E5%85%A5%E9%97%A8%E8%B5%84%E6%BA%90%EF%BC%9A%E5%8F%82%E8%80%83%E4%B9%A6%E3%80%81%E8%AF%BE%E7%A8%8B%E3%80%81%E5%B7%A5%E5%85%B7%E3%80%81%E8%AE%A4%E8%AF%81%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fsafe%2Fbai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fsafe%2Fbai-mao-zi-shen-tou-ce-shi-ru-men-zi-yuan%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-text">前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8D%E8%AF%8D%E8%A7%A3%E6%9E%90"><span class="toc-text">名词解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Pwk%E8%AF%BE%E7%A8%8B%E4%B8%8EOSCP%E8%AF%81%E4%B9%A6"><span class="toc-text">Pwk课程与OSCP证书</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CTF"><span class="toc-text">CTF</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7"><span class="toc-text">工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%B9%A6"><span class="toc-text">参考书</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E6%96%87%E7%8C%AE%E6%8E%A8%E8%8D%90"><span class="toc-text">相关文献推荐</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

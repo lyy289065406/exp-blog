@@ -1,0 +1,706 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「Gym 课程笔记 05」经典控制 - Mountain Car 山地车（连续动作） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「Gym 课程笔记 05」经典控制 - Mountain Car 山地车（连续动作）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/gym-bi-ji-05-mountaincarcontinuous/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「Gym 课程笔记 05」经典控制 - Mountain Car 山地车（连续动作）</h1>
+    <p class="meta">EXP · 2024-03-23</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-问题描述"><a href="#0x00-问题描述" class="headerlink" title="0x00 问题描述"></a>0x00 问题描述</h2><p><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/">Mountain Car Continuous</a> 与 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 是一样的题型，区别在于 Mountain Car Continuous 的动作空间是连续的，而 DQN 算法也不再适用于连续动作问题。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-05-mountaincarcontinuous/mountain_car_continuous_ui_epoch_2.gif"></p>
+<h2 id="0x10-问题解读"><a href="#0x10-问题解读" class="headerlink" title="0x10 问题解读"></a>0x10 问题解读</h2><p>从 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/">Mountain Car Continuous</a> 页面的描述中，可以得到以下信息：</p>
+<h3 id="0x11-环境说明"><a href="#0x11-环境说明" class="headerlink" title="0x11 环境说明"></a>0x11 环境说明</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-05-mountaincarcontinuous/01.jpg"></p>
+<p>首先看到这个这个表，它的含义是：</p>
+<ol>
+<li>在 python 通过以下语句可以创建 MountainCarContinuous（版本 v0）的预设环境：<ul>
+<li><code>import gymnasium</code></li>
+<li><code>env = gymnasium.make("MountainCarContinuous-v0")</code></li>
+</ul>
+</li>
+<li>而在这个预设环境中：<ul>
+<li>执行 <code>env.action_space</code> 可以得到动作空间（Action Space）为 <code>Box(-1.0, 1.0, (1,), float32)</code></li>
+<li>执行 <code>env.observation_space</code> 可以得到观测空间（Observation Space）为 <code>Box([-1.2 -0.07], [0.6 0.07], (2,), float32)</code></li>
+</ul>
+</li>
+</ol>
+<h3 id="0x12-动作空间"><a href="#0x12-动作空间" class="headerlink" title="0x12 动作空间"></a>0x12 动作空间</h3><p>文档中给出的动作空间为 <code>[-1.0, 1.0]</code> 的连续空间，表示施加在小车上的力，正值表示向着目标的方向、负值表示背向目标的方向。</p>
+<blockquote>
+<p>这是目前为止首次遇到的连续动作空间问题，之前使用的 DQN 算法并不适用此问题，因此下文会换一种解题方法</p>
+</blockquote>
+<h3 id="0x13-观测空间"><a href="#0x13-观测空间" class="headerlink" title="0x13 观测空间"></a>0x13 观测空间</h3><p>观测空间与 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 是一样的，<code>observation_space</code> 的 2 个独立的观察值分别代表：</p>
+<ul>
+<li>0: Cart Position： 小车位置，即 x 坐标轴的范围</li>
+<li>1: Cart Velocity： 小车速度</li>
+</ul>
+<h3 id="0x14-奖励"><a href="#0x14-奖励" class="headerlink" title="0x14 奖励"></a>0x14 奖励</h3><p>目标是尽快到达右侧山顶的旗帜，因此在结束回合前，它的每一步都会受到惩罚值、只有当到达旗帜时才会收到 +100 的奖励值。</p>
+<blockquote>
+<p>可以不用关注默认的奖励，因为默认的奖励方案并不适用；需要按照 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a> 的奖励方案重新设计</p>
+</blockquote>
+<h3 id="0x15-初始状态"><a href="#0x15-初始状态" class="headerlink" title="0x15 初始状态"></a>0x15 初始状态</h3><p>初始状态中，小车位置为 <code>[-0.6, -0.4]</code> 之间的随机值，小车速度总是为 0。</p>
+<h3 id="0x16-回合终止"><a href="#0x16-回合终止" class="headerlink" title="0x16 回合终止"></a>0x16 回合终止</h3><p>如果发生以下情况之一，则回合终止：</p>
+<ul>
+<li>终止： 小车位置 <code>&gt;= 0.45</code> （到达右侧山顶的旗帜）</li>
+<li>中止： 回合步数大于 999</li>
+</ul>
+<blockquote>
+<p>训练时不建议使用 999，因为事实上 200 步以内已经可以完成，999 不但训练慢、还可能会导致过度训练。</p>
+</blockquote>
+<h2 id="0x20-解题过程"><a href="#0x20-解题过程" class="headerlink" title="0x20 解题过程"></a>0x20 解题过程</h2><p>但是前面已经提过， DQN 算法并不适用连续动作空间的问题：</p>
+<p>这是因为在 DQN 中、智能体可以在给定有限的离散空间中选择一个动作，然后学习一个动作价值函数（Q 函数），为每个状态-动作对赋予一个价值，通过比较和优化有限的动作产生的 Q 值、指导智能体做出决策。</p>
+<p>但在连续动作空间中，动作的可能性是无限的，这使得直接使用 DQN 进行动作选择变得不可行。对于连续动作空间，需要一种能够生成连续动作值的方法，而不是从预先定义的动作集合中选择。</p>
+<h3 id="0x21-算法选型"><a href="#0x21-算法选型" class="headerlink" title="0x21 算法选型"></a>0x21 算法选型</h3><p>早在 <a href="../gym-bi-ji-02-acrobot/">Acrobot</a> 的笔记中我们就提到过，基于贪婪策略的 Q-learning 系列算法中，针对 “离散” 和 “连续” 的问题有不同的适用算法：</p>
+<table>
+<thead>
+<tr>
+<th align="center">状态空间</th>
+<th align="center">动作空间</th>
+<th align="center">算法</th>
+<th align="left">备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">离散</td>
+<td align="center">离散</td>
+<td align="center">Q-learning</td>
+<td align="left">基础算法，使用 Q-table 存储每种状态动作所对应的 Q 值估计</td>
+</tr>
+<tr>
+<td align="center">连续</td>
+<td align="center">离散</td>
+<td align="center">DQN</td>
+<td align="left">为了处理高维的连续状态空间，使用深度神经网络近似处理 Q-table</td>
+</tr>
+<tr>
+<td align="center">连续</td>
+<td align="center">连续</td>
+<td align="center">DDPG</td>
+<td align="left">结合了策略梯度方法和 Q-learning 的思想，使用 Actor-Critic 框架：其中 Actor 负责生成动作，Critic 评估这些动作</td>
+</tr>
+<tr>
+<td align="center">连续</td>
+<td align="center">连续</td>
+<td align="center">TD3</td>
+<td align="left">引入双 Q 学习和延迟策略更新，解决 DDPG 中过估计动作值的问题</td>
+</tr>
+</tbody></table>
+<p>在这里我选择了 TD3 算法。</p>
+<h3 id="0x22-构建-Actor-网络模型"><a href="#0x22-构建-Actor-网络模型" class="headerlink" title="0x22 构建 Actor 网络模型"></a>0x22 构建 Actor 网络模型</h3><p>Actor 负责生成动作，其代码为：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">class</span> <span class="token class-name">Actor</span><span class="token punctuation">(</span>nn<span class="token punctuation">.</span>Module<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">def</span> <span class="token function">__init__</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> obs_size<span class="token punctuation">,</span> action_size<span class="token punctuation">,</span> max_action<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        super<span class="token punctuation">(</span>Actor<span class="token punctuation">,</span> self<span class="token punctuation">)</span><span class="token punctuation">.</span>__init__<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer1 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span>obs_size<span class="token punctuation">,</span> <span class="token number">400</span><span class="token punctuation">)</span> 
+        self<span class="token punctuation">.</span>layer2 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">400</span><span class="token punctuation">,</span> <span class="token number">300</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer3 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">300</span><span class="token punctuation">,</span> action_size<span class="token punctuation">)</span> 
+        self<span class="token punctuation">.</span>max_action <span class="token operator">=</span> max_action
+
+    <span class="token keyword">def</span> <span class="token function">forward</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> x<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        x <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer1<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        x <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer2<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        x <span class="token operator">=</span> self<span class="token punctuation">.</span>max_action <span class="token operator">*</span> torch<span class="token punctuation">.</span>tanh<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer3<span class="token punctuation">(</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> x<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>比对之前的训练代码可知，Actor 的神经网络模型和 DQN 的神经网络模型几乎毫无差别：</p>
+<ol>
+<li>网络模型输入为状态张量 obs_size，输出为动作张量 action_size</li>
+<li>唯一的区别是前向传播函数 forward 的最后一步做了从“离散”映射到“连续”的处理</li>
+</ol>
+<p>forward 的最后一步很关键：</p>
+<ol>
+<li>通过 tanh 函数把网络输出的离散值归一化，落在 <code>[-1, 1]</code> 的标准区间</li>
+<li>然后乘以实际动作空间的上限值 max_action，把标准区间映射回去实际的动作区间</li>
+</ol>
+<blockquote>
+<p>tanh 对应数学上三角函数的 tan</p>
+</blockquote>
+<h3 id="0x23-构建-Critic-网络模型"><a href="#0x23-构建-Critic-网络模型" class="headerlink" title="0x23 构建 Critic 网络模型"></a>0x23 构建 Critic 网络模型</h3><p>Critic 评估 Actor 所生成的动作，其代码为：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">class</span> <span class="token class-name">Critic</span><span class="token punctuation">(</span>nn<span class="token punctuation">.</span>Module<span class="token punctuation">)</span><span class="token punctuation">:</span>
+
+    <span class="token keyword">def</span> <span class="token function">__init__</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> obs_size<span class="token punctuation">,</span> act_size<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        super<span class="token punctuation">(</span>Critic<span class="token punctuation">,</span> self<span class="token punctuation">)</span><span class="token punctuation">.</span>__init__<span class="token punctuation">(</span><span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 第一个 Critic 网络</span>
+        self<span class="token punctuation">.</span>layer1 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span>obs_size <span class="token operator">+</span> act_size<span class="token punctuation">,</span> <span class="token number">400</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer2 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">400</span><span class="token punctuation">,</span> <span class="token number">300</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer3 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">300</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 第二个 Critic 网络</span>
+        self<span class="token punctuation">.</span>layer4 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span>obs_size <span class="token operator">+</span> act_size<span class="token punctuation">,</span> <span class="token number">400</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer5 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">400</span><span class="token punctuation">,</span> <span class="token number">300</span><span class="token punctuation">)</span>
+        self<span class="token punctuation">.</span>layer6 <span class="token operator">=</span> nn<span class="token punctuation">.</span>Linear<span class="token punctuation">(</span><span class="token number">300</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+
+
+    <span class="token comment" spellcheck="true"># x: obs_batch 批量的状态张量，形状为 [batch_size, obs_size]， 如 32x2</span>
+    <span class="token comment" spellcheck="true"># u: act_batch 批量的动作张量，形状为 [batch_size, act_size]， 如 32x1</span>
+    <span class="token comment" spellcheck="true"># “批量”指从【经验回放存储】中每次所取出用于 TD3 学习的经验数量</span>
+    <span class="token keyword">def</span> <span class="token function">forward</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> x<span class="token punctuation">,</span> u<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+
+        <span class="token comment" spellcheck="true"># 表示把两个张量的第 1 维拼接在一起形成一个新的张量</span>
+        <span class="token comment" spellcheck="true"># 即 xu = [ obs_size + act_size ]</span>
+        xu <span class="token operator">=</span> torch<span class="token punctuation">.</span>cat<span class="token punctuation">(</span><span class="token punctuation">[</span>x<span class="token punctuation">,</span> u<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 第一个 Critic 网络的前向传播</span>
+        x1 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer1<span class="token punctuation">(</span>xu<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        x1 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer2<span class="token punctuation">(</span>x1<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        q1 <span class="token operator">=</span> self<span class="token punctuation">.</span>layer3<span class="token punctuation">(</span>x1<span class="token punctuation">)</span>
+
+        <span class="token comment" spellcheck="true"># 第二个 Critic 网络的前向传播</span>
+        x2 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer4<span class="token punctuation">(</span>xu<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        x2 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer5<span class="token punctuation">(</span>x2<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        q2 <span class="token operator">=</span> self<span class="token punctuation">.</span>layer6<span class="token punctuation">(</span>x2<span class="token punctuation">)</span>
+        <span class="token keyword">return</span> q1<span class="token punctuation">,</span> q2
+
+
+    <span class="token comment" spellcheck="true"># 使用 Q1 网络更新 Actor 的 Q 值估计</span>
+    <span class="token keyword">def</span> <span class="token function">Q1</span><span class="token punctuation">(</span>self<span class="token punctuation">,</span> x<span class="token punctuation">,</span> u<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        xu <span class="token operator">=</span> torch<span class="token punctuation">.</span>cat<span class="token punctuation">(</span><span class="token punctuation">[</span>x<span class="token punctuation">,</span> u<span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span>
+        x1 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer1<span class="token punctuation">(</span>xu<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        x1 <span class="token operator">=</span> F<span class="token punctuation">.</span>relu<span class="token punctuation">(</span>self<span class="token punctuation">.</span>layer2<span class="token punctuation">(</span>x1<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        q1 <span class="token operator">=</span> self<span class="token punctuation">.</span>layer3<span class="token punctuation">(</span>x1<span class="token punctuation">)</span>
+        <span class="token keyword">return</span> q1<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>在 TD3 算法中，Critic 模型中实际定义了两个网络。</p>
+<p>这两个网络结构完全相同，但是它们各自独立地学习和更新，以便为同一“状态-动作对”提供两个略有不同的价值估计，其作用是：</p>
+<ol>
+<li>减少过度估计：采用两个网络的最小值作为目标 Q 值，减少 Q 值的过度估计倾向（过度估计会导致策略评估不准确、影响学习性能）</li>
+<li>提高稳定性：两个独立的价值估计可以增加学习过程的稳定性（防止算法过于依赖于某个可能不准确的单一价值估计）</li>
+</ol>
+<p>在这个问题中，obs_size 即观测空间的状态数量，即小车的位置和速度、共 2 个状态； act_size 即动作空间的动作数量，即施加在小车上的力、共 1 个动作。</p>
+<p><code>nn.Linear(obs_size + act_size, 400)</code> 表示 Critic 网络串接了状态和动作（<code>2 + 1 = 3</code>）、第一层网络形状为 <code>3 x 400</code>，即接受输入的张量形状为 <code>k x 3</code>。</p>
+<p><code>nn.Linear(300, 1)</code> 表示最后一层网络形状为 <code>300 x 1</code>、即会输出 1 个评估值，就是对 <code>k x 3</code> 的 Q 价值评估。</p>
+<h3 id="0x24-动作噪音"><a href="#0x24-动作噪音" class="headerlink" title="0x24 动作噪音"></a>0x24 动作噪音</h3><p>在 TD3 算法中，选择下一步动作 action 后，需要为其添加噪音以平滑目标策略：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">add_noise</span><span class="token punctuation">(</span>targs<span class="token punctuation">:</span> TrainArgs<span class="token punctuation">,</span> action<span class="token punctuation">,</span> noise<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    为 action 添加噪音：TD3 通过在选取的动作上添加噪声来平滑目标策略
+    :params: targs 用于训练的环境和模型关键参数
+    :params: action 动作张量        array or tensor
+    :params: noise 噪音张量         array or tensor
+    :return: 添加噪音的动作张量      tensor （维度和形状 与 action和noise 一致）
+    '''</span>
+    min_action <span class="token operator">=</span> torch<span class="token punctuation">.</span>tensor<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>env<span class="token punctuation">.</span>action_space<span class="token punctuation">.</span>low<span class="token punctuation">,</span> device<span class="token operator">=</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">,</span> dtype<span class="token operator">=</span>torch<span class="token punctuation">.</span>float<span class="token punctuation">)</span>
+    max_action <span class="token operator">=</span> torch<span class="token punctuation">.</span>tensor<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>env<span class="token punctuation">.</span>action_space<span class="token punctuation">.</span>high<span class="token punctuation">,</span> device<span class="token operator">=</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">,</span> dtype<span class="token operator">=</span>torch<span class="token punctuation">.</span>float<span class="token punctuation">)</span>
+    action <span class="token operator">=</span> <span class="token punctuation">(</span>action <span class="token operator">+</span> noise<span class="token punctuation">)</span><span class="token punctuation">.</span>clip<span class="token punctuation">(</span>min_action<span class="token punctuation">,</span> max_action<span class="token punctuation">)</span> <span class="token comment" spellcheck="true"># 确保 action + noise 依然在动作空间的取值范围内</span>
+    <span class="token keyword">return</span> action<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>通过添加噪声，TD3 能更有效地探索环境，避免过早收敛到局部最优，保持策略的泛化能力。</p>
+<p>通俗来说，就是使得智能体对输入的小变化不那么敏感，从而提高学习过程的稳定性。</p>
+<blockquote>
+<p>前期在 Actor 上加以一定噪声可以鼓励对环境探索，但噪声对于训练后期算法的收敛是不利的。随着训练的进行逐步减小噪声是一个不错的选择。</p>
+</blockquote>
+<h3 id="0x25-TD3-算法"><a href="#0x25-TD3-算法" class="headerlink" title="0x25 TD3 算法"></a>0x25 TD3 算法</h3><p>和 DQN 类似，在结束训练的每个回合后，TD3 都需要从<strong>经验回放存储</strong>中抽取一批历史样本进行学习：</p>
+<pre class="line-numbers language-python"><code class="language-python"><span class="token keyword">def</span> <span class="token function">td3</span><span class="token punctuation">(</span>targs<span class="token punctuation">:</span> TrainArgs<span class="token punctuation">,</span> total_loss<span class="token punctuation">,</span> step_counter<span class="token punctuation">)</span> <span class="token punctuation">:</span>
+    <span class="token triple-quoted-string string">'''
+    进行 TD3 学习（基于 Q 值的强化学习方法）：
+        这个过程是 TD3 学习算法的核心，它利用从环境中收集的经验来不断调整和优化网络，使得预测的 Q 值尽可能接近实际的 Q 值。
+        通过迭代这个过程，使得神经网络逐渐学习到一个策略，该策略可以最大化累积奖励。
+    :params: targs 用于训练的环境和模型关键参数
+    :params: action 下一步动作
+    :params: total_loss 累积损失
+    :params: step_counter 步数计数器
+    :return: 执行动作后观测空间返回的状态
+    '''</span>
+
+    <span class="token comment" spellcheck="true"># 确保只有当【经验回放存储】中的样本数量超过批处理大小时，才进行学习过程</span>
+    <span class="token comment" spellcheck="true"># 这是为了确保有足够的样本来进行有效的批量学习</span>
+    <span class="token keyword">if</span> len<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>memory<span class="token punctuation">)</span> <span class="token operator">&lt;=</span> targs<span class="token punctuation">.</span>batch_size <span class="token punctuation">:</span>
+        <span class="token keyword">return</span> total_loss
+
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 准备批量数据</span>
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 从【经验回放存储】中随机抽取 batch_size 个样本数</span>
+    <span class="token comment" spellcheck="true"># 这种随机抽样是为了减少样本间的相关性，增强学习的稳定性和效率</span>
+    transitions <span class="token operator">=</span> random<span class="token punctuation">.</span>sample<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>memory<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>batch_size<span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># 解压 transitions 到单独的批次</span>
+    batch <span class="token operator">=</span> Transition<span class="token punctuation">(</span><span class="token operator">*</span>zip<span class="token punctuation">(</span><span class="token operator">*</span>transitions<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># 将每个样本的组成部分 (obs, action, reward, next_obs, done) ，拆分转换为独立的批次</span>
+    obs_batch <span class="token operator">=</span> down_dim<span class="token punctuation">(</span>torch<span class="token punctuation">.</span>stack<span class="token punctuation">(</span>batch<span class="token punctuation">.</span>obs<span class="token punctuation">)</span><span class="token punctuation">.</span>to<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    act_batch <span class="token operator">=</span> torch<span class="token punctuation">.</span>tensor<span class="token punctuation">(</span>np<span class="token punctuation">.</span>array<span class="token punctuation">(</span>batch<span class="token punctuation">.</span>action<span class="token punctuation">)</span><span class="token punctuation">,</span> dtype<span class="token operator">=</span>torch<span class="token punctuation">.</span>float<span class="token punctuation">,</span> device<span class="token operator">=</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">)</span>
+    reward_batch <span class="token operator">=</span> up_dim<span class="token punctuation">(</span>torch<span class="token punctuation">.</span>tensor<span class="token punctuation">(</span>batch<span class="token punctuation">.</span>reward<span class="token punctuation">,</span> dtype<span class="token operator">=</span>torch<span class="token punctuation">.</span>float<span class="token punctuation">,</span> device<span class="token operator">=</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    next_obs_batch <span class="token operator">=</span> down_dim<span class="token punctuation">(</span>torch<span class="token punctuation">.</span>stack<span class="token punctuation">(</span>batch<span class="token punctuation">.</span>next_obs<span class="token punctuation">)</span><span class="token punctuation">.</span>to<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">)</span><span class="token punctuation">)</span>
+    done_batch <span class="token operator">=</span> up_dim<span class="token punctuation">(</span>torch<span class="token punctuation">.</span>tensor<span class="token punctuation">(</span>batch<span class="token punctuation">.</span>done<span class="token punctuation">,</span> dtype<span class="token operator">=</span>torch<span class="token punctuation">.</span>float<span class="token punctuation">,</span> device<span class="token operator">=</span>targs<span class="token punctuation">.</span>device<span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token comment" spellcheck="true"># print(f"obs_batch: {obs_batch}")              # tensor 32x2</span>
+    <span class="token comment" spellcheck="true"># print(f"act_batch: {act_batch}")              # tensor 32x1</span>
+    <span class="token comment" spellcheck="true"># print(f"reward_batch: {reward_batch}")        # tensor 32x1</span>
+    <span class="token comment" spellcheck="true"># print(f"next_obs_batch: {next_obs_batch}")    # tensor 32x2</span>
+    <span class="token comment" spellcheck="true"># print(f"done_batch: {done_batch}")            # tensor 32x1</span>
+
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 更新 Critic 网络</span>
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 计算下一个状态的最大预测 Q 值</span>
+    <span class="token keyword">with</span> torch<span class="token punctuation">.</span>no_grad<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        next_act_batch <span class="token operator">=</span> targs<span class="token punctuation">.</span>target_actor_model<span class="token punctuation">(</span>next_obs_batch<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true"># tensor 32x1</span>
+        noise_batch <span class="token operator">=</span> <span class="token punctuation">(</span>torch<span class="token punctuation">.</span>randn_like<span class="token punctuation">(</span>next_act_batch<span class="token punctuation">)</span> <span class="token operator">*</span> targs<span class="token punctuation">.</span>noise<span class="token punctuation">)</span><span class="token punctuation">.</span>clip<span class="token punctuation">(</span><span class="token operator">-</span>targs<span class="token punctuation">.</span>noise_limit<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>noise_limit<span class="token punctuation">)</span> 
+        next_act_batch <span class="token operator">=</span> add_noise<span class="token punctuation">(</span>targs<span class="token punctuation">,</span> next_act_batch<span class="token punctuation">,</span> noise_batch<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># tensor 32x1</span>
+
+        <span class="token comment" spellcheck="true"># next_obs_batch 必须形状 tensor 32x2</span>
+        <span class="token comment" spellcheck="true"># next_act_batch 必须形状 tensor 32x1</span>
+        target_Q1<span class="token punctuation">,</span> target_Q2 <span class="token operator">=</span> targs<span class="token punctuation">.</span>target_critic_model<span class="token punctuation">(</span>next_obs_batch<span class="token punctuation">,</span> next_act_batch<span class="token punctuation">)</span>
+        target_Q <span class="token operator">=</span> torch<span class="token punctuation">.</span>min<span class="token punctuation">(</span>target_Q1<span class="token punctuation">,</span> target_Q2<span class="token punctuation">)</span>
+        target_Q_values <span class="token operator">=</span> reward_batch <span class="token operator">+</span> <span class="token punctuation">(</span><span class="token number">1</span> <span class="token operator">-</span> done_batch<span class="token punctuation">)</span> <span class="token operator">*</span> targs<span class="token punctuation">.</span>gamma <span class="token operator">*</span> target_Q
+
+
+    <span class="token comment" spellcheck="true"># 获得当前状态下的 Q 值（对当前状态的观测进行前向传播的结果，用于计算损失）</span>
+    <span class="token comment" spellcheck="true"># obs_batch 必须形状 tensor 32x2</span>
+    <span class="token comment" spellcheck="true"># act_batch 必须形状 tensor 32x1</span>
+    current_Q1<span class="token punctuation">,</span> current_Q2 <span class="token operator">=</span> targs<span class="token punctuation">.</span>critic_model<span class="token punctuation">(</span>obs_batch<span class="token punctuation">,</span> act_batch<span class="token punctuation">)</span>
+    critic_loss <span class="token operator">=</span> F<span class="token punctuation">.</span>mse_loss<span class="token punctuation">(</span>current_Q1<span class="token punctuation">,</span> target_Q_values<span class="token punctuation">)</span> <span class="token operator">+</span> F<span class="token punctuation">.</span>mse_loss<span class="token punctuation">(</span>current_Q2<span class="token punctuation">,</span> target_Q_values<span class="token punctuation">)</span>
+    total_loss <span class="token operator">+=</span> critic_loss<span class="token punctuation">.</span>item<span class="token punctuation">(</span><span class="token punctuation">)</span>    <span class="token comment" spellcheck="true"># 更新累积损失</span>
+    optimize_params<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>critic_model<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>critic_optimizer<span class="token punctuation">,</span> critic_loss<span class="token punctuation">)</span>    <span class="token comment" spellcheck="true"># 参数优化</span>
+
+
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 延迟更新 Actor 网络</span>
+    <span class="token comment" spellcheck="true"># ===============================</span>
+    <span class="token comment" spellcheck="true"># 在 TD3 中，Actor 网络的更新频率较低（例如，每 2 次 Critic 更新后更新一次 Actor），以减少策略的方差。</span>
+    <span class="token keyword">if</span> step_counter <span class="token operator">%</span> targs<span class="token punctuation">.</span>update_action_every <span class="token operator">==</span> <span class="token number">0</span> <span class="token punctuation">:</span>
+        actor_loss <span class="token operator">=</span> <span class="token operator">-</span>targs<span class="token punctuation">.</span>critic_model<span class="token punctuation">.</span>Q1<span class="token punctuation">(</span>obs_batch<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>actor_model<span class="token punctuation">(</span>obs_batch<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span>mean<span class="token punctuation">(</span><span class="token punctuation">)</span>
+        total_loss <span class="token operator">+=</span> actor_loss<span class="token punctuation">.</span>item<span class="token punctuation">(</span><span class="token punctuation">)</span>     <span class="token comment" spellcheck="true"># 更新累积损失</span>
+        optimize_params<span class="token punctuation">(</span>targs<span class="token punctuation">.</span>actor_model<span class="token punctuation">,</span> targs<span class="token punctuation">.</span>actor_optimizer<span class="token punctuation">,</span> actor_loss<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true"># 参数优化</span>
+
+    <span class="token keyword">return</span> total_loss<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这个过程和 DQN 十分相似，区别在于两点：</p>
+<ol>
+<li>需要更新两个 Critic 网络，亦即前面提到的 “双 Q 学习”</li>
+<li>Actor 网络只会在隔几回合才更新一次，亦即前面提到的 “延迟策略更新”</li>
+</ol>
+<blockquote>
+<p>具体实现可参考注释或 <a target="_blank" rel="noopener" href="https://github.com/Visuals-AI/gym-course-exercises/blob/master/py/01_Classic_Control/03_Mountain_Car/train_TD3.py#L231">Github 源码</a>，过程中需要注意各个张量的形状，通过<strong>升维或降维</strong>使其与定义的网络模型输入一致。</p>
+</blockquote>
+<h3 id="0x26-奖励重塑"><a href="#0x26-奖励重塑" class="headerlink" title="0x26 奖励重塑"></a>0x26 奖励重塑</h3><p>奖励机制的思路和离散型的 <a href="../gym-bi-ji-04-mountaincar/">Mountain Car</a> 一样，把奖励函数照搬过来即可：</p>
+<ul>
+<li>远离旗帜的初期激励：在小车向远离目标的方向移动时，尤其是当它移动到起点左侧较远的地方时，可以给予小的正奖励（鼓励初期的 “借力” 行为）。</li>
+<li>向目标靠近时的增强激励：当小车开始向目标方向移动并接近目标时，逐渐增加奖励的数额，以强化接近旗帜的行为。</li>
+<li>停滞惩罚：如果小车的速度太低（接近于零），这意味着小车可能正处于停滞状态，此时可以给予一个小的负奖励。</li>
+</ul>
+<h2 id="0x30-解题结果"><a href="#0x30-解题结果" class="headerlink" title="0x30 解题结果"></a>0x30 解题结果</h2><p>其实本题重点在于换一个支持连续动作空间的算法模型 TD3 。</p>
+<p>剩下的问题都已经在<a href="../gym-bi-ji-04-mountaincar/">离散型问题</a>中解决过了，直接训练即可解题：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-05-mountaincarcontinuous/mountain_car_continuous_ui_epoch_3.gif"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/gym-bi-ji-05-mountaincarcontinuous/">https://exp-blog.com/ai/gym-bi-ji-05-mountaincarcontinuous/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/gym-bi-ji-05-mountaincarcontinuous/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fgym-bi-ji-05-mountaincarcontinuous%2F&amp;body=%E3%80%8CGym%20%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%2005%E3%80%8D%E7%BB%8F%E5%85%B8%E6%8E%A7%E5%88%B6%20-%20Mountain%20Car%20%E5%B1%B1%E5%9C%B0%E8%BD%A6%EF%BC%88%E8%BF%9E%E7%BB%AD%E5%8A%A8%E4%BD%9C%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fgym-bi-ji-05-mountaincarcontinuous%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fgym-bi-ji-05-mountaincarcontinuous%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0"><span class="toc-text">0x00 问题描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%97%AE%E9%A2%98%E8%A7%A3%E8%AF%BB"><span class="toc-text">0x10 问题解读</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E7%8E%AF%E5%A2%83%E8%AF%B4%E6%98%8E"><span class="toc-text">0x11 环境说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E5%8A%A8%E4%BD%9C%E7%A9%BA%E9%97%B4"><span class="toc-text">0x12 动作空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E8%A7%82%E6%B5%8B%E7%A9%BA%E9%97%B4"><span class="toc-text">0x13 观测空间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E5%A5%96%E5%8A%B1"><span class="toc-text">0x14 奖励</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x15-%E5%88%9D%E5%A7%8B%E7%8A%B6%E6%80%81"><span class="toc-text">0x15 初始状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x16-%E5%9B%9E%E5%90%88%E7%BB%88%E6%AD%A2"><span class="toc-text">0x16 回合终止</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="toc-text">0x20 解题过程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E7%AE%97%E6%B3%95%E9%80%89%E5%9E%8B"><span class="toc-text">0x21 算法选型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E6%9E%84%E5%BB%BA-Actor-%E7%BD%91%E7%BB%9C%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x22 构建 Actor 网络模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E6%9E%84%E5%BB%BA-Critic-%E7%BD%91%E7%BB%9C%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x23 构建 Critic 网络模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x24-%E5%8A%A8%E4%BD%9C%E5%99%AA%E9%9F%B3"><span class="toc-text">0x24 动作噪音</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x25-TD3-%E7%AE%97%E6%B3%95"><span class="toc-text">0x25 TD3 算法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x26-%E5%A5%96%E5%8A%B1%E9%87%8D%E5%A1%91"><span class="toc-text">0x26 奖励重塑</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E8%A7%A3%E9%A2%98%E7%BB%93%E6%9E%9C"><span class="toc-text">0x30 解题结果</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

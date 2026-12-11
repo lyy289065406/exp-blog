@@ -1,0 +1,630 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>trojan 睁眼看世界教程 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">trojan 睁眼看世界教程</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+      
+    </div>
+    <h1>trojan 睁眼看世界教程</h1>
+    <p class="meta">EXP · 2020-08-28</p>
+    
+      <div class="prose" id="article-body"><h2 id="trojan-简介"><a href="#trojan-简介" class="headerlink" title="trojan 简介"></a>trojan 简介</h2><p>trojan 是近两年兴起的科学上网工具，项目源码为 <a target="_blank" rel="noopener" href="https://github.com/trojan-gfw">https://github.com/trojan-gfw</a>。</p>
+<p>与强调加密和混淆的 SS/SSR 等工具不同，trojan 将通信流量伪装成互联网上最常见的 HTTPS 流量，从而有效防止流量被  <a target="_blank" rel="noopener" href="https://zh.wikipedia.org/wiki/%E9%98%B2%E7%81%AB%E9%95%BF%E5%9F%8E">GFW</a>  检测和干扰。</p>
+<p>在敏感时期，相比于 Shadowsocks 和 v2ray， trojan 能提供更稳定的上网体验。</p>
+<h2 id="trojan-原理"><a href="#trojan-原理" class="headerlink" title="trojan 原理"></a>trojan 原理</h2><p>trojan 在设计时采用了更适应国情的思路。早期在穿透 GFW 时，人们认为强加密和随机混淆可能会欺骗 GFW 的过滤机制。然而trojan 实现了这个思路的反面：它模仿了互联网上最常见的 HTTPS 协议，以诱骗 GFW 认为它就是 HTTPS，从而不被识别。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/01.jpg"></p>
+<p>如图所示，trojan 工作在 443 端口，并且处理来自外界的 HTTPS 请求，如果是合法的 trojan 请求，那么为该请求提供代理服务，否则将该流量转交给 nginx，由 nginx 为其提供 web 服务。</p>
+<p>基于这个工作过程可知，trojan 的一切表现均与 nginx 一致，不会引入额外特征，从而达到无法识别的效果。当然，为了防止恶意探测，我们需要将 80 端口的流量全部重定向到 nginx，并且服务器尽量只暴露 80 和 443 端口，这样可以使得服务器与常见的 web 服务器表现一致。</p>
+<h2 id="安装前准备"><a href="#安装前准备" class="headerlink" title="安装前准备"></a>安装前准备</h2><ul>
+<li>申请 1 台海外 VPS 服务器： 用于提供科学上网代理</li>
+<li>申请 1 个域名并解析到该 VPS 服务器： 用于伪装 web 站点</li>
+</ul>
+<h3 id="申请-VPS-服务器"><a href="#申请-VPS-服务器" class="headerlink" title="申请 VPS 服务器"></a>申请 VPS 服务器</h3><p>调研了多个海外 VPS 服务商，首推 <a target="_blank" rel="noopener" href="https://www.vultr.com/?ref=9626595">vultr</a>， 1C1G 的配置 5 美刀/月，很实惠。每个月有 1000G 流量，看视频都足够了。</p>
+<ul>
+<li>👉 VPS 服务器注册传送门： <a target="_blank" rel="noopener" href="https://www.vultr.com/?ref=9626595">vultr</a></li>
+<li>👉 vultr 注册首充 $35 送 $100 优惠<a target="_blank" rel="noopener" href="https://www.vultr.com/?ref=9626596-8H">点我</a></li>
+</ul>
+<p>当然其他 VPS 服务商也不会差多少，都是价格的问题，自己按需选择即可。</p>
+<blockquote>
+<p>注意不要选用国内的云服务器，腾讯云、阿里云等都是禁止访问外网的，更别说科学上网了。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/02.jpg"></p>
+<p>若选择了 CentOS 系统，先登陆服务器关闭 SELinux : </p>
+<pre class="line-numbers language-shell"><code class="language-shell">setenforce 0<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后修改防火墙规则，放行相关协议流量：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">firewall-cmd --permanent --add-service=https
+firewall-cmd --permanent --add-service=http
+firewall-cmd --permanent --add-port=80/tcp
+firewall-cmd --permanent --add-port=443/tcp
+firewall-cmd --permanent --add-port=8443/tcp
+firewall-cmd --reload<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>或者直接关闭防火墙亦可：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">systemctl stop firewalld
+systemctl disable firewalld<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<blockquote>
+<p>若 VPS 页面控制台可以配置安全组/访问控制规则，需记得放行相应端口： 80、 443、 8443</p>
+</blockquote>
+<h3 id="申请域名与解析"><a href="#申请域名与解析" class="headerlink" title="申请域名与解析"></a>申请域名与解析</h3><p>需要注意的是，申请域名不能在国内的服务商处进行申请，比如阿里云，腾讯云等，因为国内的域名需要备案（即在政府审批）后才能使用，而由于我们是用来科学上网的，不可能去备案的，而且备案需要很长的时间。</p>
+<p>因此我们只能在国外的服务商处注册域名，因为国外的域名除了 <code>.cn</code> 之外，不需要备案，即买即用。</p>
+<p>以前可以通过 <a target="_blank" rel="noopener" href="https://www.freenom.com/">freenom</a> 申请免费域名，但是现在这个网站越来越不稳定，总是申请不上。</p>
+<p>这里推荐在最便宜的域名服务商 <a target="_blank" rel="noopener" href="https://www.namesilo.com/">namesilo</a> 购买的域名，使用 <code>.xyz</code> 域名只需要 0.99 美刀/年，而且提供免费的域名解析服务。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/03.jpg"></p>
+<p>购买域名后，通过 【Manage My Domains】 =&gt; 【Domain】 =&gt; 【DNS Records:Update】 添加两个 A 类型域名解析（无 <code>www</code> 和 有 <code>www</code>），都解析到前面租用的 VPS 服务器 IP 即可，大概 1 小时生效。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/04.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/05.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/06.jpg"></p>
+<blockquote>
+<p>根据 trojan的 原理，其实无需域名也能使用，直接对 VPS IP 自签发证书即可，但是直接通过 IP 提供 web 服务很容易被电信查到，不如有域名的稳定</p>
+</blockquote>
+<h3 id="申请域名-HTTPS-证书"><a href="#申请域名-HTTPS-证书" class="headerlink" title="申请域名 HTTPS 证书"></a>申请域名 HTTPS 证书</h3><p>有很多方法可以为域名申请 HTTPS 证书，这里推荐使用 Let’s Encrypt 获取免费证书。</p>
+<p>Let’s Encrypt 是一个免费、非营利性的开放证书权威中心，由互联网安全研究小组（ISRG）支持，签发的免费证书被各个主流浏览器认可。任何域名持有人均可使用 Let’s Encrypt 申请免费证书来加密网站流量，公司、机构则建议付费获取 OV、EV 证书。</p>
+<blockquote>
+<p>域名没备案且 VPS 在国内，可能无法申请成功，解决办法请参考 <a target="_blank" rel="noopener" href="https://tlanyan.me/lets-encrypt-renew-error-challenge-failed-for-domain-xxxx/">这里</a></p>
+</blockquote>
+<p>要获得 Let’s Encrypt 颁发的证书，需要首先安装 certbot ，这里通过 python3 安装：</p>
+<pre class="line-numbers language-shell"><code class="language-shell"># 考虑到国内安装超时问题，已指定了安装源为清华源
+python3 -m pip install certbot --default-timeout=600 -i https://pypi.tuna.tsinghua.edu.cn/simple<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>然后通过此命令申请域名的 HTTPS 证书（<strong>注意替换 YOUR_DOMAIN</strong>）：</p>
+<pre class="line-numbers language-shell"><code class="language-shell"># 第一次执行该命令，需要根据交互步骤先注册邮箱（注意保存好），以后不再需要
+# 该命令会占用 80 端口，执行前注意要停止相关进程（如 nginx）
+/usr/local/bin/certbot certonly --standalone -d YOUR_DOMAIN -d www.YOUR_DOMAIN<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>注：若是更换过域名，需要先删除 <code>/etc/letsencrypt/live/旧域名</code> 和 <code>/etc/letsencrypt/renewal/旧域名.conf</code>，否则无法生成新域名的证书。</p>
+</blockquote>
+<p>证书默认的有效期为 90 天，在到期前的 30 天可以重新执行以下命令为更新证书有效期：</p>
+<pre class="line-numbers language-shell"><code class="language-shell"># 该命令会占用 80 端口，执行前注意要停止相关进程（如 nginx）
+/usr/local/bin/certbot renew<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>但是每次都手动更新会比较麻烦，可以将其设置到 crontab 自动更新证书：</p>
+<pre class="line-numbers language-shell"><code class="language-shell"># 编辑定时任务
+crontab -e
+
+# 每两个月更新一次证书
+0 0 1 */2 0 /usr/local/bin/certbot renew<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>certbot 申请的证书存储在 <code>/etc/letsencrypt</code> 目录:</p>
+<ul>
+<li>其他目录为 certbot 的注册账号信息</li>
+<li><code>archive/YOUR_DOMAIN/</code> ： 存储 YOUR_DOMAIN 域名申请过的历史证书</li>
+<li><code>live/YOUR_DOMAIN/</code> ： 存储 YOUR_DOMAIN 域名当前有效证书的链接文件</li>
+</ul>
+<p>之后会用到的只有两个文件：</p>
+<ul>
+<li><code>/etc/letsencrypt/live/YOUR_DOMAIN/fullchain.pem</code></li>
+<li><code>/etc/letsencrypt/live/YOUR_DOMAIN/privkey.pem</code></li>
+</ul>
+<h2 id="在宿主机安装服务端"><a href="#在宿主机安装服务端" class="headerlink" title="在宿主机安装服务端"></a>在宿主机安装服务端</h2><h3 id="安装-trojan"><a href="#安装-trojan" class="headerlink" title="安装 trojan"></a>安装 trojan</h3><p>官方提供了一个 <a target="_blank" rel="noopener" href="https://github.com/trojan-gfw/trojan-quickstart">快速安装脚本</a>，直接执行如下命令可完成 trojan 服务端的安装:</p>
+<pre class="line-numbers language-shell"><code class="language-shell">sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/trojan-gfw/trojan-quickstart/master/trojan-quickstart.sh)"<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>安装完成后 trojan 会得到以下文件：</p>
+<ul>
+<li>启动脚本： <code>/etc/systemd/system/trojan.service</code></li>
+<li>执行脚本： <code>/usr/local/bin/trojan</code></li>
+<li>配置文件： <code>/usr/local/etc/trojan/config.json</code></li>
+</ul>
+<p>修改 <code>/usr/local/etc/trojan/config.json</code> 四处位置：</p>
+<ul>
+<li><code>remote_addr</code>: 伪装为 HTTP 服务的站点 IP， 因为后面会用 nginx 部署在本地，因此设置为 <code>127.0.0.1</code> 即可</li>
+<li><code>password</code>: 之后 trojan 客户端连接到 trojan 服务的密码，可以设置多个</li>
+<li><code>cert</code>: 前面申请的域名证书文件位置， 如 <code>/etc/letsencrypt/live/YOUR_DOMAIN/fullchain.pem</code></li>
+<li><code>key</code>: 前面申请的域名证书私钥位置， 如 <code>/etc/letsencrypt/live/YOUR_DOMAIN/privkey.pem</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/07.jpg"></p>
+<p>最后启动 trojan 服务并设置为开机自启：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">systemctl start trojan
+systemctl enable trojan<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<h3 id="安装-nginx"><a href="#安装-nginx" class="headerlink" title="安装 nginx"></a>安装 nginx</h3><p>以 CentOS 为例，安装命令为：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">yum install -y epel-release && yum install -y nginx<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>安装完成后，可把伪装站点的 HTML 文件上传到 <code>/usr/share/nginx/html</code> 目录。</p>
+<p>修改 <code>/etc/nginx/conf.d/default.conf</code> 配置伪装站点的服务参数，参考配置如下（<strong>注意替换 YOUR_DOMAIN</strong>）：</p>
+<pre><code>server {
+    listen 80;
+    server_name YOUR_DOMAIN www.YOUR_DOMAIN;
+
+    # rewrite ^(.*) https://$server_name$1 permanent;
+    return 302 https://$server_name:8443$request_uri;
+}
+
+server {
+    listen 8443 ssl;
+    server_name YOUR_DOMAIN www.YOUR_DOMAIN;
+
+    charset utf-8;
+    ssl_certificate /etc/letsencrypt/live/YOUR_DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/YOUR_DOMAIN/privkey.pem;
+
+    # TLSv1.3需要nginx 1.13.0以上版本
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # 如果nginx版本低，建议使用这种加密算法配置
+    # ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE:ECDH:AES:HIGH:!NULL:!aNULL:!MD5:!ADH:!RC4;
+
+    ssl_ciphers ECDHE-RSA-AES256-GCM-SHA512:DHE-RSA-AES256-GCM-SHA512:ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-SHA384;
+    ssl_ecdh_curve secp384r1;
+    ssl_prefer_server_ciphers on;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 10m;
+    ssl_session_tickets off;
+    keepalive_timeout 70;
+
+    location / {
+        root /usr/share/nginx/html;
+        index index.html index.htm;
+    }
+
+    error_page 500 502 503 504 /50x.html;
+
+    location = /50x.html {
+        root /usr/share/nginx/html;
+    }
+}</code></pre>
+<p>最后启动 nginx 服务并设置为开机自启：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">systemctl start nginx
+systemctl enable nginx<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>至此 trojan 服务安装完成。</p>
+<h2 id="在-Docker-安装服务端（推荐）"><a href="#在-Docker-安装服务端（推荐）" class="headerlink" title="在 Docker 安装服务端（推荐）"></a>在 Docker 安装服务端（推荐）</h2><p>但是直接在宿主机上安装 trojan 服务比较繁琐，故我把前面的流程封装成 docker ，以便一键安装。</p>
+<p>先在宿主机完成 docker、docker-compose、certbot 的安装，并按前述说明申请域名的 HTTPS 证书。</p>
+<p>docker 构建源码已上传到 <a target="_blank" rel="noopener" href="https://github.com/EXP-Tools/trojan-docker">Github</a>， 主要的安装步骤如下：</p>
+<pre class="line-numbers language-shell"><code class="language-shell"># 下载项目源码
+git clone https://github.com/EXP-Tools/trojan-docker /usr/local/trojan-docker
+cd /usr/local/trojan-docker
+
+# 构建 docker 镜像
+# password 为之后客户端连接 trojan 的密码
+# domain 为前面准备好的域名
+password=YOUR_PASSWORD domain=YOUR_DOMAIN docker-compose build
+
+# 刷新证书有效期，并复制宿主机的 HTTPS 证书到 docker 容器
+# 建议把此脚本设置到 crontab 定时执行
+./renew_cert.sh
+
+# 在后台启动 trojan 服务
+docker-compose up -d<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>最后把 <code>/usr/local/trojan-docker/nginx/html</code> 下的内容替换为伪装站点的 HTML 内容即可。</p>
+<p>至此 trojan 服务安装完成。</p>
+<h2 id="安装-PC-客户端（Windows-Mac-Linux）"><a href="#安装-PC-客户端（Windows-Mac-Linux）" class="headerlink" title="安装 PC 客户端（Windows / Mac / Linux）"></a>安装 PC 客户端（Windows / Mac / Linux）</h2><h3 id="安装-Qv2ray"><a href="#安装-Qv2ray" class="headerlink" title="安装 Qv2ray"></a>安装 Qv2ray</h3><p>trojan 的客户端有很多，推荐使用 <a target="_blank" rel="noopener" href="https://github.com/Qv2ray/Qv2ray">Qv2ray</a>， 支持 Windows / Mac / Linux 全平台。</p>
+<p>安装步骤参考 <a target="_blank" rel="noopener" href="https://qv2ray.net/getting-started/">官方手册</a> 即可。</p>
+<p>安装完成后，在 【添加】 =&gt; 【订阅/手动输入】 =&gt; 【打开连接编辑器】 填写 域名 和 trojan 服务端设置的密码即可连接到 trojan 服务端。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/09.jpg"></p>
+<h3 id="Chrome-配置-Proxy-SwitchyOmega"><a href="#Chrome-配置-Proxy-SwitchyOmega" class="headerlink" title="Chrome 配置 Proxy SwitchyOmega"></a>Chrome 配置 Proxy SwitchyOmega</h3><p>但仅仅是连接到 trojan 服务端并不能访问外网，还需要把本地流量导向 Qv2ray 。</p>
+<p>通过 【首选项】 =&gt; 【入站设置】 可以看见 Qv2ray 在本地启动了 SOCK5:1088 和 HTTP:8888 两个代理服务。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/10.jpg"></p>
+<p>此时只能通过系统全局代理把本地流量导向 Qv2ray ，但因为是全局代理，十分不方便：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/11.jpg"></p>
+<p>建议在 <a target="_blank" rel="noopener" href="https://www.google.cn/chrome/">Chrome</a> 浏览器安装 <a target="_blank" rel="noopener" href="https://chrome.google.com/webstore/detail/proxy-switchyomega/padekgcemlokbadohgkifijomclgjgif?hl=zh-CN">Proxy SwitchyOmega</a> 插件（需科学上网），新建情景模式配置 SOCK5:1088 代理服务，再利用 auto switch 根据域名条件按需把流量导向 Qv2ray 即可。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/12.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/13.jpg"></p>
+<h2 id="安装手机客户端（Android）"><a href="#安装手机客户端（Android）" class="headerlink" title="安装手机客户端（Android）"></a>安装手机客户端（Android）</h2><p>官方提供了 <a target="_blank" rel="noopener" href="https://github.com/trojan-gfw/igniter">igniter</a> 客户端，安装后填写 域名 和 trojan 服务端设置的密码即可直接使用。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/08.jpg"></p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://tlanyan.me/trojan-tutorial/#prepare">trojan教程</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://trojan-tutor.github.io/2019/04/10/p41.html">自建梯子教程 –Trojan版本</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.freesion.com/article/5576153940/">CENTOS7 搭建TROJAN实现”代理上网”</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.rultr.com/tutorials/3863.html">Trojan 与 Nginx 配合使用域名证书提供服务</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://tlanyan.me/use-lets-encrypt-certificate/">使用Let’s Encrypt获取免费证书</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://tlanyan.me/trojan-clients-download/">trojan客户端下载</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://ssr.tools/1604">Trojan-Qt5下载及使用教程</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/">https://exp-blog.com/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fnet%2Ftrojan-zheng-yan-kan-shi-jie-jiao-cheng%2F&amp;body=trojan%20%E7%9D%81%E7%9C%BC%E7%9C%8B%E4%B8%96%E7%95%8C%E6%95%99%E7%A8%8B%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fnet%2Ftrojan-zheng-yan-kan-shi-jie-jiao-cheng%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fnet%2Ftrojan-zheng-yan-kan-shi-jie-jiao-cheng%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#trojan-%E7%AE%80%E4%BB%8B"><span class="toc-text">trojan 简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#trojan-%E5%8E%9F%E7%90%86"><span class="toc-text">trojan 原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E5%89%8D%E5%87%86%E5%A4%87"><span class="toc-text">安装前准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7-VPS-%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">申请 VPS 服务器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7%E5%9F%9F%E5%90%8D%E4%B8%8E%E8%A7%A3%E6%9E%90"><span class="toc-text">申请域名与解析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%B3%E8%AF%B7%E5%9F%9F%E5%90%8D-HTTPS-%E8%AF%81%E4%B9%A6"><span class="toc-text">申请域名 HTTPS 证书</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E5%AE%BF%E4%B8%BB%E6%9C%BA%E5%AE%89%E8%A3%85%E6%9C%8D%E5%8A%A1%E7%AB%AF"><span class="toc-text">在宿主机安装服务端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-trojan"><span class="toc-text">安装 trojan</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-nginx"><span class="toc-text">安装 nginx</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-Docker-%E5%AE%89%E8%A3%85%E6%9C%8D%E5%8A%A1%E7%AB%AF%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">在 Docker 安装服务端（推荐）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-PC-%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%88Windows-Mac-Linux%EF%BC%89"><span class="toc-text">安装 PC 客户端（Windows &#x2F; Mac &#x2F; Linux）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85-Qv2ray"><span class="toc-text">安装 Qv2ray</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Chrome-%E9%85%8D%E7%BD%AE-Proxy-SwitchyOmega"><span class="toc-text">Chrome 配置 Proxy SwitchyOmega</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E6%89%8B%E6%9C%BA%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%88Android%EF%BC%89"><span class="toc-text">安装手机客户端（Android）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

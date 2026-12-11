@@ -1,0 +1,789 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「SD 零基础入门 09」LoRA 训练：不会炼丹的魔法师不是一个好画家 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「SD 零基础入门 09」LoRA 训练：不会炼丹的魔法师不是一个好画家</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/sd-ru-men-09-lora-train/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「SD 零基础入门 09」LoRA 训练：不会炼丹的魔法师不是一个好画家</h1>
+    <p class="meta">EXP · 2023-06-12</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-导航"><a href="#0x00-导航" class="headerlink" title="0x00 导航"></a>0x00 导航</h2><p>鉴于 AI 绘画的知识点较多，限于篇幅及便于分类组织，我会以一个系列文章的形式记录：</p>
+<ul>
+<li>系列 01：《<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">AI 绘画原理与工具</a>》</li>
+<li>系列 02：《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">AI 绘画模型扫盲</a>》</li>
+<li>系列 03：《<a href="https://exp-blog.com/ai/sd-ru-men-03-ai-hui-hua-mo-xing-tui-jian/">AI 绘画模型推荐</a>》</li>
+<li>系列 04：《<a href="https://exp-blog.com/ai/sd-ru-men-04-wen-sheng-tu/">文生图：不会念咒的炼丹师不是一个好画家</a>》</li>
+<li>系列 05：《<a href="https://exp-blog.com/ai/sd-ru-men-05-tu-sheng-tu/">图生图：突破次元圈限制</a>》</li>
+<li>系列 06：《<a href="https://exp-blog.com/ai/sd-ru-men-06-gao-qing-xiu-fu/">高清修复：轻松拥有 24K 钛合金画质</a>》</li>
+<li>系列 07：《<a href="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/">提示词进阶：渐变|交替|混合</a>》</li>
+<li>系列 08：《<a href="https://exp-blog.com/ai/sd-ru-men-08-lora/">LoRA 专题：五大应用场景</a>》</li>
+<li><strong>系列 09</strong>：《<a href="https://exp-blog.com/ai/sd-ru-men-09-lora-train/">LoRA 训练：不会炼丹的魔法师不是一个好画家</a>》</li>
+<li>系列 10：《<a href="https://exp-blog.com/ai/sd-ru-men-10-controlnet/">ControlNet: 姿态控制</a>》</li>
+<li>系列 11：《<a href="https://exp-blog.com/ai/sd-ru-men-11-qrcode-logo/">ControlNet 进阶：打造炫酷的艺术字和二维码</a>》</li>
+<li>系列 12：《<a href="https://exp-blog.com/ai/sd-ru-men-12-ai-dong-hua/">AI 动画初探：整个宇宙为你而闪烁</a>》</li>
+</ul>
+<blockquote>
+<p>你当前正在阅读的是<strong>系列 09</strong>《<a href="https://exp-blog.com/ai/sd-ru-men-09-lora-train/">LoRA 训练：不会炼丹的魔法师不是一个好画家</a>》</p>
+</blockquote>
+<h2 id="0x10-前言"><a href="#0x10-前言" class="headerlink" title="0x10 前言"></a>0x10 前言</h2><p>目前 C 站有大量热门的二次元角色 LoRA ，在它们的帮助下我们可以轻易地画出自己喜欢的人物：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/09.jpg"></p>
+<p>但是如果你喜欢的人物比较冷门，就需要自己去训练 LoRA 模型了，也就是大家普遍称为的 “炼丹”。</p>
+<p>在 LoRA 出现之前，SD 只能依靠 DreamBooth 训练的 Checkpoint 大模型来实现作画，如果对大模型产出的效果不满意，那就只能再回去训练，对大模型不断的迭代、微调。</p>
+<p>但 DreamBooth 的训练要求高、消耗大、速度慢，一般家庭的电脑很难满足训练门槛，而 LoRA 直接把训练门槛降低了，于是便有大量的人参与到 LoRA 的模型训练当中去：</p>
+<table>
+<thead>
+<tr>
+<th align="center">训练门槛</th>
+<th align="center">DreamBooth</th>
+<th align="center">LoRA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">显存要求</td>
+<td align="center"><code>≥ 12GB</code></td>
+<td align="center"><code>≥ 8GB</code></td>
+</tr>
+<tr>
+<td align="center">训练对象</td>
+<td align="center">人脸、物件</td>
+<td align="center">人物形象、画风、概念、服饰、元素</td>
+</tr>
+<tr>
+<td align="center">产物大小</td>
+<td align="center"><code>≥ 2GB</code></td>
+<td align="center"><code>8 - 200MB</code></td>
+</tr>
+<tr>
+<td align="center">微调难度</td>
+<td align="center">麻烦</td>
+<td align="center">简单</td>
+</tr>
+</tbody></table>
+<br>
+
+<p>LoRA 需要和大模型搭配一起使用，它是作为大模型的微调的一个存在。</p>
+<p>有一个比喻是，大模型是一本字典，Lora 就是字典中的一张小夹页，它上面书写着字典中一些特定内容的读书笔记。字典本身的内容不会被夹页改变，但夹页却可以在字典之外向 AI 提供笔记上的衍生信息。</p>
+<p>在这张夹页上可能记录了：</p>
+<ul>
+<li>对特定人物形象的描绘</li>
+<li>对视觉艺术风格的实现</li>
+<li>某种特定元素，如服饰、姿势等</li>
+</ul>
+<p>简单来说，LoRA 的实用意义在于 <strong>固定特定人物角色特征</strong>，它把这些特征信息组合在一张小夹页上，使用时只要在提示词中呼唤这些小夹页的名称（触发词），即可把这些特征信息快速调取出来。</p>
+<p>了解 LoRA 的本质，可以对我们下面的训练打下一个想象基础。</p>
+<h2 id="0x20-环境准备"><a href="#0x20-环境准备" class="headerlink" title="0x20 环境准备"></a>0x20 环境准备</h2><ul>
+<li>下载并安装 <a target="_blank" rel="noopener" href="https://www.python.org/downloads/release/python-3108/">python 3.10</a></li>
+<li>使用管理员运行 PowerShell，更改命令执行策略： 执行命令 <code>Set-ExecutionPolicy Unrestricted</code></li>
+</ul>
+<blockquote>
+<p>若不变更策略，默认会禁止执行第三方 <code>*.ps1</code> 脚本</p>
+</blockquote>
+<h2 id="0x30-安装训练包"><a href="#0x30-安装训练包" class="headerlink" title="0x30 安装训练包"></a>0x30 安装训练包</h2><p>时至今日，已经有很多大佬贡献了便利的工具，我们就搭个便车了。</p>
+<p>在<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">第一节</a>我们使用了 <a target="_blank" rel="noopener" href="https://space.bilibili.com/12566101">秋葉aaaki</a> 大佬的 <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1iM4y1y7oA/">NovelAI</a>，因此我们训练也用 “<a target="_blank" rel="noopener" href="https://space.bilibili.com/12566101">秋葉aaaki</a>系” 的工具好了。</p>
+<p><a target="_blank" rel="noopener" href="https://space.bilibili.com/12566101">秋葉aaaki</a> 训练包在网上可以看到有两个版本：</p>
+<ul>
+<li>无界面版： <a target="_blank" rel="noopener" href="https://github.com/Akegarasu/lora-scripts">https://github.com/Akegarasu/lora-scripts</a></li>
+<li>有界面版： <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1AL411q7Ub">https://www.bilibili.com/video/BV1AL411q7Ub</a> （lora-scripts-gui）</li>
+</ul>
+<p>其实都一样有界面的，建议安装 <a target="_blank" rel="noopener" href="https://code.visualstudio.com/">vscode</a> 搭配使用：</p>
+<table>
+<thead>
+<tr>
+<th align="center">步骤</th>
+<th align="left">lora-scripts</th>
+<th align="left">lora-scripts-gui</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">更新代码</td>
+<td align="left"><code>git pull</code><br><code>git submodule init</code><br><code>git submodule update</code></td>
+<td align="left"><code>A强制更新-国内加速.bat</code></td>
+</tr>
+<tr>
+<td align="center">安装环境</td>
+<td align="left"><code>install-cn.ps1</code></td>
+<td align="left"><code>install-cn.ps1</code></td>
+</tr>
+<tr>
+<td align="center">启动界面</td>
+<td align="left"><code>run_gui.ps1</code></td>
+<td align="left"><code>A启动脚本.bat</code></td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/11.jpg"></p>
+<p>执行命令后，会自动在浏览器打开 <a target="_blank" rel="noopener" href="http://127.0.0.1:28000/">http://127.0.0.1:28000/</a> ，需要等 1 分钟左右才能刷出页面：</p>
+<blockquote>
+<p>至此已经安装完成了，其实 lora-scripts-gui 只是多了 3 个 bat 脚本简单封装了 git 和 python 命令而已，目的应该是方便不会编程的同学，效果上完全一样、不必介意拿到的是哪个版本。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/10.jpg"></p>
+<p>启动的界面不是训练用的，它的主要作用有三个，下面训练的过程都会用到：</p>
+<ol>
+<li>训练参数解释和配置： 把 <code>train.ps1</code> 的脚本参数进行了封装，在界面上配和在脚本中修改，效果和直接改脚本是一样的</li>
+<li>Tagger 图片打标： 就是 SD-WebUI 的打标功能，但是不支持裁剪，所以目前还是在 SD-WebUI 准备图片素材比较方便</li>
+<li>TensorBoard： 用于查看训练过程中的各种指标、图表和汇总数据，可以显示训练模型的损失、准确率、梯度直方图以及其他有关模型性能的信息</li>
+</ol>
+<h2 id="0x40-素材准备"><a href="#0x40-素材准备" class="headerlink" title="0x40 素材准备"></a>0x40 素材准备</h2><p>在<a href="https://exp-blog.com/ai/sd-ru-men-08-lora/">上一节</a>已经说过， LoRA 有五大应用场景： 人物形象、画风、概念、服饰、元素。</p>
+<p>故确定要训练的主题后，就可以在各种途径寻找素材，要求：</p>
+<ul>
+<li>不少于 15 张的高质量图片，一般可以准备 20-50 张图</li>
+<li>减少重复或相似度高的图片</li>
+<li>图片主体内容清晰可辨、特征明显，图片构图简单，避免其它杂乱元素</li>
+<li>如果是人物照，尽可能以脸部特写为主（多角度、多表情），再放几张全身像（不同姿势、不同服装）</li>
+</ul>
+<p>具体的筛选标准：</p>
+<ul>
+<li>脸部有遮挡的不要（比如麦克风、手指、杂物等）</li>
+<li>背景太复杂的不要（比如一堆字的广告板，或夜市太乱的背景）</li>
+<li>分辨率太低的不要（例如希望画 <code>512x512</code>，则<strong>训练至少需要用 2 倍分辨率</strong> <code>1024x1024</code>），</li>
+<li>光影比较特殊的不要（比如暗光，背光等）</li>
+<li>不像本人特征的不要（比如大部分训练集都是长发，那么短发显脸大的不要，大笑毁形象的不要）</li>
+<li>化妆太浓重的、美颜太严重的不要</li>
+</ul>
+<hr>
+<p>由于 C 站没有找到 “鸣人-仙人模式”（简称 仙鸣）的 LoRA， 这里就以训练这个角色为例子。</p>
+<p>首先在 <code>${lora-scripts}/train</code> 训练数据目录下（如果不存在则创建）创建本次的训练主题目录 <code>RishiNaruto</code>（名字随意）。</p>
+<p>然后在 Google 尽可能搜索了 仙鸣 比较清晰且画风一致的图片，存放到 <code>${lora-scripts}/train/RishiNaruto/org</code> 目录下。</p>
+<p>接着用 PhotoShop 把背景都去掉、处理后的图片放到 <code>${lora-scripts}/train/RishiNaruto/ps</code> 目录下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/12.jpg"></p>
+<details>
+<summary><b>PhotoShop 抠图技巧</b></summary>
+<br>
+
+<p>建议安装 PhotoShop 2023，内置了很多 AI 工具辅助快速抠图或处理水印：</p>
+<ol>
+<li>对象选择工具，直接识别人体范围，配合魔棒真的好用：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/13.jpg"></p>
+<ol start="2">
+<li>内容识别（选区 -&gt; 右键 -&gt; 填充）：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/14.jpg"></p>
+</details>
+<br>
+
+
+
+<h2 id="0x50-图片预处理"><a href="#0x50-图片预处理" class="headerlink" title="0x50 图片预处理"></a>0x50 图片预处理</h2><p>预处理主要做两件事：</p>
+<ul>
+<li>裁剪图片</li>
+<li>打标（tagger）</li>
+</ul>
+<h3 id="0x51-方法一：SD-WebUI"><a href="#0x51-方法一：SD-WebUI" class="headerlink" title="0x51 方法一：SD-WebUI"></a>0x51 方法一：SD-WebUI</h3><p>SD-WebUI 在「训练」-&gt;「图像预处理」支持同时实现这两种预处理：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/01.jpg"></p>
+<p>参考上图配置即可，其中：</p>
+<ul>
+<li>图片分辨率根据<strong>实际素材图片最接近的分辨率</strong>去设置即可（必须为 64 的整数倍），勾选「自动焦点裁切」即可自动以人脸为中心裁剪为设置的分辨率。</li>
+<li>勾选「使用 deepbooru 生成说明文字(tags)」则会对裁剪后的图像自动打标，其实后台用到的就是「Tag反推(tagger)」的功能。</li>
+<li>目标目录位置任意即可，这里我为了方便起见，设置了 <code>${lora-scripts}/train/RishiNaruto/5_RishiNaruto</code> 目录，这个目录其实就是后面训练 LoRA 时的数据集输入源，目录名称是有要求的，下文会提到。</li>
+</ul>
+<p>执行预处理后，在 <code>5_RishiNaruto</code> 目录下每张图片都会新增一个同名的 txt 文件，此文件就是对应图片的提示词标签：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/16.jpg"></p>
+<p>最后就是添加 LoRA 的触发词，建议使用 VsCode 批量添加。</p>
+<p>例如我希望的触发词为 <code>rishi naruto</code>，只需要通过正则表达式批量匹配 <code>5_RishiNaruto/*.txt</code> 中的行首、替换为 <code>rishi naruto, </code> 即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/03.jpg"></p>
+<blockquote>
+<p>打标后、在训练前记得终止 SD-WebUI 进程，不然会吃显存的</p>
+</blockquote>
+<h3 id="0x52-方法二：PhotoShop-lora-scripts"><a href="#0x52-方法二：PhotoShop-lora-scripts" class="headerlink" title="0x52 方法二：PhotoShop + lora-scripts"></a>0x52 方法二：PhotoShop + lora-scripts</h3><p>目前 lora-scripts 不支持自动裁剪图片，所以这个方法需要在前面抠图时，顺手用 PS 裁剪为统一尺寸。</p>
+<p>但是好处是不需要启动 SD-WebUI 打标，而且可以自动追加触发词到 <code>*.txt</code>：</p>
+<ol>
+<li>在 lora-scripts 的界面找到 标签器</li>
+<li>设置 PS 处理过的图片目录 <code>5_RishiNaruto</code> </li>
+<li>填写触发词 <code>rishi naruto</code></li>
+<li>启动打标</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/04.jpg"></p>
+<h3 id="0x53-方法三：PhotoShop-SD-WebUI"><a href="#0x53-方法三：PhotoShop-SD-WebUI" class="headerlink" title="0x53 方法三：PhotoShop + SD-WebUI"></a>0x53 方法三：PhotoShop + SD-WebUI</h3><p>这个方法比较鸡肋，不太建议使用（毕竟都打开 SD-WebUI，没必要再绕一圈了）。</p>
+<p>同样需要在前面抠图时使用 PS 裁剪为统一尺寸，然后借助 SD-WebUI 的「Tag反推(Tagger)」批量打标：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/05.jpg"></p>
+<p>这种方法同样需要使用 VsCode 批量添加触发词：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/03.jpg"></p>
+<h2 id="0x60-打标优化"><a href="#0x60-打标优化" class="headerlink" title="0x60 打标优化"></a>0x60 打标优化</h2><p>预处理生成 tags 打标文件后，就需要对文件中的标签再进行优化，一般有两种优化方法：</p>
+<ol>
+<li>保留全部标签</li>
+<li>删除部分特征标签</li>
+</ol>
+<h3 id="0x61-保留全部标签"><a href="#0x61-保留全部标签" class="headerlink" title="0x61 保留全部标签"></a>0x61 保留全部标签</h3><p>即对自动生成的标签不做删标处理, 直接用于训练。一般在训练画风，或快速训练人物模型时使用。</p>
+<ul>
+<li>优点：<ol>
+<li>不用处理 tags 省时省力</li>
+<li>调用方便，可以简单还原人物特征</li>
+</ol>
+</li>
+<li>缺点：<ol>
+<li>训练时需要把 epoch 训练轮次调高，导致训练时间变长</li>
+<li>使用时需要输入大量 tag 来调用</li>
+</ol>
+</li>
+</ul>
+<h3 id="0x62-增-删部分特征标签"><a href="#0x62-增-删部分特征标签" class="headerlink" title="0x62 增/删部分特征标签"></a>0x62 增/删部分特征标签</h3><p>首先要了解删除标签的作用：</p>
+<ul>
+<li>删除标签：等价于将素材图片特征与 LoRA 做绑定，可以理解为训练出来的 LoRA 特征会覆盖基础模型同名标签所指向的特征</li>
+<li>保留/添加标签：等价于引入基础模型中该标签的特征，表示在使用 LoRA 时、这个位置的标签是可自定义的，画面可调范围就大</li>
+</ul>
+<p>譬如当前正在训练的二次元角色 “仙鸣”，要保留 “橙色眼影” 作为 LoRA 的自带特征，那么就要将 <code>orange eyeshadow</code> 标签删除，以防止将基础模型中的 <code>orange eyeshadow</code> 引导到正在训练的 LoRA 上，当使用这个 LoRA 出图时，即使在 prompt 写上 <code>blue eyeshadow</code>，鸣人的眼影也不会变成蓝色。反之如果保留标签，则可以画出任意颜色的眼影。</p>
+<p>通常借助第三方工具对标签进行调整，如 <a target="_blank" rel="noopener" href="https://github.com/starik222/BooruDatasetTagManager">BooruDatasetTagManager</a>，一般情况下：</p>
+<ul>
+<li>需要删掉的标签（避免使用时替换）：<ol>
+<li>人物特殊特征：<code>orange eyeshadow</code>、<code>cross eye pupil</code>、<code>konohagakure</code> 等</li>
+<li>服饰特殊特征: <code>scroll</code>、<code>forehead protector</code> 等</li>
+</ol>
+</li>
+<li>需要保留的标签（以便使用时替换）：<ol>
+<li>人物通用特征 <code>yellow eyes</code>、<code>short hair</code>、<code>teeth</code> 等</li>
+<li>人物动作： <code>crossed arms</code>、<code>stand</code> 等</li>
+<li>脸部表情： <code>smile</code>、<code>closed mouth</code> 等</li>
+<li>镜头位置： <code>full body</code>、<code>upper body</code>、<code>close up</code> 等</li>
+<li>背景： <code>white background</code> 等</li>
+</ol>
+</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/06.jpg"></p>
+<p>这种做法的优缺点也很明显：</p>
+<ul>
+<li>优点：<ol>
+<li>只需要输入少量 tag 来调用便可精确还原人物特征</li>
+<li>更方便微调控制部分特征、出图灵活</li>
+</ol>
+</li>
+<li>缺点：<ol>
+<li>标签筛选麻烦，比较耗时、需要有一定经验积累</li>
+<li>标签选择不当时，容易导致过拟合，泛化性降低</li>
+</ol>
+</li>
+</ul>
+<details>
+<summary><b>什么是过拟合 ？</b></summary>
+<br>
+
+<p>过拟合（overfitting）指的是模型在训练数据上表现得非常好，但在未见过的测试数据上表现较差的现象。</p>
+<p>简单来说，过拟合意味着模型过于专注于训练数据的细节和噪声，导致了对新数据的泛化能力下降，对出图的影响就是画面细节丢失、画面模糊、画面发灰、边缘不齐、无法做出指定动作、在一些大模型上表现不佳等。</p>
+<p>过拟合可能由以下因素导致：</p>
+<ol>
+<li>训练数据不足：当可用的训练数据较少时，模型可能会过于依赖这些数据，记住了训练样本的细节和噪声，而无法正确泛化到新的数据。</li>
+<li>模型复杂度过高：如果模型的复杂度（参数数量）过高，它有足够的容量来记住训练数据的每个细节，甚至是噪声，而不是学习到一般的模式。这使得模型无法适应新的数据。</li>
+<li>特征选择不当：选择不合适的特征或使用过多的特征也可能导致过拟合。如果特征过多或与目标变量之间存在冗余或无关联的特征，模型可能会过于拟合训练数据。</li>
+<li>过度训练：当模型在训练数据上进行过多的训练时，它有可能过于适应这些数据，而不是学习到一般的模式。</li>
+</ol>
+<p>为了避免过拟合，可以采取以下措施：</p>
+<ol>
+<li>增加训练样本的数据量：更多的训练数据可以帮助模型学习到更广泛的模式，减少过拟合的可能性。</li>
+<li>减少模型复杂度：简化模型结构、减少模型的参数数量，可以降低过拟合的风险。</li>
+<li>特征选择与降维：选择与目标变量相关且不冗余的特征，可以减少过拟合的可能性。</li>
+<li>交叉验证：使用交叉验证可以评估模型在不同数据集上的泛化能力，帮助检测和防止过拟合。</li>
+</ol>
+</details>
+<br>
+
+
+<h2 id="0x70-训练环境配置"><a href="#0x70-训练环境配置" class="headerlink" title="0x70 训练环境配置"></a>0x70 训练环境配置</h2><h3 id="0x71-设置训练数据集"><a href="#0x71-设置训练数据集" class="headerlink" title="0x71 设置训练数据集"></a>0x71 设置训练数据集</h3><p>把前面的预处理后的素材图片和标签文件，全部放到 <code>${lora-scripts}/train/RishiNaruto/5_RishiNaruto</code> 目录下即可（目录不存在则创建）。</p>
+<p>其中目录名称 <code>5_RishiNaruto</code> 是有要求的，格式为 <code>${图片训练时的重复次数}_${所训练的概念名称}</code>：</p>
+<ul>
+<li><code>${图片训练时的重复次数}</code>： 其实没要求，但一般建议 <code>5-8</code>，数值越大训练时间越长，但太大可能导致过拟合</li>
+<li><code>_</code>： 下划线是必须的</li>
+<li><code>${所训练的概念名称}</code>： 亦可以理解为主题名称，同一个 LoRA 模型是支持同时训练多个概念的，例如这里除了训练“仙鸣”，我还想同时训练“佐助”，那我就可以再在 <code>5_RishiNaruto</code> 的同级目录中新建一个 <code>8_Sasuke</code> 的目录，然后把 佐助 的素材丢进去</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/02.jpg"></p>
+<h3 id="0x72-设置训练用的大模型"><a href="#0x72-设置训练用的大模型" class="headerlink" title="0x72 设置训练用的大模型"></a>0x72 设置训练用的大模型</h3><p>把大模型放到 <code>${lora-scripts}/sd-models/</code> 目录下就可了，已经在用的模型可以直接从 SD 的大模型目录 <code>%{NovelAI}/models/Stable-diffusion/</code> 下复制过去。</p>
+<p>大模型可以参考《<a href="https://exp-blog.com/ai/sd-ru-men-03-ai-hui-hua-mo-xing-tui-jian/">AI 绘画模型推荐</a>》选择，一般选择标准为：</p>
+<ul>
+<li>需要和正在训练的素材类型一致： 譬如说你用二次元大模型训练真人的图片肯定就有问题了</li>
+<li>尽量选祖宗级别的模型： 例如用 <a target="_blank" rel="noopener" href="https://huggingface.co/runwayml/stable-diffusion-v1-5">SD 1.5</a>、 <a target="_blank" rel="noopener" href="https://huggingface.co/stabilityai/stable-diffusion-2-1">SD 2.1</a>、 <a target="_blank" rel="noopener" href="https://huggingface.co/a1079602570/animefull-final-pruned">NovelAI 原版泄露模型</a>训练出来的 LoRA 会更通用。如果在融合模型上训练（模型名称一般有 <code>Mix</code>，譬如 <a target="_blank" rel="noopener" href="https://huggingface.co/WarriorMama777/OrangeMixs">orangemix</a> 、<a target="_blank" rel="noopener" href="https://civitai.com/models/9409/or-anything-v5">Anything</a> 融合了一大堆东西），可能会仅仅在你训练的底模上生成图片拥有不错的效果，但是切换到别的大模型就没法用了，失去了可迁移性和通用性。具体选择哪个看个人需求。</li>
+</ul>
+<h3 id="0x73-设置训练参数"><a href="#0x73-设置训练参数" class="headerlink" title="0x73 设置训练参数"></a>0x73 设置训练参数</h3><p>推荐在 lora-scripts 的界面配置，访问页面 <a target="_blank" rel="noopener" href="http://127.0.0.1:28000/%EF%BC%8C%E6%89%BE%E5%88%B0%E5%85%B6%E4%B8%AD%E7%9A%84%E3%80%8C%E6%96%B0%E6%89%8B%E3%80%8D%EF%BC%8C%E9%87%8C%E9%9D%A2%E5%8F%AA%E4%BF%9D%E7%95%99%E4%BA%86%E5%BF%85%E8%A6%81%E9%85%8D%E7%BD%AE%EF%BC%9A">http://127.0.0.1:28000/，找到其中的「新手」，里面只保留了必要配置：</a></p>
+<ul>
+<li>底模路径： 相对 <code>${lora-scripts}</code> 根目录而言的大模型文件路径，例如这里配置为 <code>./sd-models/cetusMix_v4.safetensors</code></li>
+<li>训练数据集路径： 就是前面存放 素材图片和标签文件夹的 <strong>父目录</strong>，例如这里为 <code>${lora-scripts}/train/RishiNaruto</code>。注意不要配置到概念目录 <code>5_RishiNaruto</code>，这是因为可能有多个概念，程序会自动从父目录下都找到它们。</li>
+<li>图片分辨率： 素材图片裁剪的尺寸，必须是 64 的整数倍</li>
+<li>模型保存名称和保存文件夹： 随便就好，一般都是输出到 <code>./output</code></li>
+</ul>
+<blockquote>
+<p>「专家」模式下可以看到所有配置，不过等后面进阶后再了解就行，现在先保持默认值</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/17.jpg"></p>
+<p>在界面修改后必须先点保存按钮，再点训练按钮，否则是读取不到刚刚修改的配置的。</p>
+<p>究其原因，其实这个界面只是读取 <code>${lora-scripts}/train.ps1</code> 脚本的配置参数呈现出来、然后再调用这个脚本进行训练而已。所以直接修改并执行 <code>${lora-scripts}/train.ps1</code> 脚本也是一样的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/18.jpg"></p>
+<p>如果想了解各个训练参数的含义和作用，在界面找到「参数详解」就能查到：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/07.jpg"></p>
+<h2 id="0x80-模型训练"><a href="#0x80-模型训练" class="headerlink" title="0x80 模型训练"></a>0x80 模型训练</h2><p>训练参数配置完成后，在界面点击「直接开始训练」或在终端执行命令 <code>./train.ps1</code> 都可以启动训练。</p>
+<p>训练过程可以在界面或后台看到进度和各项指标：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/20.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/21.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/19.jpg"></p>
+<p>注意 steps 代表总训练步数，一般总训练步数不低于 1500，不高于 5000，其计算公式为：</p>
+<p><code>steps = (${ImageAmount} x ${Repeat} x ${Epoch}) / ${BatchSize}</code></p>
+<p>其中：</p>
+<ul>
+<li>ImageAmount: 训练的素材图片数量</li>
+<li>Repeat: 每张图片训练时的重复次数，就是前面设置概念目录时开头的数字</li>
+<li>Epoch: 训练轮次，修改位置为 <code>train.ps1</code> 下的 <code>$max_train_epoches</code> 参数</li>
+<li>BatchSize: 一次性送入训练模型的样本数，修改位置为 <code>train.ps1</code> 下的 <code>$batch_size</code> 参数，并行数量越大、训练速度越快，但是占用显存越大，显存小推荐 1，12G 以上可以 2-6。</li>
+</ul>
+<p>训练完成后，模型文件会保存到设置的输出目录，而保存模型的个数为 <code>max_train_epoches / save_every_n_epochs</code>。</p>
+<p>例如当前设置了 <code>max_train_epoches = 20</code>， <code>save_every_n_epochs = 2</code>，则可以在 <code>${lora-scripts}/output</code> 目录下找到 10 个 LoRA 模型：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/22.jpg"></p>
+<h2 id="0x90-模型测试"><a href="#0x90-模型测试" class="headerlink" title="0x90 模型测试"></a>0x90 模型测试</h2><p>模型训练完成后，需要对训练好的这些模型进行测试，以便找出最训练效果最好的那个模型（哪个模型在哪个权重值下表现最佳）。</p>
+<p>因为 SD-WebUI 提供了一些脚本用于测试，所以现在先把 <code>${lora-scripts}/output</code> 目录下刚刚训练的所有模型文件复制到 SD 的 <code>%{NovelAI}/models/Lora/</code> 目录下，然后启动 SD-WebUI。</p>
+<h3 id="0x91-测试要点"><a href="#0x91-测试要点" class="headerlink" title="0x91 测试要点"></a>0x91 测试要点</h3><ol>
+<li>基于「文生图」测试</li>
+<li>基础模型要使用训练用的大模型</li>
+<li>在 Prompt 填写触发词，譬如这里为 <code>rishi naruto</code></li>
+<li>在 Prompt 还要填写一个训练人物本来没有的特征，比如 <code>smile</code>，以测试泛用性</li>
+<li>分辨率要和训练时的比例一致，如这里为 <code>768x768</code> 即 <code>1:1</code>，那么测试的出图比例也应该为 <code>1:1</code>，如这里为 <code>512:512</code></li>
+</ol>
+<h3 id="0x92-测试方法"><a href="#0x92-测试方法" class="headerlink" title="0x92 测试方法"></a>0x92 测试方法</h3><ol>
+<li>首先确保已安装 <a target="_blank" rel="noopener" href="https://gitcode.net/ranting8323/sd-webui-additional-networks.git">可选附加网络(LoRA插件)</a></li>
+<li>在出图区域中展开「可选附加网络(LoRA插件)」（不要勾选「启用」），在「模型1」中选择任意一个 LoRA 模型。这一步的目的是为了激活「X/Y/Z 图表」的下拉框选单，否则会为空。</li>
+<li>在「脚本」中选择「X/Y/Z 图表」<ul>
+<li>X 轴类型： 选择「可选附加网络 模型1 (AddNet Model 1)」</li>
+<li>X 轴值： 选择所有刚刚训练出来的、需要测试的 LoRA 模型（第 2 步没做的话无法选择）</li>
+<li>Y 轴类型： 选择「可选附加网络 权重1 (AddNet Weight 1)」</li>
+<li>Y 轴值： 输入 <code>0.6,0.7,0.8,0.9,1</code></li>
+<li>Z 轴类型： 留空</li>
+<li>Z 轴值： 留空</li>
+</ul>
+</li>
+<li>点击生成按钮开始测试</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/23.jpg"></p>
+<p>最终得到一张二维的对比图，看哪一个训练结果在哪个权重下表现最好、最像的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/24.jpg"></p>
+<h2 id="0xA0-训练效果"><a href="#0xA0-训练效果" class="headerlink" title="0xA0 训练效果"></a>0xA0 训练效果</h2><p>最后选出训练效果最好的 LoRA 模型，更改易记的模型名称后、直接放入 SD 的 LoRA 模型目录下，配合训练时设置的触发词即可使用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-09-lora-train/26.jpg"></p>
+<blockquote>
+<p>其他训练效果不好的 LoRA 可以删除</p>
+</blockquote>
+<h2 id="0xF0-参考资料"><a href="#0xF0-参考资料" class="headerlink" title="0xF0 参考资料"></a>0xF0 参考资料</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1fs4y1x7p2">最佳人物模型训练！保姆式 LoRA 模型训练教程</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1AL411q7Ub">模型训练器发布！简单又不失专业的 LoRA 模型训练一键包</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/625223675?utm_id=0">AI 绘画 - SD 三次元人物模型训练（炼丹）教程</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://www.uisdc.com/lora-model">如何从零开始训练专属 LoRA 模型 ？</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/sd-ru-men-09-lora-train/">https://exp-blog.com/ai/sd-ru-men-09-lora-train/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/sd-ru-men-09-lora-train/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fsd-ru-men-09-lora-train%2F&amp;body=%E3%80%8CSD%20%E9%9B%B6%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8%2009%E3%80%8DLoRA%20%E8%AE%AD%E7%BB%83%EF%BC%9A%E4%B8%8D%E4%BC%9A%E7%82%BC%E4%B8%B9%E7%9A%84%E9%AD%94%E6%B3%95%E5%B8%88%E4%B8%8D%E6%98%AF%E4%B8%80%E4%B8%AA%E5%A5%BD%E7%94%BB%E5%AE%B6%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fsd-ru-men-09-lora-train%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fsd-ru-men-09-lora-train%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%AF%BC%E8%88%AA"><span class="toc-text">0x00 导航</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%89%8D%E8%A8%80"><span class="toc-text">0x10 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87"><span class="toc-text">0x20 环境准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%AE%89%E8%A3%85%E8%AE%AD%E7%BB%83%E5%8C%85"><span class="toc-text">0x30 安装训练包</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E7%B4%A0%E6%9D%90%E5%87%86%E5%A4%87"><span class="toc-text">0x40 素材准备</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%9B%BE%E7%89%87%E9%A2%84%E5%A4%84%E7%90%86"><span class="toc-text">0x50 图片预处理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9ASD-WebUI"><span class="toc-text">0x51 方法一：SD-WebUI</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x52-%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9APhotoShop-lora-scripts"><span class="toc-text">0x52 方法二：PhotoShop + lora-scripts</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E6%96%B9%E6%B3%95%E4%B8%89%EF%BC%9APhotoShop-SD-WebUI"><span class="toc-text">0x53 方法三：PhotoShop + SD-WebUI</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%89%93%E6%A0%87%E4%BC%98%E5%8C%96"><span class="toc-text">0x60 打标优化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x61-%E4%BF%9D%E7%95%99%E5%85%A8%E9%83%A8%E6%A0%87%E7%AD%BE"><span class="toc-text">0x61 保留全部标签</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x62-%E5%A2%9E-%E5%88%A0%E9%83%A8%E5%88%86%E7%89%B9%E5%BE%81%E6%A0%87%E7%AD%BE"><span class="toc-text">0x62 增&#x2F;删部分特征标签</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E8%AE%AD%E7%BB%83%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">0x70 训练环境配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x71-%E8%AE%BE%E7%BD%AE%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E9%9B%86"><span class="toc-text">0x71 设置训练数据集</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x72-%E8%AE%BE%E7%BD%AE%E8%AE%AD%E7%BB%83%E7%94%A8%E7%9A%84%E5%A4%A7%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x72 设置训练用的大模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x73-%E8%AE%BE%E7%BD%AE%E8%AE%AD%E7%BB%83%E5%8F%82%E6%95%B0"><span class="toc-text">0x73 设置训练参数</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E6%A8%A1%E5%9E%8B%E8%AE%AD%E7%BB%83"><span class="toc-text">0x80 模型训练</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x90-%E6%A8%A1%E5%9E%8B%E6%B5%8B%E8%AF%95"><span class="toc-text">0x90 模型测试</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x91-%E6%B5%8B%E8%AF%95%E8%A6%81%E7%82%B9"><span class="toc-text">0x91 测试要点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x92-%E6%B5%8B%E8%AF%95%E6%96%B9%E6%B3%95"><span class="toc-text">0x92 测试方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xA0-%E8%AE%AD%E7%BB%83%E6%95%88%E6%9E%9C"><span class="toc-text">0xA0 训练效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">0xF0 参考资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

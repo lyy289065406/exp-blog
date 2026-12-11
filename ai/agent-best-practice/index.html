@@ -1,0 +1,942 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>论 Agent 的最佳实践：OpenCode vs Claude Code vs Codex | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">论 Agent 的最佳实践：OpenCode vs Claude Code vs Codex</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/agent-best-practice/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>论 Agent 的最佳实践：OpenCode vs Claude Code vs Codex</h1>
+    <p class="meta">EXP · 2026-06-07</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>前面几篇文章已经分别介绍了：</p>
+<ul>
+<li>《<a href="../ai/ai-env/">从零开始搭建 AI 环境</a>》：搭建 OpenCode + new-api + cc-switch + Skill</li>
+<li>《<a href="../ai/claude-code-setup/">Claude Code 安装配置笔记</a>》：Claude Code 接入 new-api</li>
+<li>《<a href="../ai/codex-setup/">Codex 安装配置笔记</a>》：Codex 接入 new-api</li>
+</ul>
+<p>装完这些工具后，很多人会自然产生一个问题：</p>
+<p><strong>OpenCode、Claude Code、Codex 到底该用哪个？</strong></p>
+<p>如果把它们当成三个互斥选择，就会越用越乱：今天觉得 Claude Code 编码强，明天又觉得 Codex 包月便宜，后天又发现 OpenCode 可以多模型切换，最后变成手动切来切去。</p>
+<p>更合理的理解是：<strong>它们不是替代关系，而是分工关系。</strong></p>
+<p>Claude Code 和 Codex 更像两种不同的单兵作战工具，前者偏「陪你边想边写」，后者偏「把想清楚的任务派发出去」。</p>
+<p>OpenCode 则更像一个 Agent 编排入口，用来管理不同模型、不同角色和不同工作流。</p>
+<h2 id="0x10-三者定位"><a href="#0x10-三者定位" class="headerlink" title="0x10 三者定位"></a>0x10 三者定位</h2><p>先给结论：</p>
+<table>
+<thead>
+<tr>
+<th align="left">工具</th>
+<th align="left">本质定位</th>
+<th align="left">默认形态</th>
+<th align="left">优势</th>
+<th align="left">短板</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>OpenCode</strong></td>
+<td align="left">通用 Agent Harness</td>
+<td align="left">编排入口</td>
+<td align="left">多模型、多 Provider、Skill、MCP、角色编排</td>
+<td align="left">单模型原生优化不如官方 Agent</td>
+</tr>
+<tr>
+<td align="left"><strong>Claude Code</strong></td>
+<td align="left">Anthropic 官方编码 Agent</td>
+<td align="left">同步协作</td>
+<td align="left">Claude 原生编码体验最好，过程可见，适合边想边写</td>
+<td align="left">模型生态封闭，国内登录受限</td>
+</tr>
+<tr>
+<td align="left"><strong>Codex</strong></td>
+<td align="left">OpenAI 官方 Agent</td>
+<td align="left">任务派发</td>
+<td align="left">可走 ChatGPT 订阅额度，结果导向，适合清晰任务</td>
+<td align="left">角色编排能力弱，国内登录受限</td>
+</tr>
+</tbody></table>
+<p>简而言之：</p>
+<ul>
+<li><strong>OpenCode 管全局</strong>：负责统一入口、模型切换、Agent 编排</li>
+<li><strong>Claude Code 陪你想</strong>：需求模糊、架构未定、问题没想清楚时，用它同步协作</li>
+<li><strong>Codex 帮你派发</strong>：任务清晰、目标明确、可以验收时，用它异步推进或消耗订阅额度</li>
+</ul>
+<p>这三个工具并不是「只能选一个」。真正高效的用法，是让它们接入同一个 new-api，然后按任务分工使用。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/agent-best-practice/01.jpg"></p>
+<h2 id="0x20-任务清晰度决定工具选择"><a href="#0x20-任务清晰度决定工具选择" class="headerlink" title="0x20 任务清晰度决定工具选择"></a>0x20 任务清晰度决定工具选择</h2><p>在《<a target="_blank" rel="noopener" href="https://www.toutiao.com/article/7636934337765622313/">两种最强大的 Agent：用 Codex 还是 Claude Code</a>》中有一个判断非常准确：<strong>任务越定义清楚，Codex 越好用；任务越模糊，Claude Code 越好用。</strong></p>
+<p>这句话比「哪个模型更强」更重要。</p>
+<p>因为 Agent 工具真正改变的不是某一次代码生成，而是你和 AI 协作的方式。</p>
+<p>Codex 更像结果导向的派发系统：你定义目标，它返回结果。</p>
+<p>Claude Code 更像过程导向的协作系统：你能看见它怎么想、怎么改、怎么一步步推进。</p>
+<p>前者训练你把任务讲清楚，后者训练你把问题想清楚。</p>
+<h3 id="0x21-Codex：想清楚后派发"><a href="#0x21-Codex：想清楚后派发" class="headerlink" title="0x21 Codex：想清楚后派发"></a>0x21 Codex：想清楚后派发</h3><p>Codex 的默认形态更像任务派发。</p>
+<p>你把需求描述清楚，它启动环境，修改代码，跑测试，最后把结果交回来。</p>
+<p>这个过程很像把任务交给一个虚拟工程师，它适合：</p>
+<ul>
+<li>bug 有稳定复现步骤</li>
+<li>需求边界明确</li>
+<li>验收标准清楚</li>
+<li>改动范围可控</li>
+<li>你不需要盯着每一步过程</li>
+</ul>
+<p>这种模式的好处是吞吐量高。你可以把几个清晰任务派出去，自己去处理别的事。</p>
+<p>但它的前提是：<strong>你真的想清楚了。</strong> </p>
+<p>如果任务本身是模糊的，Codex 很可能会沿着一个看似合理但其实偏掉的方向一路做完。</p>
+<h3 id="0x22-Claude-Code：没想清楚时陪你想"><a href="#0x22-Claude-Code：没想清楚时陪你想" class="headerlink" title="0x22 Claude Code：没想清楚时陪你想"></a>0x22 Claude Code：没想清楚时陪你想</h3><p>Claude Code 的默认形态更像同步协作。</p>
+<p>它就在终端里，过程可见，可以被打断，可以先进入 plan mode 看方案，也可以通过 hooks 在关键动作前后插入自己的逻辑。</p>
+<p>它适合：</p>
+<ul>
+<li>需求还没完全想清楚</li>
+<li>架构需要边讨论边调整</li>
+<li>bug 根因不明确</li>
+<li>改动风险较高</li>
+<li>你希望保留对代码过程的所有权感</li>
+</ul>
+<p>这种模式的价值不是「更快写完」，而是让你和模型一起把模糊问题变清晰。</p>
+<h3 id="0x23-OpenCode：把两种模式组织起来"><a href="#0x23-OpenCode：把两种模式组织起来" class="headerlink" title="0x23 OpenCode：把两种模式组织起来"></a>0x23 OpenCode：把两种模式组织起来</h3><p>如果只看 Claude Code 和 Codex，很容易陷入二选一。</p>
+<p>但真实工作并不是单一形态。一个项目里既有「已经想清楚，可以派发」的部分，也有「还没想清楚，需要边做边想」的部分。</p>
+<p>OpenCode 的价值就在这里：它不站队某一家模型，而是把不同工具、不同模型、不同角色组织起来。</p>
+<ul>
+<li>模糊任务： Claude Code / 强模型协助澄清</li>
+<li>清晰任务： Codex / 执行 Agent 派发落地</li>
+<li>最终产出： 验证 Agent 做质量把关</li>
+</ul>
+<h2 id="0x30-为什么需要-Agent-分工"><a href="#0x30-为什么需要-Agent-分工" class="headerlink" title="0x30 为什么需要 Agent 分工"></a>0x30 为什么需要 Agent 分工</h2><p>很多人刚开始用 Agent，会犯一个错误：所有任务都交给最强模型。</p>
+<p>比如写一个简单脚本，也用最贵的 Claude Opus / GPT-5.5 Max；批量改几十个文件，也让强模型一边深度推理一边机械替换；最后账单飙升，但质量并不一定更高。</p>
+<p>AI Agent 的成本不是只看模型单价，而是看 <strong>Token 流向是否合理</strong>。</p>
+<p>实际工作里，任务大致可以拆成三类：</p>
+<table>
+<thead>
+<tr>
+<th align="left">阶段</th>
+<th align="left">特征</th>
+<th align="left">适合模型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">想方向</td>
+<td align="left">需求模糊、路径不确定、错误代价高</td>
+<td align="left">最强模型</td>
+</tr>
+<tr>
+<td align="left">干体力活</td>
+<td align="left">目标明确、重复操作多、错误可修</td>
+<td align="left">轻量模型</td>
+</tr>
+<tr>
+<td align="left">查质量</td>
+<td align="left">判断是否达标、发现遗漏、打回返工</td>
+<td align="left">中等模型</td>
+</tr>
+</tbody></table>
+<p>所以最佳实践不是「全程上最贵模型」，而是：</p>
+<ul>
+<li>大模型负责想清楚方向</li>
+<li>小模型负责把活干完</li>
+<li>验证模型负责把关收尾</li>
+</ul>
+<h2 id="0x40-三层-Agent-模型"><a href="#0x40-三层-Agent-模型" class="headerlink" title="0x40 三层 Agent 模型"></a>0x40 三层 Agent 模型</h2><p>可以把一套 Agent 工作流拆成三层。</p>
+<table>
+<thead>
+<tr>
+<th align="left">角色层</th>
+<th align="left">职责</th>
+<th align="left">模型策略</th>
+<th align="center">推理强度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>思考层</strong></td>
+<td align="left">需求分析、架构设计、任务拆解、疑难 Debug</td>
+<td align="left">最强模型</td>
+<td align="center">High / Max</td>
+</tr>
+<tr>
+<td align="left"><strong>执行层</strong></td>
+<td align="left">文件修改、批量操作、跑命令、loop 修复</td>
+<td align="left">轻量模型</td>
+<td align="center">Low / Medium</td>
+</tr>
+<tr>
+<td align="left"><strong>验证层</strong></td>
+<td align="left">Code Review、验收标准检查、安全审查</td>
+<td align="left">中等模型</td>
+<td align="center">Medium</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/agent-best-practice/02.jpg"></p>
+<h3 id="0x41-思考层"><a href="#0x41-思考层" class="headerlink" title="0x41 思考层"></a>0x41 思考层</h3><p>思考层的核心任务是做决策。</p>
+<p>比如：</p>
+<ul>
+<li>需求到底是什么</li>
+<li>哪些文件需要改</li>
+<li>有没有更低风险的实现路径</li>
+<li>当前 bug 的根因在哪里</li>
+<li>改动会不会破坏已有架构</li>
+</ul>
+<p>这类任务最怕方向错。方向错了，后面执行层再便宜也没用，因为所有 Token 都在错误路径上燃烧。</p>
+<p>因此思考层应该使用最强模型，并尽量提高推理强度。</p>
+<h3 id="0x42-执行层"><a href="#0x42-执行层" class="headerlink" title="0x42 执行层"></a>0x42 执行层</h3><p>执行层的核心任务是把方案落地。</p>
+<p>比如：</p>
+<ul>
+<li>根据方案修改代码</li>
+<li>批量替换命名</li>
+<li>跑测试、修 lint</li>
+<li>按固定格式生成文件</li>
+<li>在 loop 里反复执行「改代码 -&gt; 跑命令 -&gt; 修错误」</li>
+</ul>
+<p>这些任务不需要每一步都深度推理。只要前面思考层给的方案足够清楚，执行层就应该用更便宜、更快的模型。</p>
+<h3 id="0x43-验证层"><a href="#0x43-验证层" class="headerlink" title="0x43 验证层"></a>0x43 验证层</h3><p>验证层的核心任务是减少人工介入。</p>
+<p>很多人使用 Agent 的真实痛点不是它不会写，而是它写完之后还要人一行行检查。</p>
+<p>如果每一轮输出都要人工审，Agent 就变成了一个很贵的实习生。更好的方式是让验证 Agent 先审一遍：</p>
+<ul>
+<li>功能是否满足需求</li>
+<li>测试是否真的跑过</li>
+<li>是否引入安全问题</li>
+<li>是否违反项目风格</li>
+<li>是否遗漏边界条件</li>
+</ul>
+<p>验证 Agent 只审查，不直接改。发现问题后，把问题清单打回执行层，让执行层继续修，形成内循环。</p>
+<h2 id="0x50-编排能力配置"><a href="#0x50-编排能力配置" class="headerlink" title="0x50 编排能力配置"></a>0x50 编排能力配置</h2><p>这里有一个关键点：<strong>Claude Code 和 Codex 本身并不适合做三层编排。</strong></p>
+<p>它们的配置文件主要解决的是「连接哪个后端」、「默认用哪个模型」。</p>
+<p>这些配置只能让 Claude Code / Codex 接入 new-api，不能让它们自动变成「思考 Agent、执行 Agent、验证 Agent」三个角色。</p>
+<p>真正适合做编排的是 OpenCode，尤其是配合 <a target="_blank" rel="noopener" href="https://github.com/code-yeongyu/oh-my-openagent">oh-my-openagent</a> 后。</p>
+<p>OpenCode 是 Harness，负责把多个模型、多个角色、多个工具组织起来。Claude Code 和 Codex 则更适合作为某个高价值角色的能力来源。</p>
+<h3 id="0x51-配置方法"><a href="#0x51-配置方法" class="headerlink" title="0x51 配置方法"></a>0x51 配置方法</h3><p>OpenCode 的优势是可以通过 Provider 配置接入不同模型。</p>
+<p>例如我当前的 <code>opencode.json</code> 所配置的 Provider 主要有 5 类（这些 Provider 均接入了 new-api 以方便调度）：</p>
+<table>
+<thead>
+<tr>
+<th align="left">Provider</th>
+<th align="left">模型</th>
+<th align="left">计费/来源</th>
+<th align="left">适合用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>codex</code></td>
+<td align="left"><code>gpt-5.5</code></td>
+<td align="left">ChatGPT 订阅</td>
+<td align="left">核心编码、视觉前端、复杂任务执行</td>
+</tr>
+<tr>
+<td align="left"><code>copilot-anthropic</code></td>
+<td align="left"><code>claude-haiku-4.5</code>、<code>claude-sonnet-4.5</code>、<code>claude-sonnet-4.6</code></td>
+<td align="left">Copilot 包月</td>
+<td align="left">Claude 系包月调用，适合高频编码</td>
+</tr>
+<tr>
+<td align="left"><code>copilot-google</code></td>
+<td align="left"><code>gemini-2.5-pro</code>、<code>gemini-3-flash-preview</code>、<code>gemini-3.1-pro-preview</code></td>
+<td align="left">Copilot 包月</td>
+<td align="left">长上下文、视觉、多模态辅助</td>
+</tr>
+<tr>
+<td align="left"><code>copilot-openai</code></td>
+<td align="left"><code>gpt-4.1</code>、<code>gpt-4o</code>、<code>gpt-5-mini</code></td>
+<td align="left">Copilot 包月</td>
+<td align="left">通用问答、轻量视觉、低成本 GPT 调用</td>
+</tr>
+<tr>
+<td align="left"><code>deepseek</code></td>
+<td align="left"><code>deepseek-v4-flash</code>、<code>deepseek-v4-pro</code></td>
+<td align="left">DeepSeek 订阅</td>
+<td align="left">日常执行、搜索、规划、审查</td>
+</tr>
+</tbody></table>
+<p>可以看到，OpenCode 这里不是只支持某一家模型，而是把 Claude、GPT、Gemini、DeepSeek 都接进了同一个工作台。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/agent-best-practice/03.jpg"></p>
+<p>而在 <code>oh-my-openagent.json</code> 编排层面，不需要把所有备用通道都用上，只保留稳定、常用、互补的 Provider 即可。</p>
+<p>核心思路是：思考层、执行层、验证层尽量不要全压在同一个模型家族上，例如：</p>
+<pre class="line-numbers language-json"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"agents"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"sisyphus"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"codex/gpt-5.5"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"prometheus"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-pro"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"oracle"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-anthropic/claude-sonnet-4.6"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"momus"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-anthropic/claude-sonnet-4.6"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"metis"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-pro"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"hephaestus"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"codex/gpt-5.5"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"atlas"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"codex/gpt-5.5"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"librarian"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-flash"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"explore"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-flash"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"sisyphus-junior"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-flash"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"multimodal-looker"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-google/gemini-3.1-pro-preview"</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"categories"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"quick"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-flash"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"unspecified-low"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-flash"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"unspecified-high"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"deepseek/deepseek-v4-pro"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"deep"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-anthropic/claude-sonnet-4.6"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"ultrabrain"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"codex/gpt-5.5"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"visual-engineering"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"codex/gpt-5.5"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"writing"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-openai/gpt-5-mini"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token property">"artistry"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+      <span class="token property">"model"</span><span class="token operator">:</span> <span class="token string">"copilot-google/gemini-3.1-pro-preview"</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>对应关系如下：</p>
+<table>
+<thead>
+<tr>
+<th align="left">角色</th>
+<th align="left">推荐模型</th>
+<th align="center">所在层</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>sisyphus</code></td>
+<td align="left"><code>codex/gpt-5.5</code></td>
+<td align="center">思考层</td>
+<td align="left">主协调者，理解意图、拆任务、分配角色</td>
+</tr>
+<tr>
+<td align="left"><code>prometheus</code></td>
+<td align="left"><code>deepseek-v4-pro</code></td>
+<td align="center">思考层</td>
+<td align="left">需求不清晰时先规划方案</td>
+</tr>
+<tr>
+<td align="left"><code>oracle</code></td>
+<td align="left"><code>claude-sonnet-4.6</code></td>
+<td align="center">思考层</td>
+<td align="left">架构分析、疑难 Debug，作为 Claude 视角的高质量顾问</td>
+</tr>
+<tr>
+<td align="left"><code>metis</code></td>
+<td align="left"><code>deepseek-v4-pro</code></td>
+<td align="center">思考层</td>
+<td align="left">预判需求歧义、识别隐藏风险</td>
+</tr>
+<tr>
+<td align="left"><code>momus</code></td>
+<td align="left"><code>claude-sonnet-4.6</code></td>
+<td align="center">验证层</td>
+<td align="left">计划审查、质量把关、打回返工，避免和执行模型同源</td>
+</tr>
+<tr>
+<td align="left"><code>hephaestus</code></td>
+<td align="left"><code>codex/gpt-5.5</code></td>
+<td align="center">执行层</td>
+<td align="left">核心编码，优先消耗 ChatGPT 订阅额度</td>
+</tr>
+<tr>
+<td align="left"><code>atlas</code></td>
+<td align="left"><code>codex/gpt-5.5</code></td>
+<td align="center">执行层</td>
+<td align="left">前端、视觉、多模态工程任务</td>
+</tr>
+<tr>
+<td align="left"><code>librarian</code></td>
+<td align="left"><code>deepseek-v4-flash</code></td>
+<td align="center">执行层</td>
+<td align="left">查资料、读文档、轻量搜索</td>
+</tr>
+<tr>
+<td align="left"><code>explore</code></td>
+<td align="left"><code>deepseek-v4-flash</code></td>
+<td align="center">执行层</td>
+<td align="left">扫代码结构、找引用、定位文件</td>
+</tr>
+<tr>
+<td align="left"><code>sisyphus-junior</code></td>
+<td align="left"><code>deepseek-v4-flash</code></td>
+<td align="center">执行层</td>
+<td align="left">批量修改、简单 loop、低风险执行</td>
+</tr>
+<tr>
+<td align="left"><code>multimodal-looker</code></td>
+<td align="left"><code>gemini-3.1-pro-preview</code></td>
+<td align="center">执行层</td>
+<td align="left">图片、PDF、截图等多模态信息抽取</td>
+</tr>
+</tbody></table>
+<p>这份配置的重点不是模型名本身，而是<strong>角色和模型能力匹配</strong>：</p>
+<ul>
+<li>主协调和高难推理角色，用 GPT / Claude 这类强模型</li>
+<li>负责搜索和执行的角色，用更便宜模型</li>
+<li>负责核心编码的角色，可以优先走 Codex 的订阅额度</li>
+<li>负责验证和审查的角色，尽量和执行层使用不同模型或不同模型家族</li>
+</ul>
+<blockquote>
+<p>实际配置时，openagent 可以输入方法论让 AI 帮忙配置，AI 更清楚哪些 Agent 应该用哪个大模型</p>
+</blockquote>
+<h3 id="0x52-验证层怎么做"><a href="#0x52-验证层怎么做" class="headerlink" title="0x52 验证层怎么做"></a>0x52 验证层怎么做</h3><p>验证层不一定非要固定成某个内置角色，也可以作为工作流规则存在。</p>
+<p>本文建议是：<strong>执行层和验证层最好使用不同模型</strong>。</p>
+<p>原因很简单，同一个模型在执行阶段犯过的盲点，在验证阶段也容易继续漏掉。尤其是代码风格、边界条件、安全风险、需求遗漏这类问题，如果执行和审查都交给同一个模型，很容易形成「自己证明自己正确」的闭环。</p>
+<p>更稳妥的搭配是：</p>
+<table>
+<thead>
+<tr>
+<th align="left">执行层</th>
+<th align="left">验证层</th>
+<th align="left">适合场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>deepseek-v4-flash</code></td>
+<td align="left"><code>deepseek-v4-pro</code></td>
+<td align="left">低成本执行 + 同家族加强审查</td>
+</tr>
+<tr>
+<td align="left"><code>deepseek-v4-flash</code></td>
+<td align="left"><code>claude-sonnet-4.6</code></td>
+<td align="left">批量修改后做 Claude 代码审查</td>
+</tr>
+<tr>
+<td align="left"><code>codex/gpt-5.5</code></td>
+<td align="left"><code>claude-sonnet-4.6</code> / <code>deepseek-v4-pro</code></td>
+<td align="left">GPT 执行，Claude / DeepSeek 交叉验证</td>
+</tr>
+<tr>
+<td align="left"><code>claude-sonnet-4.6</code></td>
+<td align="left"><code>codex/gpt-5.5</code> / <code>gemini-3.1-pro-preview</code></td>
+<td align="left">Claude 编码后，让 GPT / Gemini 从另一种视角审查</td>
+</tr>
+</tbody></table>
+<p>如果预算有限，执行层和验证层可以共用同一个 Provider，但至少要拆成两个角色：执行 Agent 允许改文件，验证 Agent 只读需求、diff 和测试结果。模型可以便宜，权限边界不能混。</p>
+<p>最简单的方式，是让 OpenCode 在完成任务后追加一次验证提示：</p>
+<pre class="line-numbers language-text"><code class="language-text">请作为独立验证 Agent 审查刚才的产出。
+只审查，不修改。
+检查以下内容：
+1. 是否满足原始需求
+2. 是否存在明显 bug
+3. 是否遗漏边界条件
+4. 是否存在安全风险
+5. 是否需要补充测试
+
+如果不达标，请输出问题清单和打回建议。
+如果达标，请输出验收结论。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>如果希望验证更强，可以单独打开 Claude Code 或 Codex，让它只做审查：</p>
+<pre class="line-numbers language-text"><code class="language-text">你现在只负责代码审查，不要修改文件。
+请根据原始需求和当前 git diff，判断产出是否达标。
+如果不达标，请给出必须返工的问题清单。<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>这样做的好处是把人从内循环里解放出来：</p>
+<pre class="line-numbers language-text"><code class="language-text">执行 Agent 产出
+    │
+    ▼
+验证 Agent 审查
+    ├── 通过 → 人只看最终结果
+    └── 不通过 → 打回执行 Agent 修复<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>人工不再每一步都盯着，只在验证 Agent 也判断不清、或者涉及关键业务决策时介入。</p>
+<h2 id="0x60-最佳实践"><a href="#0x60-最佳实践" class="headerlink" title="0x60 最佳实践"></a>0x60 最佳实践</h2><p>我个人更推荐这样的组合：</p>
+<table>
+<thead>
+<tr>
+<th align="left">场景</th>
+<th align="left">入口</th>
+<th align="left">推荐原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">日常问答、资料整理</td>
+<td align="left">OpenCode</td>
+<td align="left">多模型切换方便，成本可控</td>
+</tr>
+<tr>
+<td align="left">简单代码修改</td>
+<td align="left">OpenCode + 轻量模型</td>
+<td align="left">不需要强模型深度推理</td>
+</tr>
+<tr>
+<td align="left">复杂需求拆解</td>
+<td align="left">OpenCode + sisyphus / prometheus</td>
+<td align="left">先做任务拆解和方案设计</td>
+</tr>
+<tr>
+<td align="left">需求还没想清楚</td>
+<td align="left">Claude Code</td>
+<td align="left">同步协作、过程可见，适合边想边写</td>
+</tr>
+<tr>
+<td align="left">任务已经想清楚</td>
+<td align="left">Codex</td>
+<td align="left">结果导向，适合派发和验收</td>
+</tr>
+<tr>
+<td align="left">疑难 bug / 架构问题</td>
+<td align="left">Claude Code</td>
+<td align="left">原生 Claude 编码理解强，适合攻坚</td>
+</tr>
+<tr>
+<td align="left">核心编码任务</td>
+<td align="left">hephaestus / Codex</td>
+<td align="left">可利用 ChatGPT 订阅额度</td>
+</tr>
+<tr>
+<td align="left">最终审查</td>
+<td align="left">Claude Code / Codex 独立会话</td>
+<td align="left">只审不改，降低漏检</td>
+</tr>
+</tbody></table>
+<p>简单来说就是：没想清楚时用 Claude Code 陪你想，想清楚后用 Codex 派发执行，OpenCode 负责把这一切编排成工作流。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/agent-best-practice/04.jpg"></p>
+<h2 id="0xF0-FAQ"><a href="#0xF0-FAQ" class="headerlink" title="0xF0 FAQ"></a>0xF0 FAQ</h2><h3 id="0xF1-为什么不直接全程用-Claude-Code"><a href="#0xF1-为什么不直接全程用-Claude-Code" class="headerlink" title="0xF1 为什么不直接全程用 Claude Code"></a>0xF1 为什么不直接全程用 Claude Code</h3><p>Claude Code 编码强，但它不是多模型编排平台。所有任务都用它做，成本和额度压力都会更高，而且不适合管理多 Provider、多模型、多 Skill 的长期工作流。</p>
+<p>它适合作为复杂编码任务的尖刀，而不是所有任务的唯一入口。</p>
+<h3 id="0xF2-为什么不直接全程用-Codex"><a href="#0xF2-为什么不直接全程用-Codex" class="headerlink" title="0xF2 为什么不直接全程用 Codex"></a>0xF2 为什么不直接全程用 Codex</h3><p>Codex 的优势是可以走 ChatGPT 订阅额度，但它同样不是多角色编排平台。</p>
+<p>如果你只是想让 GPT 帮你写代码，Codex 很好；但如果你希望 DeepSeek、Claude、GPT、Gemini 按不同任务自动分工，就需要 OpenCode 这种 Harness。</p>
+<h3 id="0xF3-为什么-OpenCode-是编排层"><a href="#0xF3-为什么-OpenCode-是编排层" class="headerlink" title="0xF3 为什么 OpenCode 是编排层"></a>0xF3 为什么 OpenCode 是编排层</h3><p>因为 OpenCode 不绑定某一个模型供应商，可以同时接入 new-api、Skill、MCP、oh-my-openagent。它的价值不是某一个模型最强，而是把不同能力组织成工作流。</p>
+<h3 id="0xF4-三层模型是不是一定要严格执行"><a href="#0xF4-三层模型是不是一定要严格执行" class="headerlink" title="0xF4 三层模型是不是一定要严格执行"></a>0xF4 三层模型是不是一定要严格执行</h3><p>不需要。</p>
+<p>简单任务直接用轻量模型即可；中等任务可以思考层和执行层合并；只有复杂任务、长周期任务、多人协作式任务，才有必要显式拆成三层。</p>
+<p>原则不是形式主义，而是让 Token 花在最有价值的位置。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/agent-best-practice/">https://exp-blog.com/ai/agent-best-practice/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/agent-best-practice/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fagent-best-practice%2F&amp;body=%E8%AE%BA%20Agent%20%E7%9A%84%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5%EF%BC%9AOpenCode%20vs%20Claude%20Code%20vs%20Codex%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fagent-best-practice%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fagent-best-practice%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E4%B8%89%E8%80%85%E5%AE%9A%E4%BD%8D"><span class="toc-text">0x10 三者定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E4%BB%BB%E5%8A%A1%E6%B8%85%E6%99%B0%E5%BA%A6%E5%86%B3%E5%AE%9A%E5%B7%A5%E5%85%B7%E9%80%89%E6%8B%A9"><span class="toc-text">0x20 任务清晰度决定工具选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-Codex%EF%BC%9A%E6%83%B3%E6%B8%85%E6%A5%9A%E5%90%8E%E6%B4%BE%E5%8F%91"><span class="toc-text">0x21 Codex：想清楚后派发</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-Claude-Code%EF%BC%9A%E6%B2%A1%E6%83%B3%E6%B8%85%E6%A5%9A%E6%97%B6%E9%99%AA%E4%BD%A0%E6%83%B3"><span class="toc-text">0x22 Claude Code：没想清楚时陪你想</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-OpenCode%EF%BC%9A%E6%8A%8A%E4%B8%A4%E7%A7%8D%E6%A8%A1%E5%BC%8F%E7%BB%84%E7%BB%87%E8%B5%B7%E6%9D%A5"><span class="toc-text">0x23 OpenCode：把两种模式组织起来</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-Agent-%E5%88%86%E5%B7%A5"><span class="toc-text">0x30 为什么需要 Agent 分工</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E4%B8%89%E5%B1%82-Agent-%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x40 三层 Agent 模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x41-%E6%80%9D%E8%80%83%E5%B1%82"><span class="toc-text">0x41 思考层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x42-%E6%89%A7%E8%A1%8C%E5%B1%82"><span class="toc-text">0x42 执行层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x43-%E9%AA%8C%E8%AF%81%E5%B1%82"><span class="toc-text">0x43 验证层</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E7%BC%96%E6%8E%92%E8%83%BD%E5%8A%9B%E9%85%8D%E7%BD%AE"><span class="toc-text">0x50 编排能力配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E9%85%8D%E7%BD%AE%E6%96%B9%E6%B3%95"><span class="toc-text">0x51 配置方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x52-%E9%AA%8C%E8%AF%81%E5%B1%82%E6%80%8E%E4%B9%88%E5%81%9A"><span class="toc-text">0x52 验证层怎么做</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5"><span class="toc-text">0x60 最佳实践</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-FAQ"><span class="toc-text">0xF0 FAQ</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF1-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E5%85%A8%E7%A8%8B%E7%94%A8-Claude-Code"><span class="toc-text">0xF1 为什么不直接全程用 Claude Code</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF2-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E5%85%A8%E7%A8%8B%E7%94%A8-Codex"><span class="toc-text">0xF2 为什么不直接全程用 Codex</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF3-%E4%B8%BA%E4%BB%80%E4%B9%88-OpenCode-%E6%98%AF%E7%BC%96%E6%8E%92%E5%B1%82"><span class="toc-text">0xF3 为什么 OpenCode 是编排层</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF4-%E4%B8%89%E5%B1%82%E6%A8%A1%E5%9E%8B%E6%98%AF%E4%B8%8D%E6%98%AF%E4%B8%80%E5%AE%9A%E8%A6%81%E4%B8%A5%E6%A0%BC%E6%89%A7%E8%A1%8C"><span class="toc-text">0xF4 三层模型是不是一定要严格执行</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

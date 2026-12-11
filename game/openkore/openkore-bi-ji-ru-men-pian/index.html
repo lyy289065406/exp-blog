@@ -1,0 +1,859 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「Openkore 笔记」入门篇 - 基础知识科普 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「Openkore 笔记」入门篇 - 基础知识科普</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/openkore/openkore-bi-ji-ru-men-pian/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「Openkore 笔记」入门篇 - 基础知识科普</h1>
+    <p class="meta">EXP · 2023-11-06</p>
+    
+      <div class="prose" id="article-body"><h2 id="0-前言"><a href="#0-前言" class="headerlink" title="0. 前言"></a>0. 前言</h2><p>最近打算用 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena">rAthena</a> 做强化学习训练，但是苦于封装游戏交互逻辑比较费事费力。</p>
+<p>于是我就想找到以前的 RO Bot，因为它们肯定内置了交互逻辑。但是过去差不多 20 年了，以前的 Bot 99% 都废了，从哪里能翻出来也是一个问题。</p>
+<p>一个偶然的机会，发现 <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore">Openkore</a> 社区还活跃着，而且 OpenKore 和传统的 Bot 还不太一样，它是纯命令行交互、没有 UI 界面，这就为我以后为了 “训练强化学习模型而封装交互逻辑接口” 提供了可能性。</p>
+<ul>
+<li>Openkore <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore">源码</a></li>
+<li>Openkore <a target="_blank" rel="noopener" href="https://openkore.com/wiki/Main_Page">wiki</a> </li>
+<li>Openkore <a target="_blank" rel="noopener" href="https://forums.openkore.com/">论坛</a></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/02.gif"></p>
+<h2 id="1-环境安装"><a href="#1-环境安装" class="headerlink" title="1. 环境安装"></a>1. 环境安装</h2><p>可参考官方文档： <a target="_blank" rel="noopener" href="https://openkore.com/wiki/How_to_run_OpenKore">How to run OpenKore</a></p>
+<h2 id="2-关键配置"><a href="#2-关键配置" class="headerlink" title="2. 关键配置"></a>2. 关键配置</h2><p>在 Openkore 的<a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore">源码</a>中，必须要修改的只有两个文件：</p>
+<ul>
+<li><code>tables/servers.txt</code>: 服务器参数配置（必须）</li>
+<li><code>control/config.txt</code>: 连接到服务器的账号配置（登录时自动填写）</li>
+<li><code>control/*.txt</code>: Bot 行为策略配置（可选）</li>
+</ul>
+<h2 id="3-服务器参数配置（必须）"><a href="#3-服务器参数配置（必须）" class="headerlink" title="3. 服务器参数配置（必须）"></a>3. 服务器参数配置（必须）</h2><p>在 <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore">Openkore</a> 的 <code>tables/servers.txt</code> 中主要配置了所有 RO 服务器连接信息。</p>
+<details>
+<summary><b>查看详情参数配置说明</b></summary>
+<br>
+
+<p>每一个服务器配置的<a target="_blank" rel="noopener" href="https://openkore.com/wiki/Connectivity_Guide#Configuring_Openkore">完整配置模板</a>如下：</p>
+<pre class="line-numbers language-text"><code class="language-text">[&lt;server name&gt;]
+ip <number host>
+port <number>
+version <number>
+master_version <number> 
+serverType <servertype name>
+serverEncoding <encoding>
+charBlockSize <number>
+addTableFolders <folder path>
+
+# following options are optional
+private <boolean>
+recvpackets <file name>
+chatLangCode <boolean>
+storageEncryptKey <encrypt key>
+field_<location> <filename>
+clientHash <hex string>
+captcha <boolean>
+
+gameGuard <number>
+
+secureLogin <boolean>
+secureLogin_type <type>
+secureLogin_requestCode <hex string>
+secureLogin_account <boolean>
+
+preLoginCode <boolean>
+
+paddedPackets <boolean>
+paddedPackets_attackID <packet switches>
+paddedPackets_skillUseID <packet switches>
+
+masterLogin_packet <packet switch>
+
+OTP_ip <ip_or_hosthame>
+OTP_port <number>
+
+dead <boolean>
+dead_message <any text>
+title <any text>
+
+pinCode <boolean>
+charDeleteDateType <boolean>
+blockingPlayerCancel <boolean>
+rankingSystemType <boolean>
+itemListType <boolean>
+ignoreAntiCheatWarning <boolean><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></boolean></boolean></boolean></boolean></boolean></boolean></any></any></boolean></number></ip_or_hosthame></packet></packet></packet></boolean></boolean></boolean></hex></type></boolean></number></boolean></hex></filename></location></encrypt></boolean></file></boolean></folder></number></encoding></servertype></number></number></number></number></code></pre>
+<p>例如对于 <code>PACKETVER = 20211103</code> 的 rAthena 服务端，其服务器连接配置就是:</p>
+<pre class="line-numbers language-text"><code class="language-text">[z_YourRO - xxxxxx]
+ip ${Your_Server_Public_IP}
+port 6900
+master_version 1
+version 28
+serverType kRO_RagexeRE_2021_11_03
+serverEncoding GBK
+gameGuard 0
+storageEncryptKey 0x050B6F79, 0x0202C179, 0x00E20120, 0x04FA43E3, 0x0179B6C8, 0x05973DF2, 0x007D8D6B, 0x08CB9ED9
+addTableFolders kRO/Ragexe_2021_11_03;iRO
+charBlockSize 175
+pinCode 0
+charDeleteDateType 1
+rankingSystemType 1
+private 1
+# sendCryptKeys ${PACKET_OBFUSCATION_KEY1},{PACKET_OBFUSCATION_KEY3},{PACKET_OBFUSCATION_KEY2}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="3-1-必填选项"><a href="#3-1-必填选项" class="headerlink" title="3.1. 必填选项"></a>3.1. 必填选项</h3><h4 id="3-1-1-server-name"><a href="#3-1-1-server-name" class="headerlink" title="3.1.1 server name"></a>3.1.1 server name</h4><p>服务配置的名称，名字可任意设定，这个名字在连接时、会出现在服务器选单中。由于选单是按字母序排序的，故其首字母可以控制这份服务器配置在选单中出现的位置。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/03.jpg"></p>
+<blockquote>
+<p>尽量避免更改已存在的服务名称，以免破坏已存在的配置。建议可以新增一条服务配置记录。</p>
+</blockquote>
+<h4 id="3-1-2-ip"><a href="#3-1-2-ip" class="headerlink" title="3.1.2. ip"></a>3.1.2. ip</h4><p>需要登录的 RO 服务器 IP，又分几种情况：</p>
+<ul>
+<li>本地提供服务（docker 服务暴露到宿主机也算）: 固定值 host.docker.internal</li>
+<li>docker 内提供服务（没有暴露到宿主机）: 该服务需要使用 <a href="./docker-compose.yml">docker-compose.yml</a> 的网段，并指定任意一个 IP</li>
+<li>局域网提供服务: 配置为局域网的 IP</li>
+<li>云主机提供服务: 配置为云主机的公网 IP</li>
+<li>通过反向代理提供服务: 配置为代理的公网 IP</li>
+</ul>
+<blockquote>
+<p><code>127.0.0.1</code> 是 openkore-docker 容器本地的 IP，除非用这个仓库作为基础镜像搭建 RO 服务端，不然不论哪种情况都不应配置为 <code>127.0.0.1</code></p>
+</blockquote>
+<h4 id="3-1-3-port"><a href="#3-1-3-port" class="headerlink" title="3.1.3. port"></a>3.1.3. port</h4><p>需要登录的 RO 服务器端口，默认是 6900，非必要不需要改。</p>
+<h4 id="3-1-4-version-和-master-version"><a href="#3-1-4-version-和-master-version" class="headerlink" title="3.1.4. version 和 master_version"></a>3.1.4. version 和 master_version</h4><p>根据<a target="_blank" rel="noopener" href="https://openkore.com/wiki/Connectivity_Guide">官方</a>的介绍，这两个值需要通过 WPE 或 Wireshark 抓取封包获得，以 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/WPE_v3.0.zip">WPE</a> 为例：</p>
+<p>运行 RO 客户端 ragnarok.exe，但是停在输入帐密的界面，不要登录。然后运行 WPE，点击 Target Programs 按钮：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/07.jpg"></p>
+<p>找到 ragnarok.exe 并双击选中为抓包目标（部分补丁可能改过进程名，如: xxxRO.exe、xxxx.dll、xxxxx.bin 等，按实际选择即可）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/08.jpg"></p>
+<p>点击 WPE 的抓包按钮，然后切换到 RO 的登录界面登录，在输入框随便输入帐密（可以不正确）、点击登录</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/09.jpg"></p>
+<p>再切换到 WPE ，点击停止抓包按钮：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/10.jpg"></p>
+<p>此时可以看到刚才登录时抓到的包：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/11.jpg"></p>
+<p>如上图这个发送出去的封包（可以看到 RO 登录帐密是明文传输的，没有做加密处理），其中：</p>
+<ol>
+<li>对应 <code>version</code>，需要按照小端序（little-endian）将这 4 个十六进制数重新排列。这里为 <code>14 00 00 00</code>，小端序就是从有到左倒过来 <code>00 00 00 14</code>，转成十进制就是 <code>20</code></li>
+<li>对应 <code>ip</code>，RO 登录服务 IP，如果前面配 IP 不知道取什么值，可以在这里获取</li>
+<li>对应 <code>port</code>，RO 登录服务端口，如果前面配端口知道取什么值，可以在这里获取</li>
+<li>对应 <code>master_version</code>，固定是最后 1 个十六进制数，这里为 <code>10</code>，转成十进制就是 <code>2</code></li>
+</ol>
+<blockquote>
+<p>事实上只有官服才会校验版本，实测在 rAthena 系列中配置为任意值都会不影响 openkore 登录。</p>
+</blockquote>
+<h4 id="3-1-5-serverType"><a href="#3-1-5-serverType" class="headerlink" title="3.1.5. serverType"></a>3.1.5. serverType</h4><p>服务器类型。每个官服都有自己的服务器类型，rAthena 必须根据可执行文件的编译日期使用 kRO 服务器类型，而且还需要 openkore 支持。</p>
+<p>根据<a target="_blank" rel="noopener" href="https://openkore.com/wiki/serverType#kRO_serverTypes_for_private_servers">官方说明</a>，rAthena 私服的固定格式为：</p>
+<pre class="line-numbers language-text"><code class="language-text">kRO_RagexeRE_&lt;year&gt;_&lt;month&gt;_&lt;date&gt;&lt;letter&gt;<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>官方提供了一张<a target="_blank" rel="noopener" href="https://openkore.com/wiki/serverType#Server_Version">枚举表</a>，建议通过 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/PEViewer.zip">PEViewer</a> 等工具查看 ragnarok.exe 文件头中的编译日期、然后根据日期查表获得对应的的 serverType。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/13.jpg"></p>
+<p>但是枚举表更新有延迟，通过 <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore/issues/3792">github issue</a> 得知，目前 openkore 支持 kRO 最新的版本是 2021-11-03，对应网络文件是 <code>./openkore/src/Network/Receive/kRO/RagexeRE_2021_11_03.pm</code>、包解码文件是 <code>openkore/tables/kRO/Ragexe_2021_11_03/recvpackets.txt</code>。</p>
+<p>对应 rAthena 的 PACKETVER 也是 20211103:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/12.jpg"></p>
+<blockquote>
+<p>RO 服务器发送给客户端的网络数据是一个字节流，openkore 必须能够识别字节流中的消息才能对其进行处理。但是每条消息的大小可能因服务器而异，recvpackets.txt 则包含了每条消息的大小信息，以便 openkore 可以正确地将字节流拆分成消息。recvpackets.txt 的生成方式详见官方<a target="_blank" rel="noopener" href="https://openkore.com/wiki/Packet_Length_Extractor">说明</a>。</p>
+</blockquote>
+<p>如果 serverType 配置不当，可能会出现以下异常：</p>
+<ul>
+<li>Packet Tokenizer: Unknown switch: xxxx</li>
+<li>几秒钟后断开连接</li>
+<li>openkore 无法识别 NPC、玩家和怪物（显示为未知）</li>
+</ul>
+<p>此时需要利用 Packet Extractor 或 JCV’s RO Tools 生成对应的 recvpackets 后、再配置其 serverType。</p>
+<blockquote>
+<p>实测 serverType = kRO_RagexeRE_2021_11_03 时，依然能兼容 PACKETVER = 20211117 版本的包解码。</p>
+</blockquote>
+<h4 id="3-1-6-serverEncoding"><a href="#3-1-6-serverEncoding" class="headerlink" title="3.1.6. serverEncoding"></a>3.1.6. serverEncoding</h4><p>服务端使用的编码，编码列表可以在<a target="_blank" rel="noopener" href="https://openkore.com/wiki/encoding">这里</a>选择。如果发现连接后乱码，需要变更编码配置。</p>
+<p>一般中文搭建的 rAthena 服务端都是 GBK 编码。</p>
+<h4 id="3-1-7-charBlockSize"><a href="#3-1-7-charBlockSize" class="headerlink" title="3.1.7. charBlockSize"></a>3.1.7. charBlockSize</h4><p>在角色选择界面上，用于描述每个字符的数据块（received_characters）的长度（以字节为单位）。</p>
+<p>这个值每个版本迭代都可能会变化，因为它的来源就是 rAthena 源码中 mmo_char_tobuf 所生成的结构体的块大小，但是这个大小在不同版本中都是动态不固定的。</p>
+<p>一般的服务器运营者很难获取到这个值，即使是运维人员、甚至是开发人员也不好获取。</p>
+<p>官方有在维护一张各个版本的<a target="_blank" rel="noopener" href="https://openkore.com/wiki/charBlockSize">枚举值表</a>，但是因为有人在<a target="_blank" rel="noopener" href="https://forums.openkore.com/viewtopic.php?t=9806">论坛</a>里面建议 openkore 自动获得这个值，所以目前这个值已经处于半弃用状态了。</p>
+<p>20211117 版本的 rAthena 可以配置为最后一个枚举值 175。</p>
+<h4 id="3-1-8-addTableFolders"><a href="#3-1-8-addTableFolders" class="headerlink" title="3.1.8. addTableFolders"></a>3.1.8. addTableFolders</h4><p>当 openkore 的启动命令行没有声明 <code>--tables</code> 参数时，使用这个选项的值做默认配置。</p>
+<p>对于 rAthena 搭建的服务器，一般配置为 <code>addTableFolders kRO/Ragexe_2021_11_03;iRO</code></p>
+<p>其中 <code>;</code> 是指添加了两个目录，openkore 会按照给出的顺序加载目标文件夹，如果有重复的文件名，只有首先加载的文件生效。</p>
+<p>在这个例子中，<code>kRO/Ragexe_2021_11_03</code> 和 <code>iRO</code> 两个文件夹中都有 <code>recvpackets.txt</code>，那么 openkore 会优先使用 kRO 中的文件。</p>
+<blockquote>
+<p>为了使这些设置生效，这些文件夹必须存在于 openkore 的 <code>tables</code> 目录下。但是由于 docker 没有暴露这些文件夹到主机，所以 volumes 目录下看不到，可以通过 <code>bin/terminal.sh|ps1</code> 进入容器找到这些目录。</p>
+</blockquote>
+<h3 id="3-2-可选选项"><a href="#3-2-可选选项" class="headerlink" title="3.2. 可选选项"></a>3.2. 可选选项</h3><h4 id="3-2-1-sendCryptKeys"><a href="#3-2-1-sendCryptKeys" class="headerlink" title="3.2.1 sendCryptKeys"></a>3.2.1 sendCryptKeys</h4><p>官方没有针对这个配置做说明，是一个隐藏选项。</p>
+<p>当服务端采用<a href="https://exp-blog.com/game/ro/cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng">封包加密</a>通信时，服务端或者客户端都会依次设置 3 个密钥，例如: <code>0a19cadf</code>, <code>393a136d</code>, <code>270c507c</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/15.jpg"></p>
+<p>此时 openkore 需要设置 sendCryptKeys 才能连接到服务端，而<a target="_blank" rel="noopener" href="https://forums.openkore.com/viewtopic.php?t=212793">密钥顺序</a>需要配置为 <code>1, 3, 2</code>，例如这个例子：</p>
+<pre class="line-numbers language-text"><code class="language-text">sendCryptKeys 0a19cadf, 270c507c, 393a136d<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<h4 id="3-2-2-private"><a href="#3-2-2-private" class="headerlink" title="3.2.2. private"></a>3.2.2. private</h4><p>如果 openkore 连接到地图服务器报错，则可以启用这个选项。</p>
+<p>rAthena 搭建的私服一般设置为 <code>1</code>。</p>
+<h4 id="3-2-3-recvpackets"><a href="#3-2-3-recvpackets" class="headerlink" title="3.2.3. recvpackets"></a>3.2.3. recvpackets</h4><p>指定 recvpackets.txt 的文件名，非必要不修改，使用默认就好。</p>
+<h4 id="3-2-4-chatLangCode"><a href="#3-2-4-chatLangCode" class="headerlink" title="3.2.4. chatLangCode"></a>3.2.4. chatLangCode</h4><p>启用聊天消息中的语言代码支持（一个管道和两个十六进制数字），一般不设置。</p>
+<p>例如有 1 条聊天消息为： <code>Hello, xxx|01</code>， 最后的 <code>|01</code> 就是语言代码。</p>
+<p>但是 openkore 并没有给出语言代码的枚举表，所以实际上这个选项没有意义。</p>
+<h4 id="3-2-5-storageEncryptKey"><a href="#3-2-5-storageEncryptKey" class="headerlink" title="3.2.5. storageEncryptKey"></a>3.2.5. storageEncryptKey</h4><p>指定服务器的存储加密密钥，用于加解密数据包。</p>
+<p>这个值官方没有提及怎么获取，估计是逆向得到的。</p>
+<p>在将来可能会发生变化，但是目前固定值为 <code>0x050B6F79, 0x0202C179, 0x00E20120, 0x04FA43E3, 0x0179B6C8, 0x05973DF2, 0x007D8D6B, 0x08CB9ED9</code>。</p>
+<h4 id="3-2-6-field-lt-location-gt"><a href="#3-2-6-field-lt-location-gt" class="headerlink" title="3.2.6. field_<location>"></a>3.2.6. field_<code>&lt;location&gt;</code></h4><p>这个选项用于设置地图别名，例如： <code>field_morocc morocc-old</code></p>
+<p>如果你的服务器使用过时或修改过的地图数据，它将非常有用。</p>
+<h4 id="3-2-7-clientHash"><a href="#3-2-7-clientHash" class="headerlink" title="3.2.7. clientHash"></a>3.2.7. clientHash</h4><p>在 rAthena 的服务端 login_athena.conf 配置中，可以通过启用 client_hash_check 验证客户端 exe 文件的 MD5 指纹避免恶意玩家篡改登陆器登录：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/14.jpg"></p>
+<p>此时 openkore 可以通过设置 clientHash 伪造指纹，绕过这个识别机制。</p>
+<p>但是对于同时使用 rAthena 搭建、又通过 openkore 的做机器人的服主，建议在 rAthena 开启 client_hash_check 的同时，设置 client_hash 的 group_id 策略，如上图例子：</p>
+<ul>
+<li>对于 <code>group_id = 0, 1</code> 的正常玩家做 clientHash 指纹校验</li>
+<li>对于 <code>group_id = 97</code> 的机器人玩家不做校验</li>
+<li>对于 <code>group_id = 98, 99</code> 的 GM 不做校验</li>
+</ul>
+<p>这样 openkore 就不需要设置 clientHash，而且还能区分机器人和正常玩家、进行统一管理。</p>
+<h4 id="3-2-8-captcha"><a href="#3-2-8-captcha" class="headerlink" title="3.2.8. captcha"></a>3.2.8. captcha</h4><p>验证码的应用场景可以参考<a target="_blank" rel="noopener" href="https://openkore.com/wiki/captcha">官方例子</a>。</p>
+<p>当开启这个选项时，挂机过程中一旦 openkore 被反外挂程序识别出来并要求填写验证码时：</p>
+<ul>
+<li>验证码的图片会自动下载到<strong>日志目录</strong> <a href="../../../logs"><code>logs</code></a></li>
+<li>人工查阅验证码图片</li>
+<li>在 openkore 的控制台手动输入验证码</li>
+</ul>
+<h4 id="3-2-9-gameGuard"><a href="#3-2-9-gameGuard" class="headerlink" title="3.2.9. gameGuard"></a>3.2.9. gameGuard</h4><p>服务器是否启用了反外挂。</p>
+<p>此选项在配置 <a target="_blank" rel="noopener" href="https://openkore.com/wiki/Poseidon">Poseidon</a> 代理时才有用，一般情况下，rAthena 搭建的服务器、其客户端在 <a href="https://exp-blog.com/game/ro/cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 的时候都会去掉反外挂，因此固定配置 <code>gameGuard 0</code> 即可。</p>
+<h4 id="3-2-10-secureLogin"><a href="#3-2-10-secureLogin" class="headerlink" title="3.2.10. secureLogin"></a>3.2.10. secureLogin</h4><p>关于 <a target="_blank" rel="noopener" href="https://openkore.com/wiki/secureLogin"><code>secureLogin**</code></a> 官方已有<a target="_blank" rel="noopener" href="https://openkore.com/wiki/secureLogin">详细解释</a>，这四个选项一般只有在连接官服的时候才有用，rAthena 搭建的服务器用不到。</p>
+<p>就效果来说，这四个选项是为了让 OpenKore 能够以加密的方式进行保护账户信息的登录过程，这里大概说明一下：</p>
+<ol>
+<li>secureLogin: 这个选项定义了登录时所使用的数据包类型。具体值和对应的数据包包含：<ul>
+<li>0：不使用安全登录模式，登录时使用 <code>0064</code> 标识的 master_login 登录行为</li>
+<li>1：登录时使用 <code>01DD</code> 标识的 master_login 登录行为</li>
+<li>3：登录时使用 <code>01FA</code> 标识的 master_login 登录行为</li>
+</ul>
+</li>
+</ol>
+<p>在 RO 中，每当有一项操作需要在服务器和客户端之间进行交互（如登录游戏，移动角色等），都会有一个特定的数据包被发送，这些标识符决定了数据包的功能和它们的格式结构。因此这里不管是 <code>01DD</code> 还是 <code>01FA</code>，都是 RO 服务端和客户端之间加密通信的标识符，区别只是两者的预设值不同、决定了后续发送数据包的类型和内容也不同。</p>
+<ol start="2">
+<li>secureLogin_type: 当 <code>secureLogin = 1 or 3</code> 时，选择发送数据包的内容：<ul>
+<li>0：不使用标准类型的数据包</li>
+<li>1：标准数据包 <code>04 02 7B 8A A8 90 2F D8 E8 30 F8 A5 25 7A 0D 3B CE 52</code></li>
+<li>2：标准数据包 <code>04 02 27 6A 2C CE AF 88 01 87 CB B1 FC D5 90 C4 ED D2</code></li>
+<li>3：标准数据包 <code>04 02 42 00 B0 CA 10 49 3D 89 49 42 82 57 B1 68 5B 85</code></li>
+<li>4：标准数据包 <code>04 02 22 37 D7 FC 8E 9B 05 79 60 AE 02 33 6D 0D 82 C6</code></li>
+<li>5：标准数据包 <code>04 02 C7 0A 94 C2 7A CC 38 9A 47 F5 54 39 7C A4 D0 39</code></li>
+</ul>
+</li>
+<li>secureLogin_requestCode: 当需要自定义数据包内容时，则令 <code>secureLogin_type = 0</code>，然后在 secureLogin_requestCode 指定任何值即可（必须是以空格分隔的十六进制代码序列）</li>
+<li>secureLogin_account: 当且仅当 <code>secureLogin = 3</code> 时才有用，但是官方没有提有什么用。</li>
+</ol>
+<h4 id="3-2-11-preLoginCode"><a href="#3-2-11-preLoginCode" class="headerlink" title="3.2.11. preLoginCode"></a>3.2.11. preLoginCode</h4><p>如果你的服务在 master_login 登录前发送了一个数据包，此选项应该设置为 <code>1</code>。 但是目前没有任何地方用到这个选项。</p>
+<blockquote>
+<p>master_login 就是指客户端输入帐密登录的那个界面的登录行为</p>
+</blockquote>
+<h4 id="3-2-12-masterLogin-packet"><a href="#3-2-12-masterLogin-packet" class="headerlink" title="3.2.12. masterLogin_packet"></a>3.2.12. masterLogin_packet</h4><p>覆盖 master_login 数据包（但不改变其结构）。</p>
+<p>如果与 <code>0064</code> 标识不同，则需要使用 <a target="_blank" rel="noopener" href="https://openkore.com/wiki/XKore">XKore</a> 模式 2（hook）的部署架构。</p>
+<h4 id="3-2-13-paddedPackets"><a href="#3-2-13-paddedPackets" class="headerlink" title="3.2.13. paddedPackets"></a>3.2.13. paddedPackets</h4><p>官方没有关于 paddedPackets、paddedPackets_attackID 和 paddedPackets_skillUseID 的选项说明。</p>
+<h4 id="3-2-14-OTP-ip-和-OTP-port"><a href="#3-2-14-OTP-ip-和-OTP-port" class="headerlink" title="3.2.14. OTP_ip 和 OTP_port"></a>3.2.14. OTP_ip 和 OTP_port</h4><p>含有一次性登录密码的登录服务 IP 和 端口。</p>
+<h4 id="3-2-15-dead-和-dead-message"><a href="#3-2-15-dead-和-dead-message" class="headerlink" title="3.2.15. dead 和 dead_message"></a>3.2.15. dead 和 dead_message</h4><p>如果 <code>dead = 1</code>，表示该服务器已经停止服务，使用 openkore 连接时不会出现在服务器清单中。</p>
+<p>如果存在 config.txt 引用了这种服务器，则会抛出 <code>dead_message</code> 定义的异常信息。</p>
+<h4 id="3-2-16-title"><a href="#3-2-16-title" class="headerlink" title="3.2.16. title"></a>3.2.16. title</h4><p>单纯改变 <code>[&lt;server name&gt;]</code> 在列表中显示的名称，但是 config.txt 记录的名称依然是 <code>[&lt;server name&gt;]</code> 设定的名称，列表排序还是按照 <code>[&lt;server name&gt;]</code> 的字典序。</p>
+<p>是当想修改服务器名称又不想令已有配置异常时，这个选项很有用。</p>
+<h4 id="3-2-17-pinCode"><a href="#3-2-17-pinCode" class="headerlink" title="3.2.17. pinCode"></a>3.2.17. pinCode</h4><p>当 RO 服务器需要使用 PIN 码登录时，此选项需要设置为 <code>1</code>。</p>
+<h4 id="3-2-18-charDeleteDateType"><a href="#3-2-18-charDeleteDateType" class="headerlink" title="3.2.18. charDeleteDateType"></a>3.2.18. charDeleteDateType</h4><p>当 RO 服务器需要使用当前日期和时间来删除人物角色时，此选项需要设置为 <code>1</code>。</p>
+<h4 id="3-2-19-blockingPlayerCancel"><a href="#3-2-19-blockingPlayerCancel" class="headerlink" title="3.2.19. blockingPlayerCancel"></a>3.2.19. blockingPlayerCancel</h4><p>当 RO 服务器需要客户端发送 blocking_player_cancel （<code>0447</code> 标识的数据包）时，此选项需要设置为 <code>1</code>。</p>
+<blockquote>
+<p>当且仅当 <a target="_blank" rel="noopener" href="https://openkore.com/wiki/XKore">XKore</a> 部署架构为模式 1 时无效</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/16.jpg"></p>
+<h4 id="3-2-20-rankingSystemType"><a href="#3-2-20-rankingSystemType" class="headerlink" title="3.2.20. rankingSystemType"></a>3.2.20. rankingSystemType</h4><p>当 RO 服务器使用 rank_general（通用排名），而非 rank_killer（刺客排名）、rank_taekwon（跆拳道排名）、rank_alchemist（炼金术士排名）、rank_blacksmith（铁匠排名）时，此选项需要设置为 <code>1</code>。</p>
+<h4 id="3-2-21-itemListType"><a href="#3-2-21-itemListType" class="headerlink" title="3.2.21. itemListType"></a>3.2.21. itemListType</h4><p>如果 RO 服务器使用 <code>0B08 ~ 0B0B</code> 的 item_list 数据包、而非使用了常规的 item 数据包，此选项需要设置为 <code>1</code>。</p>
+<p>一个判断方法是，如果使用了非常规的 item 数据包，会报错 <code>Unknown switch: xxxx</code>（<code>xxxx</code> 为 <code>0B08 ~ 0B0B</code> 之间的任何多个值），而且无法使用背包和仓库道具，详见<a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore/issues/2998">这个 issue</a>。</p>
+<h4 id="3-2-22-itemListUseOldType"><a href="#3-2-22-itemListUseOldType" class="headerlink" title="3.2.22. itemListUseOldType"></a>3.2.22. itemListUseOldType</h4><p>在 item_list 中支持历史版本的道具类型，可见相关 <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore/pull/3700">issue</a>。</p>
+<h4 id="3-2-23-ignoreAntiCheatWarning"><a href="#3-2-23-ignoreAntiCheatWarning" class="headerlink" title="3.2.23. ignoreAntiCheatWarning"></a>3.2.23. ignoreAntiCheatWarning</h4><p>如果启用此选项，则禁用所有反作弊警告。</p>
+<p>当前仅适用于 EAC(Easy Anti-Cheat) 反作弊系统。</p>
+</details>
+
+
+<h2 id="4-连接到服务器"><a href="#4-连接到服务器" class="headerlink" title="4. 连接到服务器"></a>4. 连接到服务器</h2><p>在 <code>tables/servers.txt</code> 中配置好目标 RO 服务器的连接信息后，只需要执行 <code>perl /app/openkore/openkore.pl</code> 即可连接到 RO 服务器。</p>
+<p>连接过程中会通过交互的方式填写帐号配置:</p>
+<ul>
+<li>选择上一步中配置好的服务器：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/03.jpg"></p>
+<ul>
+<li>输入已有的游戏帐号和密码：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/04.jpg"></p>
+<ul>
+<li>选择区域服务器：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/05.jpg"></p>
+<ul>
+<li>选择角色：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/openkore/openkore-bi-ji-ru-men-pian/06.jpg"></p>
+<p>交互过程中会不断更新 <code>control/config.txt</code> 这个文件，完成后即成功登录，此时会根据 <code>control/*.txt</code> 预设的行为策略进行挂机。</p>
+<h2 id="5-Bot-行为策略配置（可选）"><a href="#5-Bot-行为策略配置（可选）" class="headerlink" title="5. Bot 行为策略配置（可选）"></a>5. Bot 行为策略配置（可选）</h2><p>在 <a target="_blank" rel="noopener" href="https://github.com/OpenKore/openkore">Openkore</a> 的 <code>control</code> 目录下的配置文件都是在 Bot 挂机时的行为策略控制配置：</p>
+<table>
+<thead>
+<tr>
+<th align="left">分类</th>
+<th align="left">配置文件</th>
+<th align="center">官方文档</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">核心配置</td>
+<td align="left">config.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/Category:config.txt">wiki</a></td>
+<td align="left">主配置文件，是 Bot 登录 RO 服务器的主配置文件，<br>连接信息主要在第一次登录时通过交互方式配置。</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">sys.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/Category:sys.txt">wiki</a></td>
+<td align="left">系统配置文件，是系统参数的配置文件，<br>例如语言、插件、总线等等的配置。</td>
+</tr>
+<tr>
+<td align="left">一般行为配置</td>
+<td align="left">items_control.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/items_control.txt">wiki</a></td>
+<td align="left">道具使用策略</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">mon_control.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/mon_control.txt">wiki</a></td>
+<td align="left">对抗魔物策略</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">priority.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/priority.txt">wiki</a></td>
+<td align="left">当被复数魔物攻击时、击杀它们的优先级</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">pickupitems.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/pickupitems.txt">wiki</a></td>
+<td align="left">自动拾取策略</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">routeweights.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/routeweights.txt">wiki</a></td>
+<td align="left">自动寻路所经过的地图的权重（倾向走或避开哪些地图）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">timeouts.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/timeouts.txt">wiki</a></td>
+<td align="left">超时配置文件（控制行为间隔，使得 bot 看起来更像真人）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">avoid.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/avoid.txt">wiki</a></td>
+<td align="left">自动避开特定玩家</td>
+</tr>
+<tr>
+<td align="left">特殊行为配置</td>
+<td align="left">arrowcraft.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/arrowcraft.txt">wiki</a></td>
+<td align="left">自动制作箭（仅弓箭手职业有用）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">shop.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/shop.txt">wiki</a></td>
+<td align="left">自动挂店（需要拥有 露天商店 技能）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">buyer_shop.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/buyer_shop.txt">wiki</a></td>
+<td align="left">自动挂店（采购商店，需要消耗<a target="_blank" rel="noopener" href="https://irowiki.org/wiki/Buying_Store">采购商店执照</a>）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">chat_resp.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/chat_resp.txt">wiki</a></td>
+<td align="left">自动聊天（此处可以接入 ChatGPT）</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">overallAuth.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/overallAuth.txt">wiki</a></td>
+<td align="left">授权 bot 是否允许在 openKore 的控制台里面聊天</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">responses.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/responses.txt">wiki</a></td>
+<td align="left">自动对聊天框的命令做出响应（回复消息、使用技能等）</td>
+</tr>
+<tr>
+<td align="left">其他配置</td>
+<td align="left">consolecolors.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/consolecolors.txt">wiki</a></td>
+<td align="left">控制台打印消息的颜色</td>
+</tr>
+<tr>
+<td align="left"></td>
+<td align="left">poseidon.txt</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://openkore.com/wiki/Poseidon">wiki</a></td>
+<td align="left">海神服务器（在 RO 服务端和客户端之间搭建的一个<a target="_blank" rel="noopener" href="https://github.com/Casual-Ragnarok/poseidon">代理服务器</a>，用于截获游戏数据）</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>这里的配置修改后，需要重新连接服务器才会生效</p>
+</blockquote>
+<h2 id="6-多帐号连接到服务器"><a href="#6-多帐号连接到服务器" class="headerlink" title="6. 多帐号连接到服务器"></a>6. 多帐号连接到服务器</h2><p>默认情况下，执行 <code>perl /app/openkore/openkore.pl</code> 只能使用默认配置连接到 RO 服务器。</p>
+<p>执行 <code>perl /app/openkore/openkore.pl -h</code> 可以查看更多参数指引：</p>
+<pre class="line-numbers language-text"><code class="language-text">Usage: openkore.pl [options...]
+
+General path options:
+--control=PATHS           Specify folders in which to look for control files.
+--tables=PATHS            Specify folders in which to look for table files.
+--plugins=PATH            Specify folders in which to look for plugins.
+For the above options, you can specify multiple paths, delimited by ':'.
+
+--fields=PATH             Specify the folder in which to look for field files.
+--logs=PATH               Save log files in the specified folder.
+
+Control files lookup options:
+--config=FILENAME         Which config.txt to use.
+--mon_control=FILENAME    Which mon_control.txt to use.
+--items_control=FILENAME  Which items_control.txt to use.
+--shop=FILENAME           Which shop.txt to use.
+--chat-log=FILENAME       Which chat log file to use.
+--console-log=FILENAME    Which console log file to use.
+--storage-log=FILENAME    Which storage log file to use.
+--sys=FILENAME            Which sys.txt to use.
+
+Other options:
+--interface=NAME          Which interface to use at startup.
+--lockdown                Disable potentially insecure features.
+--ai                      Starting AI mode (on, manual, off) (default: on)
+--command=COMMAND         Initial command to place on the AI queue
+--help                    Displays this help message.
+--version                 Displays the program version.
+
+Developer options:
+--no-connect              Do not connect to any servers.
+
+Options for the 'profiles' plugin:
+   --profile=PROFILE      profile to use (default: prompt)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>注意到其中两个参数可用于连接更多帐号：</p>
+<ul>
+<li><code>--control=${control 目录位置}</code>: 适用于多帐号使用不同的挂机策略</li>
+<li><code>--config=${config 文件位置}</code>: 适用于多帐号使用相同的挂机策略</li>
+</ul>
+<p>根据需求二选一即可。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/openkore/openkore-bi-ji-ru-men-pian/">https://exp-blog.com/game/openkore/openkore-bi-ji-ru-men-pian/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/openkore/openkore-bi-ji-ru-men-pian/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fopenkore%2Fopenkore-bi-ji-ru-men-pian%2F&amp;body=%E3%80%8COpenkore%20%E7%AC%94%E8%AE%B0%E3%80%8D%E5%85%A5%E9%97%A8%E7%AF%87%20-%20%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E7%A7%91%E6%99%AE%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fopenkore%2Fopenkore-bi-ji-ru-men-pian%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fopenkore%2Fopenkore-bi-ji-ru-men-pian%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0-%E5%89%8D%E8%A8%80"><span class="toc-text">0. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">1. 环境安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%85%B3%E9%94%AE%E9%85%8D%E7%BD%AE"><span class="toc-text">2. 关键配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%8F%82%E6%95%B0%E9%85%8D%E7%BD%AE%EF%BC%88%E5%BF%85%E9%A1%BB%EF%BC%89"><span class="toc-text">3. 服务器参数配置（必须）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%BF%85%E5%A1%AB%E9%80%89%E9%A1%B9"><span class="toc-text">3.1. 必填选项</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-1-server-name"><span class="toc-text">3.1.1 server name</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-2-ip"><span class="toc-text">3.1.2. ip</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-3-port"><span class="toc-text">3.1.3. port</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-4-version-%E5%92%8C-master-version"><span class="toc-text">3.1.4. version 和 master_version</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-5-serverType"><span class="toc-text">3.1.5. serverType</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-6-serverEncoding"><span class="toc-text">3.1.6. serverEncoding</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-7-charBlockSize"><span class="toc-text">3.1.7. charBlockSize</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-8-addTableFolders"><span class="toc-text">3.1.8. addTableFolders</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%8F%AF%E9%80%89%E9%80%89%E9%A1%B9"><span class="toc-text">3.2. 可选选项</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-1-sendCryptKeys"><span class="toc-text">3.2.1 sendCryptKeys</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-2-private"><span class="toc-text">3.2.2. private</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-3-recvpackets"><span class="toc-text">3.2.3. recvpackets</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-4-chatLangCode"><span class="toc-text">3.2.4. chatLangCode</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-5-storageEncryptKey"><span class="toc-text">3.2.5. storageEncryptKey</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-6-field-lt-location-gt"><span class="toc-text">3.2.6. field_&lt;location&gt;</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-7-clientHash"><span class="toc-text">3.2.7. clientHash</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-8-captcha"><span class="toc-text">3.2.8. captcha</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-9-gameGuard"><span class="toc-text">3.2.9. gameGuard</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-10-secureLogin"><span class="toc-text">3.2.10. secureLogin</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-11-preLoginCode"><span class="toc-text">3.2.11. preLoginCode</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-12-masterLogin-packet"><span class="toc-text">3.2.12. masterLogin_packet</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-13-paddedPackets"><span class="toc-text">3.2.13. paddedPackets</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-14-OTP-ip-%E5%92%8C-OTP-port"><span class="toc-text">3.2.14. OTP_ip 和 OTP_port</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-15-dead-%E5%92%8C-dead-message"><span class="toc-text">3.2.15. dead 和 dead_message</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-16-title"><span class="toc-text">3.2.16. title</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-17-pinCode"><span class="toc-text">3.2.17. pinCode</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-18-charDeleteDateType"><span class="toc-text">3.2.18. charDeleteDateType</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-19-blockingPlayerCancel"><span class="toc-text">3.2.19. blockingPlayerCancel</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-20-rankingSystemType"><span class="toc-text">3.2.20. rankingSystemType</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-21-itemListType"><span class="toc-text">3.2.21. itemListType</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-22-itemListUseOldType"><span class="toc-text">3.2.22. itemListUseOldType</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-23-ignoreAntiCheatWarning"><span class="toc-text">3.2.23. ignoreAntiCheatWarning</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%BF%9E%E6%8E%A5%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">4. 连接到服务器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Bot-%E8%A1%8C%E4%B8%BA%E7%AD%96%E7%95%A5%E9%85%8D%E7%BD%AE%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">5. Bot 行为策略配置（可选）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%A4%9A%E5%B8%90%E5%8F%B7%E8%BF%9E%E6%8E%A5%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">6. 多帐号连接到服务器</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

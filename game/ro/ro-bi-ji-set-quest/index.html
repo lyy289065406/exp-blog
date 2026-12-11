@@ -1,0 +1,575 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」设置自定义任务到 UI | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」设置自定义任务到 UI</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-set-quest/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」设置自定义任务到 UI</h1>
+    <p class="meta">EXP · 2024-04-03</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>你是否有遇到类似的问题？</p>
+<p>有时在右上角突然出现 <code>Miss QuestID: #####</code> :</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/06.jpg"></p>
+<p>或者出现 <code>Unknown Quest, ID = #####</code> :</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/08.jpg"></p>
+<p>打开【任务目录】（<code>Alt + U</code>）的可以看到它们，但却不知因何而来、也不知如何修改。</p>
+<p>那么应该如何正确配置一个任务到 UI 呢？</p>
+<h2 id="0x10-任务配置"><a href="#0x10-任务配置" class="headerlink" title="0x10 任务配置"></a>0x10 任务配置</h2><h3 id="0x11-服务端配置"><a href="#0x11-服务端配置" class="headerlink" title="0x11 服务端配置"></a>0x11 服务端配置</h3><p>如果一个 NPC 的任务脚本需要做 CD（冷却时间）控制，大部份情况下需要绑定一个任务 ID，然后通过 <code>checkquest</code> 检查 CD 是否结束：</p>
+<pre class="line-numbers language-c++"><code class="language-c++">*checkquest(<id>{,PLAYTIME|HUNTING{,<char_id>}})
+
+If no additional argument supplied, return the state of the quest:
+    -1 = Quest not started (not in quest log)
+    0  = Quest has been given, but the state is "inactive"
+    1  = Quest has been given, and the state is "active"
+    2  = Quest completed
+
+If parameter "PLAYTIME" is supplied:
+    -1 = Quest not started (not in quest log)
+    0  = the time limit has not yet been reached
+    1  = the time limit has not been reached but the quest is marked as complete
+    2  = the time limit has been reached
+
+If parameter "HUNTING" is supplied:
+    -1 = Quest not started (not in quest log)
+    0  = you haven't killed all of the target monsters and the time limit has not been reached.
+    1  = you haven't killed all of the target monsters but the time limit has been reached.
+    2  = you've killed all of the target monsters<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></char_id></id></code></pre>
+<p>例如 “星座之塔” 副本，在开启前会检查 CD 时间：</p>
+<pre class="line-numbers language-c++"><code class="language-c++">.@cd = checkquest(30059, PLAYTIME);
+if (.@cd == 0 || .@cd == 1) {
+    mes "副本冷却等待 24 小时";
+    close;
+
+} else {
+    mes "可以再次进入星座之塔";
+    erasequest 30059;   // 从玩家的任务日志中删除该任务缓存记录
+    ... ...
+    setquest 30059;     // 激活任务
+    ... ...
+    close;
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中 <code>30059</code> 就是绑定的任务 ID，它在 <code>db/quest_db.yml</code> 中定义为：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">  # 星座之塔副本 Constellation of Tower
+  - Id: 30059
+    Title: 星座之塔
+    TimeLimit: +24h<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="0x12-客户端配置"><a href="#0x12-客户端配置" class="headerlink" title="0x12 客户端配置"></a>0x12 客户端配置</h3><p>然后修改 <code>System/OngoingQuestInfoList.lub</code> 配置，在其中添加一个节点：</p>
+<pre class="line-numbers language-lua"><code class="language-lua"><span class="token punctuation">[</span><span class="token number">30059</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span> 
+    Title <span class="token operator">=</span> <span class="token string">"星座之塔"</span><span class="token punctuation">,</span> 
+    Description <span class="token operator">=</span> <span class="token punctuation">{</span> 
+        <span class="token string">"看来有人推翻了 “无尽之塔” ... "</span><span class="token punctuation">,</span> 
+        <span class="token string">"以星座之名，直面挑战这个新主人吧 !"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span> 
+    Summary <span class="token operator">=</span> <span class="token string">"EP 18.1, Lv 240+, CD: 24h"</span> 
+<span class="token punctuation">}</span><span class="token punctuation">,</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>注意<strong>客户端任务 ID 要和服务端任务 ID 的保持一致</strong>。</p>
+<p><code>System/OngoingQuestInfoList.lub</code> 作用是进行中的任务，它对应的就是【任务目录】中的 <code>In Progress</code> 标签页的任务。</p>
+<p>配置完成后、重新进入游戏，当玩家触发 NPC 任务后，任务因为处于 “进行中” 的状态，就会自动显示在 <code>In Progress</code> 面板和右上角中：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/00.jpg"></p>
+<blockquote>
+<p>顺便一提，<code>System/RecommendedQuestInfoList.lub</code> 对应的是【任务目录】中的 <code>News</code> 标签页的情报，这个标签的内容是相对固定的，不会因为玩家的行为而改变：</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/07.jpg"></p>
+<h2 id="0x20-客户端修改了，不起作用？"><a href="#0x20-客户端修改了，不起作用？" class="headerlink" title="0x20 客户端修改了，不起作用？"></a>0x20 客户端修改了，不起作用？</h2><p>如果你发现修改了这两个配置文件：</p>
+<ul>
+<li><code>System/OngoingQuestInfoList.lub</code></li>
+<li><code>System/RecommendedQuestInfoList.lub</code></li>
+</ul>
+<p>但是任务 UI 面板却没有显示你新增的任务/情报、甚至于报错，很可能是你在 <a href="/cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 的时候没有指定正确路径导致的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/05.jpg"></p>
+<p>你可能有疑问，明明 DIFF 指定的文件名是对的，为什么不生效？</p>
+<p>这是因为，这两个文件在 System 目录下也是<strong>特殊的存在</strong>。</p>
+<p>一般而言，我们在 DIFF 指定文件路径的时候都是要带上<strong>文件后缀</strong>的，例如 <code>System/Iteminfo.lub</code>、<code>System/Iteminfo.lua</code> 等，</p>
+<p>唯独 <code>OngoingQuestInfoList</code> 和 <code>RecommendedQuestInfoList</code> <strong>不需要</strong>带上后缀！</p>
+<p>一旦在 DIFF 中配置成 <code>System/OngoingQuestInfoList.lub</code>，实际上客户端搜索的路径就变成 <code>System/OngoingQuestInfoList.lub.lub</code>，但因为文件不存在，从而导致报错：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/03.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/04.jpg"></p>
+<p>对于 System 目录下的文件、DIFF 时哪些需要或不需要文件后缀，这里特别归纳了一下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">文件名</th>
+<th align="center">DIFF 是否需要加上后缀</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Iteminfo</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">MapInfo</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">Towninfo</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">Tipbox</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">PetEvolutionCln</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">PrivateAirplane</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">MonsterSizeEffect</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">CheckAttendance</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">AchievementList</td>
+<td align="center">需要</td>
+</tr>
+<tr>
+<td align="center">OngoingQuestInfo</td>
+<td align="center">不需要</td>
+</tr>
+<tr>
+<td align="center">RecommendedQuestInfo</td>
+<td align="center">不需要</td>
+</tr>
+</tbody></table>
+<p>因此，<code>OngoingQuestInfoList</code> 和 <code>RecommendedQuestInfoList</code> 正确的配置方法应该是：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/02.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-set-quest/01.jpg"></p>
+<blockquote>
+<p>这里的 Nemo 其实也误导了我们：Nemo 提供的默认配置是带后缀的，一但不注意就会配错</p>
+</blockquote>
+<h2 id="0x30-参考资料"><a href="#0x30-参考资料" class="headerlink" title="0x30 参考资料"></a>0x30 参考资料</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://rathena.org/board/topic/129949-all-of-my-quests-show-up-as-unknown-quest-id-and-no-description/#comment-402353">All of my quests show up as Unknown Quest, ID = ##### and no description</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-set-quest/">https://exp-blog.com/game/ro/ro-bi-ji-set-quest/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-set-quest/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-set-quest%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E8%AE%BE%E7%BD%AE%E8%87%AA%E5%AE%9A%E4%B9%89%E4%BB%BB%E5%8A%A1%E5%88%B0%20UI%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-set-quest%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-set-quest%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E4%BB%BB%E5%8A%A1%E9%85%8D%E7%BD%AE"><span class="toc-text">0x10 任务配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E6%9C%8D%E5%8A%A1%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">0x11 服务端配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%85%8D%E7%BD%AE"><span class="toc-text">0x12 客户端配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AE%A2%E6%88%B7%E7%AB%AF%E4%BF%AE%E6%94%B9%E4%BA%86%EF%BC%8C%E4%B8%8D%E8%B5%B7%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="toc-text">0x20 客户端修改了，不起作用？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">0x30 参考资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

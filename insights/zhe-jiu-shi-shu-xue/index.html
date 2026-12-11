@@ -1,0 +1,819 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>这，就是数学 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">这，就是数学</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/insights/zhe-jiu-shi-shu-xue/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+      
+    </div>
+    <h1>这，就是数学</h1>
+    <p class="meta">EXP · 2022-11-12</p>
+    
+      <div class="prose" id="article-body"><h2 id="转载来源"><a href="#转载来源" class="headerlink" title="转载来源"></a>转载来源</h2><ul>
+<li>原文： 《<a target="_blank" rel="noopener" href="https://www.toutiao.com/article/7135685679165751812">这，就是数学</a>》</li>
+<li>作者：刘润</li>
+</ul>
+<h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>请原谅我今天，冒昧地拉着你聊这个话题 —— <font color="blue">数学</font>。</p>
+<p>数学这个话题，是我一直想分享，但又不敢分享的。</p>
+<p>为什么？</p>
+<p><font color="blue">因为，它太难了</font>。</p>
+<p>这两个字，简直就是一个抽象扭曲的魔鬼。甚至，有同学在报考大学专业的时候说，<font color="blue">只要不学数学，选什么专业都行！</font></p>
+<p>我理解。我明白。</p>
+<p>可是，对大部分人来说，学数学，不是为了解开数学题，不是为了当数学家，而是为了培养数学思维。</p>
+<p>数学思维，不仅能让你登上更高的高度，开拓你的眼界，也能够帮你建立一些正确的常识，让你少走一些弯路，并且让你在人生的每一个岔路口，有更多更多的选择。</p>
+<p>今天我能够给企业做战略咨询，能够快速洞察一件事物的本质，其实，最最根本的能力，就来自于数学思维。</p>
+<p>可是，数学还是太难了，我学不会怎么办？</p>
+<p>解数学题也许很难，数学考试拿满分也许很难，但是，只要你愿意，培养自己的数学思维其实并不难。</p>
+<p><font color="blue">今天的文章会有些长，内容有点多，但我会尽可能地用我绵薄的知识，把它讲得更好玩一些。</font></p>
+<p><font color="blue">相信我，坚持看完，你会有一些小启发的。</font></p>
+<h2 id="0x01-数学，逻辑的产物"><a href="#0x01-数学，逻辑的产物" class="headerlink" title="0x01 数学，逻辑的产物"></a>0x01 数学，逻辑的产物</h2><p>什么？你还是抵触？为什么要抵触？</p>
+<p>好吧。我试着猜猜，你看看是不是这么回事。</p>
+<p><font color="blue">很多人学了十几年的数学，一离开学校，根本不知道数学到底有什么用。</font></p>
+<p>语文，也很难学。但学好语文，起码能写出动人的情书。</p>
+<p>英语，还是很难学。但学好英语，起码出国旅游的时候不需要请翻译。</p>
+<p>数学…我一直觉得数学挺简单的，加减乘除。</p>
+<p><font color="blue">直到…三角函数出现在我生命里的那一天。</font></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/insights/zhe-jiu-shi-shu-xue/02.jpg"></p>
+<p>自打 sin 和 cos 出现起，老师不再亲切了，课本变成天书了，我的世界也开始变得灰暗了。谁能告诉我，学这些三角函数有什么用？我保证以后不碰三角形的物体还不行吗？</p>
+<p><font color="blue">为何数学恐怖如斯？</font></p>
+<p>不妨试着想象一下，数学，就是一座高楼大厦。</p>
+<p>那，这座大厦是怎么一步一步被搭建起来的呢？</p>
+<p>你看，数学的世界里，有很多的公理。</p>
+<p>比如说，任意两个点可以通过一条直线连接；任意线段能无限延长成一条直线；给定任意线段，可以以其一个端点作为圆心，该线段作为半径做一个圆；所有直角都全等；若两条直线都与第三条直线相交，并且在同一边的内角之和小于两个直角和，则这两条直线在这一边必定相交。</p>
+<p><font color="blue">头都晕了！</font></p>
+<p>但你可能已经想到了。<font color="blue">是的，这是欧氏几何的5条基本公理。</font></p>
+<p>从这5条公理出发，用纯逻辑推理的方法，可以推导出无数条定理。</p>
+<p>比如说，每一条线的角度都是180度；三角形的内角和等于 180 度；过直线外的一点，有且只有一条直线和已知直线平行……</p>
+<p>这就是一幢名叫欧氏几何的大厦。</p>
+<p>你发现了吗？<font color="blue">数学，本来就是逻辑的产物。</font></p>
+<p>可如果，我从这幢大厦里，随机地抽出一块产物递给你呢？</p>
+<p>这块产物原本是用来解决一个什么样的问题的？不知道。是从哪条公理推导出来的？也不知道。是怎么推导出来的？还是不知道。</p>
+<p>不知道怎么办？</p>
+<p><font color="blue">不需要知道，记下来就行了。</font>可谁又能记下一整座大厦呀。</p>
+<p>学的时候昏昏沉沉，考的时候自然天旋地转。</p>
+<p>可是，你相信吗？</p>
+<p><font color="blue">所有的数学，都是为了解决有趣的问题。</font></p>
+<p>你不信？</p>
+<p>我举个例子。</p>
+<h2 id="0x02-进制，是计数的智慧"><a href="#0x02-进制，是计数的智慧" class="headerlink" title="0x02 进制，是计数的智慧"></a>0x02 进制，是计数的智慧</h2><p>先抛一个问题吧。</p>
+<p>你知道，为什么计算机要用二进制吗？</p>
+<p>好吧。这个问题可能有点简单。因为计算机的各个门电路，只有 “开” 和 “关” 两种状态。那就用 “0” 来表示关，用 “1” 来表示开。简单、方便。</p>
+<p><font color="blue">既然这么简单，可为什么绝大部分的国家，到最后采用了十进制呢？</font></p>
+<p>是为了解决计数的问题。</p>
+<p>我今天采回了一批果子，和你们共享。你家分多少颗，他家分多少颗，这就得有个数。</p>
+<p>怎么记这个数呢？用计算器吗？进制诞生的时候，不光是没有计算器，恐怕是连本子都没有。</p>
+<p>那怎么办？</p>
+<p><font color="blue">于是，拥有高等智慧的人类，不约而同地望向了自己的双手。</font></p>
+<p>这十根手指，不就是天赐的计算器吗？分一颗，掰一根。分两颗，掰两根。</p>
+<p>分十一颗…好吧，再掰一轮。</p>
+<p><font color="blue">可是，既然十进制是天赐的宝物，为什么还有十二进制呢？</font></p>
+<p>比如说，星座，是十二进制的。生肖，也是十二进制的。</p>
+<p>为什么？是因为古代有一个特殊的种族，长了十二根手指吗？</p>
+<p>那倒不是。其实答案，依然在你的手上。</p>
+<p>如果，你不嫌弃的话，我想邀请你和我一起做这样的一套动作。</p>
+<p>第一步，张开你的右手。</p>
+<p>第二步，移动你的大拇指，放到食指最下面的指节上，并默念：1。然后向上移动你的大拇指，放到食指中间的指节上，并默念：2。再向上移动，并默念：3。</p>
+<p>第三步，移动你的大拇指，放到中指最下面的指节上，并默念：4。</p>
+<p>……</p>
+<p>最终，你会成功地数到12。</p>
+<p>怎么样？算出我的财运了吗？能和我说说吗？</p>
+<p>不闹了。这就是十二进制。不是有人长了十二根手指头，而是因为有的人习惯掰手指，有的人习惯点指节。</p>
+<p><font color="blue">那那那…为什么还有六十进制呢？</font></p>
+<p>比如说，闹钟，是六十进制的。甲子纪年法，也是六十进制的。</p>
+<p>不卖关子了。答案，仍然在你的手上。</p>
+<p>有的人习惯掰手指，有的人习惯点指节。那把 “掰手指” 和 “点指节” 结合一下，就是六十进制了。</p>
+<p>你看，用右手掰手指，能计五个数。用左手点指节，能计十二个数。</p>
+<p>是的，你已经想到了。五乘以十二，就是六十。</p>
+<p><font color="blue">你再猜猜，这个世界上，有没有二十进制呢？</font></p>
+<p>当然。人类有双手双脚，共计二十个指头，当然也会有二十进制的计数法。据说，玛雅人用的就是二十进制。</p>
+<p>至于二十进制为什么很少被使用的话…</p>
+<p>大概是因为用脚计数不文明吧。</p>
+<p><font color="blue">二进制，十进制，十二进制，六十进制，二十进制，都是为解决有趣的问题而生的。</font></p>
+<p>想象一下，如果小学的数学老师，真的带着你掰了一节课的手指，你还会忘记这些知识吗？</p>
+<p>我猜，不会的。因为你知道，那些数学公式，投射到现实世界里，到底是为了解决一个什么样的问题。</p>
+<p>我再举个例子。</p>
+<h2 id="0x03-口算，是汉语的音律"><a href="#0x03-口算，是汉语的音律" class="headerlink" title="0x03 口算，是汉语的音律"></a>0x03 口算，是汉语的音律</h2><p>也许，你觉得自己的数学成绩是一场灾难。</p>
+<p>可你知道吗？和世界上其他国家的同学比起来，你有着得天独厚的优势。</p>
+<p>为什么？</p>
+<p><font color="blue">因为汉语，在帮你学数学。</font></p>
+<p>看到这里，你可能会有点疑惑。学数学，和汉语有什么关系？</p>
+<p>我举个例子。</p>
+<p>如果你愿意的话，请口算一下，13 乘以 9，等于多少？</p>
+<p>没错，是 117。</p>
+<p>请问，你是怎么算出来的呢？</p>
+<p>我猜猜看，是不是 “三九二十七”，“一九得九”，二十七加九十，得出的 117 ？巧了，我也是这么算的。</p>
+<p>我想再问一个 “无聊” 的问题：这个 “三九二十七”，是哪来的？</p>
+<p><font color="blue">来自一张流淌在血液里的表格 —— 九九乘法表。</font></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/insights/zhe-jiu-shi-shu-xue/05.jpg"></p>
+<p>是的。我和你一样，也背过这张九九乘法表。我们今天所拥有的口算能力，都建立在这张表的基础之上。</p>
+<p>可是你知道吗？如果你在一些外国友人的面前，通过口算得出了 13 乘以 9 等于 117，他会像看神仙一样看着你的。</p>
+<p>为什么？因为在这个世界上的很多国家，是没有九九乘法表的。</p>
+<p><font color="blue">没有九九乘法表？那怎么口算？</font></p>
+<p>挺新奇的。我试着讲给你听。</p>
+<p>比如说，古埃及人。</p>
+<p>很久很久以前，古埃及人还生活在国王的统治之下。耕田种地，那是要交税的。</p>
+<p>怎么交？</p>
+<p>按土地面积交。横着走 13 步，竖着走 9 步，就是这块土地的面积。</p>
+<p>可是，没有九九乘法表，13 乘以 9 要怎么算呢？</p>
+<p><font color="blue">古埃及人，是用堆石头的方法来解决的。</font></p>
+<p>怎么堆？</p>
+<p>第一行，先在左手边，放下 13 颗石子。再在右手边，放下 1 颗石子。</p>
+<p>那第二行呢？要怎么堆？</p>
+<p><font color="blue">翻倍。</font>先在左手边，放两次 13 颗，也就是 26 颗。再在右手边，放两次 1 颗，也就是 2 颗。</p>
+<p>第三行，也是同样的道理。左手边是 26 的翻倍 52 颗，右手边是 2 的翻倍 4 颗。</p>
+<p>那要堆到什么时候？</p>
+<p><font color="blue">堆到右手边能加出9的时候。</font></p>
+<p>你看，右手边的第一行，是1颗石子。第四行，是 8 颗石子。一共就是 9 颗。</p>
+<p>左手边的第一行，是 13 颗石子。第四行，是 104 颗。一共就是 117 颗。</p>
+<p>天啊，这也太神奇了。</p>
+<p>还有吗？</p>
+<p>再比如说，俄罗斯人。</p>
+<p><font color="blue">战斗民族是怎么解决乘法问题的呢？</font></p>
+<p>第一行，先在右手边，写上 13。再在左手边，写上 9。</p>
+<p>第二行，在右手边减半（6.5），但只取整数，写上 6。再在左手边，翻倍，写上 18。</p>
+<p>第三行，右手边就是 3，左手边就是 36。</p>
+<p>第四行，右手边就是 1，左手边就是 72。</p>
+<p><font color="blue">有趣的事情又出现了。</font></p>
+<p>右手边，有三个奇数：13，3，1。三个奇数的左手边，对应着三个数字：9，36，72。</p>
+<p><code>9 + 36 + 72</code>。没错，也是 117。</p>
+<p>其实，不光是古埃及和俄罗斯，这个世界上，还有各种各样五花八门的乘法计算方式。</p>
+<p>虽然，这些计算方式看上去很“怪异”。但是，准确且有效，就是计算的意义。</p>
+<p><font color="blue">可是，在效率上，几乎没有任何一种计算方式，能够媲美九九乘法表。</font></p>
+<p>既然如此，没有九九乘法表的国家，为什么不引进呢？</p>
+<p><font color="blue">答案是，语言。</font></p>
+<p>汉语中的数字，一、二、三 … 九，都是单音节的。英语中的数字，one， two， three … nine，既有单音节，又有双音节。</p>
+<p>我们小时候背的九九乘法表，朗朗上口，音律感特别强。</p>
+<p>想象一下，英语世界的孩子们要是背九九乘法表，那得乱成什么样？</p>
+<p>俄罗斯的孩子说，你们聊，我先走了。</p>
+<p>你发现了吗？数学的背后，就是一个又一个有趣的问题。</p>
+<p><font color="blue">数学，就是用来窥探万物本质的。</font></p>
+<h2 id="0x04-条件概率，是骗子的把戏"><a href="#0x04-条件概率，是骗子的把戏" class="headerlink" title="0x04 条件概率，是骗子的把戏"></a>0x04 条件概率，是骗子的把戏</h2><p>我到今天还能记起，我在南京大学的第一堂数学课。这堂课的名字叫做“概率”。</p>
+<p>概率？这不是高中就学过的知识吗？</p>
+<p>于是，数学老师用“条件概率”，给了我们一个下马威。</p>
+<p><font color="blue">什么是条件概率？</font></p>
+<p>老师出的那道题，是这么说的。</p>
+<p>“有一对父母，生了两个小孩。已知其中一个是女孩，请问，另外一个也是女孩的概率是多少？”</p>
+<p>非男即女，50% 吗？这应该明显不对，这道题不可能这么简单吧。</p>
+<p>25% ？也不对。</p>
+<p>那，怎么来思考这个问题呢？</p>
+<p><font color="blue">首先，站在最顶端的位置（父母）来思考。</font>生孩子，肯定是有先后的。先生一胎，再生二胎。非男即女，所以有四种不同的结果：男男、男女、女女、女男。每种结果的可能性各占 25%。</p>
+<p>这应该挺容易理解的。</p>
+<p>但是，题目中有一个隐藏的条件：<font color="blue">已知其中一个是女孩。</font></p>
+<p>什么意思？</p>
+<p>简单来说就是，不符合这个条件的样本“男男”，就不在讨论的范围之内。</p>
+<p>也就是说，只有 “男女、女女、女男” 三个样本。</p>
+<p><font color="blue">所以，其中一个是女孩，另外一个也是女孩的概率，是三分之一。</font></p>
+<p>这就是条件概率。</p>
+<p><font color="blue">头又开始痛了…</font></p>
+<p>不是说，窥探万物本质吗？条件概率，能窥探什么？生二胎的心理预期吗？</p>
+<p>别着急。我斗胆试着点一点。</p>
+<p>假如，你想知道中国有多少孩子喜欢书法。</p>
+<p>如果你在学校里发问卷，调查的结果可能是 20%。如果你在兴趣班里发问卷，调查的结果大概会高一些，40%。如果你在书法班发，那结果也许就是 80%。</p>
+<p>为什么？</p>
+<p>因为 “条件” 变了。</p>
+<p>那你猜猜看，哪个行业的人，用 “条件概率” 用得最熟练？</p>
+<p>好吧。小标题已经出卖了我。</p>
+<p>你大概也有过这样的经历。</p>
+<p>你接到一个陌生的来电，电话的那一头说，我是你的领导，我现在遇到了一点情况，给我转个几万块钱，周一我到办公室还你。</p>
+<p>浓重的口音，磕巴的发言，一点专业水准都没有。<font color="blue">简直是把 “骗子” 两个字写在了脸上。</font></p>
+<p>这么蠢，能骗得到人吗？</p>
+<p><font color="blue">还真能。因为骗子特别擅长用 “条件概率” 来管理他的样本。</font></p>
+<p>什么意思？</p>
+<p>在骗子眼里，这个世界上只有两种人。一种是容易上当的，一种是不容易上当的。</p>
+<p>和不容易上当的人通上一个小时的电话，你还是骗不了他。</p>
+<p>可如果，把这一个小时花在容易上当的人身上，成功率就能大大提高。</p>
+<p><font color="blue">也就是说，骗子要提前把容易上当的人，筛选出来。</font></p>
+<p>可是，容易上当的人，也不会把这几个字写在脸上啊。怎么筛选？</p>
+<p><font color="blue">一开始就表现得像一个骗子。</font></p>
+<p>我都表现得这么明显了，你居然还能跟我聊下去？</p>
+<p>要么，你是小爱同学。要么，你就是我的目标客户。</p>
+<p>如果你一听就知道我是骗子，很生气，啪的一声挂掉了电话。</p>
+<p>太好了，反正我也骗不到你，我们各自安好，不要浪费彼此的时间。</p>
+<p><font color="blue">聪明人，一下子就被筛除掉了。</font></p>
+<p>这就是骗子的小把戏。</p>
+<h2 id="0x05-数学期望，是赌徒的迷宫"><a href="#0x05-数学期望，是赌徒的迷宫" class="headerlink" title="0x05 数学期望，是赌徒的迷宫"></a>0x05 数学期望，是赌徒的迷宫</h2><p>聊到概率，就绕不开一项实验。</p>
+<p>这项实验叫做：带编号的立方体重复性概率试验。</p>
+<p><font color="blue">坊间俗称，赌大小。</font></p>
+<p>具体怎么赌呢？</p>
+<p>就像电视剧里播放的那样。庄家把三个骰子放进骰盅，用随机的力度、幅度、次数摇动骰盅，并在随机的时间之后停止。</p>
+<p><font color="blue">然后，请下注。</font></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/insights/zhe-jiu-shi-shu-xue/08.jpg"></p>
+<p>是买大小好呢？还是买三个六好呢？</p>
+<p><font color="blue">这就涉及到了一个数学概念 —— 数学期望。</font></p>
+<p>怎么算呢？</p>
+<p>如果，你花一块钱买了大。</p>
+<p>买中，就能收益一块钱。买失，就会损失一块钱。买中大的概率，是 48.6%。（为了减轻头疼的症状，计算过程就不展开了）</p>
+<p>所以，买大的数学期望是：<code>1 * 48.6% + (-1) * 51.4% = -0.0278</code>。</p>
+<p>这就意味着，如果你不停地买，不停地买，每买一次，就要亏掉 0.0278 块钱。</p>
+<p>如果，你花一块钱买了三个六。</p>
+<p>买中，太厉害了，收益 149 块钱。买失，还是损失一块钱。看上去，是不是很划算？</p>
+<p>可是，买中三个六的概率，只有可怜的 0.46%。</p>
+<p>所以，买三个六的数学期望是：<code>149 * 0.46% + (-1) * 99.54% = -0.31</code>。</p>
+<p>这就意味着，如果你不停地买这种以小博大的三个六，每买一次，就要亏掉 0.31 块钱。</p>
+<p>买大小，买中的概率更大，可还是在亏损。</p>
+<p>买三个六，看起来很划算，其实比买大小亏得更多。</p>
+<p>那怎么买？</p>
+<p><font color="blue">这还用想？这是赌徒的迷宫，当然是站起来就走啊！</font></p>
+<p>这就是 “久赌必输” 的逻辑。</p>
+<h2 id="0x06-大数定律，是系统的好运"><a href="#0x06-大数定律，是系统的好运" class="headerlink" title="0x06 大数定律，是系统的好运"></a>0x06 大数定律，是系统的好运</h2><p>闹了半天，数学书里的这些东西，难道就是用来做坏事的吗？</p>
+<p>闹了半天，数学教的这些概率、数学期望，就是用来做坏事的吗？</p>
+<p>当然不是。<font color="blue">商业的底层逻辑，同样是数学。</font></p>
+<p>比如说，风险投资。风投，就是一种特别典型的，系统性地用概率和数学期望来赚钱的方式。</p>
+<p>什么意思？</p>
+<p>假如一家创业公司，成功的概率有5%，成功之后，利润是成本的20倍。</p>
+<p>那么，这家创业公司值不值得投资？</p>
+<p><font color="blue">理论上来说，值得。</font></p>
+<p>为什么？</p>
+<p>因为它的数学期望大于 1。</p>
+<p>可是，即便一件事情的数学期望大于1，这件事情值得去做。</p>
+<p>但是对于这位创业者来说，成功的概率只有 5%。</p>
+<p>这个概率实在是太小了。</p>
+<p>他的成功，是极度不确定的。</p>
+<p><font color="blue">5% 的成功率，就意味着还有 95% 的概率会失败。</font></p>
+<p>也就是说，我投资他，会有 95% 的概率血本无归。</p>
+<p>那怎么办呢？</p>
+<p><font color="blue">把个体的不确定性，变成群体的确定性。</font></p>
+<p><font color="blue">这就是 “大数定律”。</font></p>
+<p>你抛一枚均匀的硬币，落地后正面向上，或者反面向上的概率，都是 50%。</p>
+<p>那么你抛两次硬币，就一定会出现一次正面向上，一次反面向上吗？</p>
+<p>不一定。</p>
+<p>但是如果你抛 1000 次呢？</p>
+<p>结果几乎就是一定的了。</p>
+<p>正面向上和反面向上的次数，都接近于 500 次。</p>
+<p>只要你重复实验的次数足够多，最终的结果就会比较稳定，趋近于期望值。</p>
+<p><font color="blue">风险投资，也是这个道理。</font></p>
+<p>假如一个人创业，成功的概率是 5%。我投资他一个人，有 95% 的概率血本无归。</p>
+<p>那如果我投资 20 个这样的人呢？</p>
+<p>20 个人中，只要有 1 个人创业成功了，我就能赚到超过 20 倍的钱，对我来说就是划算的。</p>
+<p>那么，20 个人中，至少有 1 个人成功的概率是多少？</p>
+<p>是 64.2%。（<code>1 - 0.95^20 = 64.2%</code>）</p>
+<p><font color="blue">投资 1 个人，我投资成功的概率是 5%。</font></p>
+<p><font color="blue">而投资 20 个人，我投资成功的概率是 64.2%。</font></p>
+<p>我投资成功的概率就大大增加了。</p>
+<p>这就是风险投资的逻辑。</p>
+<p>在真实的商业世界中，每个创业者的个人水平不同、选择的赛道不同、商业的逻辑也不同。</p>
+<p>他们的成功概率都是不同的。有的人成功概率是 1%，有的人是 5%，而有的人是 8%。</p>
+<p><font color="blue">但总体来说，创业是九十九死一生的游戏。5% 的成功概率，已经算是高的了。</font></p>
+<p>投资人所做的事情，就是靠自己的经验和眼光，筛选出那些成功概率更高、回报倍数更高的人。</p>
+<p><font color="blue">然后，一次去投很多很多人，分散风险。</font></p>
+<p>这样他们大概率就能投资成功，获得巨大的回报。</p>
+<p>这就是把个体的不确定性，变为群体的确定性。</p>
+<p>风险投资，就是这样系统地靠大数定律赚钱的。</p>
+<h2 id="0x07-微积分，是动态的眼光"><a href="#0x07-微积分，是动态的眼光" class="headerlink" title="0x07 微积分，是动态的眼光"></a>0x07 微积分，是动态的眼光</h2><p>如果，在学生时代，你对数学老师说：</p>
+<p>老师，我觉得数学一点用都没有。<font color="blue">我不明白，学数学，到底是为了什么？</font></p>
+<p>我相信，大部分的数学老师，可能都会给出一个同样的回答：</p>
+<p><font color="blue">学数学，是为了锻炼你的数学思维。</font></p>
+<p>什么是数学思维？</p>
+<p>比如说，我们前面说到的公理体系，就是一种几何思维。你会明白，一家企业的 “大厦”，是怎样一步一步搭建出来的。</p>
+<p>再比如说，我们前面说到的概率体系，就是一种概率思维。你会明白，正确的事，是值得重复去做的。</p>
+<p>还有吗？</p>
+<p>好吧。这个问题太深奥了，我实在是没有办法穷举。</p>
+<p><font color="blue">再举三个例子吧。微积分、代数、博弈论。</font></p>
+<p>别怕，我们一个一个来说。</p>
+<p>很多人一听说微积分，想到那些复杂的微分方程、积分方程，就头疼。</p>
+<p><font color="blue">我们今天不聊方程，只聊微积分的思维方式。</font></p>
+<p>微积分的思维方式其实特别简单，也正是因为简单到了极致，所以非常漂亮。</p>
+<p>微积分是牛顿发明的。所以，他为什么要发明微积分呢？</p>
+<p>你可能会说，是为了在考试中虐待我们。</p>
+<p>不是的。</p>
+<p>其实在牛顿以前，人们对速度这些变量的了解，仅限于平均值的层面。</p>
+<p>比如说，我知道一段距离的长短，和走完这段距离的时间，就可以算出一个平均速度。</p>
+<p>但是，每个瞬间的速度，我是不了解的。</p>
+<p><font color="blue">于是，牛顿就发明了微分，用无穷小这种概念来帮助我们把握瞬间的规律。</font></p>
+<p>而积分跟微分正好相反，它反映的是瞬间变量的积累效应。</p>
+<p>说了半天，到底什么是微积分？</p>
+<p>我举个简单的例子。</p>
+<p>一个物体静止不动，你推它一把，会瞬间产生一个加速度。</p>
+<p>但有了加速度，并不会瞬间产生速度。</p>
+<p>加速度累积一段时间，才会有速度。</p>
+<p>而有了速度，并不会瞬间产生位移。</p>
+<p>速度累积一段时间，才会有位移。</p>
+<p>宏观上，我们看到的是位移。但是从最微观的角度来看，其实是从加速度开始的。</p>
+<p><font color="blue">加速度累积，变成速度。速度累积，变成位移。</font></p>
+<p><font color="blue">这，就是积分。</font></p>
+<p>反过来说，物体之所以会有位移，是因为速度在一段时间的累积。</p>
+<p>而物体之所以会有速度，是因为加速度在一段时间的累积。</p>
+<p>位移（相对于时间）的一阶导数，是速度。</p>
+<p>而速度（相对于时间）的一阶导数，是加速度。</p>
+<p>宏观上，我们看到的是位移，但是从微观上来看，其实是每一个瞬间速度的累积。</p>
+<p>而位移的导数，就是从宏观回到微观，去观察它“瞬间”的速度。</p>
+<p>这，就是微分。</p>
+<p><font color="blue">我的头…</font></p>
+<p><font color="blue">所以，微积分跟我有什么关系？</font></p>
+<p>理解了微积分，你看问题的眼光，就会从静态变为动态。</p>
+<p>什么意思？</p>
+<p><font color="blue">人类，就是微积分的例子。</font></p>
+<p>你今天晚上努力学习了，但是一晚上的努力，并不会直接变成你的能力。</p>
+<p>你的努力，得累积一段时间，才会变成你的能力。而你有了能力，也不会马上就出成绩。</p>
+<p>你的能力，得累积一段时间，才会变成你的成绩。而你有了一次成绩，还是不会马上就得到领导的赏识。</p>
+<p>你的成绩，得累积一段时间，才会得到领导赏识。</p>
+<p><font color="blue">从努力，到能力，到成绩，到赏识，它是有一个过程的，有一个积分的效应。</font></p>
+<p>日积月累，水滴石穿，不是尽人皆知的故事吗？</p>
+<p>不是的。你会发现，有很多人其实并不相信这个过程。</p>
+<p>“我今天这么努力地工作了，一分钟都没摸鱼，领导为什么还不赏识我？”</p>
+<p>“我已经推过这个飞轮了，为什么它还没有转起来？”</p>
+<p><font color="blue">他忘记了。忘记了过程的力量。</font></p>
+<p>反过来说，有些人可能一直以来工作都做得特别好。但是从某个时候开始，因为一些原因，慢慢开始懈怠了。</p>
+<p>他的努力程度下降了。但这个时候，他的能力并不会马上跟着下降。可能过了三四个月，才会慢慢显示出来。</p>
+<p>他会发现，做事情开始变得不能从心所欲了。然后又过了三四个月，他做出来的东西，领导开始越来越看不上了。</p>
+<p>他可能会觉得，这有什么大不了的，我不过就是这一件事没做好呗。</p>
+<p><font color="blue">但他忘记了。忘记了这仍然是一个 “过程”。</font></p>
+<p>早在七八个月前他不努力的时候，一切都埋下了种子。</p>
+<p><font color="blue">努力的时候，都希望瞬间被认可。</font></p>
+<p><font color="blue">出事的时候，却不去想几个月之前就开始忽视的蚁穴。</font></p>
+<h2 id="0x08-代数，是方向的价值"><a href="#0x08-代数，是方向的价值" class="headerlink" title="0x08 代数，是方向的价值"></a>0x08 代数，是方向的价值</h2><p>聊完微积分，我们再来聊聊代数。</p>
+<p>一开始，我们学的是自然数，包括0和正整数。 0，1，2，3，4，5…</p>
+<p>然后是整数，包括了自然数和负整数。… -3，-2，-1，0，1，2，3…</p>
+<p>然后是有理数，包括了整数和分数。</p>
+<p><font color="blue">在学习分数之前，数字在我们的认知中，是离散的，是数轴上一个又一个的点。</font></p>
+<p>而有了分数，数字就开始变得连续了。</p>
+<p>有理数之后，我们又学了无理数。无理数，就是无限不循环小数，比如π。</p>
+<p>任何一个有理数，都可以由两个数相除而得来。但是无理数是无限不循环的小数，你找不到任何规律。</p>
+<p><font color="blue">你会相信，世界不只是对和错、大和小。点和点之间，还有一个充满灰度的空间。</font></p>
+<p><font color="blue">你会相信，在这个世界上，有些事情就是复杂到没有规律的。</font></p>
+<p>π 就是 π，根号就是根号，它就是很复杂，复杂到没有任何一个简单粗暴的方式能来定义它。</p>
+<p>你要承认它的客观存在，承认这个世界的复杂性。</p>
+<p>你看，我们就是在各种数里，一步一步地理解了这个复杂的世界。</p>
+<p>再复杂一点。<font color="blue">数这个东西，除了大小，其实还有一个非常重要的属性：方向。</font></p>
+<p>在数学上，我们把有方向的数字叫做向量。</p>
+<p><font color="blue">数字，还非得加个方向，有意义吗？</font></p>
+<p>我举个例子。</p>
+<p>假如，你今天拖着一个箱子往东走。你力气很大，有 3000N。</p>
+<p>这时，有人非要跟你对着干。他把箱子往西拖，但力气没你大，只有 2000N。</p>
+<p>结果呢？</p>
+<p>这个箱子还是会跟着你往东走，只不过只剩下 1000N 的力，它的速度会慢下来。</p>
+<p><font color="blue">可如果拖着的不是箱子，而是人呢？</font></p>
+<p>两位得力战将，向着完全相反的方向发力。与其互相牵制，那可能还不如完全交给其中一个人来做。</p>
+<p>这挺容易理解。但还有一种情况。</p>
+<p>做同一件事情，有的人想往东走，有的人想往西走，有的人想往北走，你呢？</p>
+<p><font color="blue">你并不知道哪个方向是正确的。</font></p>
+<p>那怎么办？</p>
+<p>你就让他们都去干这件事吧。</p>
+<p>虽然大家的方向不同，会互相牵制，力的大小会有损耗。</p>
+<p>但是最终事情的走向，会是那个相对正确的方向。</p>
+<h2 id="0x09-博弈，是共赢的胸怀"><a href="#0x09-博弈，是共赢的胸怀" class="headerlink" title="0x09 博弈，是共赢的胸怀"></a>0x09 博弈，是共赢的胸怀</h2><p>最后，我们来说说博弈论。</p>
+<p>什么是博弈论？</p>
+<p>我们每天都要做很多很多大大小小的决策。</p>
+<p>比如说，我午饭是吃饭、吃面、还是吃饺子？</p>
+<p>这就是一个决策。</p>
+<p>这个决策只跟我自己有关，并不会涉及到别人。</p>
+<p>但总有一些决策，是需要涉及到别人的。</p>
+<p><font color="blue">涉及到别人的决策逻辑，我们把它叫做博弈论。</font></p>
+<p>比如说，围棋。</p>
+<p>每走一步棋，我的所得就是你的所失，我的所失就是你的所得。</p>
+<p><font color="blue">这是博弈论中典型的零和博弈。</font></p>
+<p>在零和博弈中，你要一直明白，你要的是全局的最优解，而不是局部的最优解。</p>
+<p>什么意思？</p>
+<p>下围棋的时候，不是在每一步上，你都要吃掉对方最多的子。</p>
+<p>你要让终局所得最多，就要步步为营，讲究策略。</p>
+<p>有时候让子是为了以退为进。始终记得，你是为了全局最优，而不是局部最优。</p>
+<p><font color="blue">这就是所谓的，善弈者，通盘无妙手。</font></p>
+<p>创业如是，商业如是，人生亦如是。</p>
+<p>不要总想着每一件事情都必须一帆风顺，如果你想得到最好的结果，可能在一些关键步数上就要做些妥协。</p>
+<p><font color="blue">除了零和博弈，还有一种博弈，叫做非零和博弈。</font></p>
+<p>非零和博弈讲究共赢。</p>
+<p>共赢的前提，是建立信任。但建立信任，其实特别不容易。</p>
+<p><font color="blue">为什么？因为考验人性。</font></p>
+<p>假如，市场上现在需要 100 万台冰箱。</p>
+<p>一个厂家发现了这个需求，决定马上生产 100 万台。</p>
+<p>另一个厂家发现了这个需求，也决定马上生产 100 万台。</p>
+<p>第三个厂家也是一样。</p>
+<p>……</p>
+<p>结果，每一个厂家都生产了 100 万台，供大于求，大部分厂家都会遭受很大的损失。</p>
+<p>如果这个时候，大家能够建立起信任，说好 10 个厂家，每个人都只生产 10 万台，这样正好能够满足需求，每个厂家都能够赚到钱，大家就能达成共赢。</p>
+<p>你看，大团圆结局。</p>
+<p><font color="blue">可是，你很清楚，总会有人打破约定的。</font>凭什么要求我只生产 10 万台？我偏不。</p>
+<p>只要有一个厂家没有遵守约定，别人都生产 10 万台，但是他生产 30 万台，这个时候，就多出来了 20 万台，大家就会因此遭受损失。</p>
+<p>建立这种信任，特别不容易，但是这件事情在商业世界里非常重要。</p>
+<p>那怎么才能建立信任呢？</p>
+<p>我斗胆提两个建议。</p>
+<p><font color="blue">第一个建议是，你要找到那些能够建立信任的伙伴。</font></p>
+<p>有些人，是永远都无法和他达成共赢的，这样的人你就要远离。</p>
+<p><font color="blue">第二个建议是，你要主动释放信任。</font></p>
+<p>你要先让别人知道你是值得信任的人，这样想要与你达成共赢的人，才会来找到你。</p>
+<h2 id="0xFF-最后的话"><a href="#0xFF-最后的话" class="headerlink" title="0xFF 最后的话"></a>0xFF 最后的话</h2><p>数学的星空，太浩瀚了。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/insights/zhe-jiu-shi-shu-xue/">https://exp-blog.com/insights/zhe-jiu-shi-shu-xue/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/insights/zhe-jiu-shi-shu-xue/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Finsights%2Fzhe-jiu-shi-shu-xue%2F&amp;body=%E8%BF%99%EF%BC%8C%E5%B0%B1%E6%98%AF%E6%95%B0%E5%AD%A6%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Finsights%2Fzhe-jiu-shi-shu-xue%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Finsights%2Fzhe-jiu-shi-shu-xue%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AC%E8%BD%BD%E6%9D%A5%E6%BA%90"><span class="toc-text">转载来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x01-%E6%95%B0%E5%AD%A6%EF%BC%8C%E9%80%BB%E8%BE%91%E7%9A%84%E4%BA%A7%E7%89%A9"><span class="toc-text">0x01 数学，逻辑的产物</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x02-%E8%BF%9B%E5%88%B6%EF%BC%8C%E6%98%AF%E8%AE%A1%E6%95%B0%E7%9A%84%E6%99%BA%E6%85%A7"><span class="toc-text">0x02 进制，是计数的智慧</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x03-%E5%8F%A3%E7%AE%97%EF%BC%8C%E6%98%AF%E6%B1%89%E8%AF%AD%E7%9A%84%E9%9F%B3%E5%BE%8B"><span class="toc-text">0x03 口算，是汉语的音律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x04-%E6%9D%A1%E4%BB%B6%E6%A6%82%E7%8E%87%EF%BC%8C%E6%98%AF%E9%AA%97%E5%AD%90%E7%9A%84%E6%8A%8A%E6%88%8F"><span class="toc-text">0x04 条件概率，是骗子的把戏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x05-%E6%95%B0%E5%AD%A6%E6%9C%9F%E6%9C%9B%EF%BC%8C%E6%98%AF%E8%B5%8C%E5%BE%92%E7%9A%84%E8%BF%B7%E5%AE%AB"><span class="toc-text">0x05 数学期望，是赌徒的迷宫</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x06-%E5%A4%A7%E6%95%B0%E5%AE%9A%E5%BE%8B%EF%BC%8C%E6%98%AF%E7%B3%BB%E7%BB%9F%E7%9A%84%E5%A5%BD%E8%BF%90"><span class="toc-text">0x06 大数定律，是系统的好运</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x07-%E5%BE%AE%E7%A7%AF%E5%88%86%EF%BC%8C%E6%98%AF%E5%8A%A8%E6%80%81%E7%9A%84%E7%9C%BC%E5%85%89"><span class="toc-text">0x07 微积分，是动态的眼光</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x08-%E4%BB%A3%E6%95%B0%EF%BC%8C%E6%98%AF%E6%96%B9%E5%90%91%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="toc-text">0x08 代数，是方向的价值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x09-%E5%8D%9A%E5%BC%88%EF%BC%8C%E6%98%AF%E5%85%B1%E8%B5%A2%E7%9A%84%E8%83%B8%E6%80%80"><span class="toc-text">0x09 博弈，是共赢的胸怀</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xFF-%E6%9C%80%E5%90%8E%E7%9A%84%E8%AF%9D"><span class="toc-text">0xFF 最后的话</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,555 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>WSL2 迁移 Docker 镜像存储位置 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">WSL2 迁移 Docker 镜像存储位置</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+      
+    </div>
+    <h1>WSL2 迁移 Docker 镜像存储位置</h1>
+    <p class="meta">EXP · 2021-01-17</p>
+    
+      <div class="prose" id="article-body"><h2 id="前言"><a href="#前言" class="headerlink" title="前言"></a>前言</h2><p>自从 Win 10 推出 WSL2 之后，Docker Desktop 就默认使用 WSL2 运行了，此时通过 Hyper-V 无法再设置 Docker 镜像的存储位置，而且 Docker Desktop 的镜像位置设置项也不见了。</p>
+<p>这就带来一个问题，由于 Docker 镜像默认是存储在 C 盘的 <code>%LOCALAPPDATA%/Docker/wsl</code> 目录，C 盘空间会越来越小，这对于 C 盘只作为系统盘的同学而言就十分不友好了，尤其是现在不少同学的 C 盘都是固态盘。</p>
+<blockquote>
+<p>WSL 是适用于 Linux 的 Windows 子系统可让开发人员按原样运行 GNU/Linux 环境，包括大多数命令行工具、实用工具和应用程序，且不会产生虚拟机开销。WSL2 作为新版本，它支持适用于 Linux 的 Windows 子系统在 Windows 上运行 ELF64 Linux 二进制文件，它的主要目标是提高文件系统性能，以及添加完全的系统调用兼容性。</p>
+</blockquote>
+<p>为了解决此问题，就需要想办法把 Docker 镜像迁移到其他盘符。</p>
+<p>查看 Docker 官网说明，发现原来启用 WSL 后，Docker 运行数据都在 WSL 发行版中，因此镜像存储位置只能由 WSL 管理。</p>
+<p>安装 Docker 后，Docker 会自动创建 2 个发行版：</p>
+<ul>
+<li>docker-desktop： 存储在 <code>%LOCALAPPDATA%\Docker\wsl\distro</code></li>
+<li>docker-desktop-data： 存储在 <code>%LOCALAPPDATA%\Docker\wsl\data</code>（占用空间的元凶）</li>
+</ul>
+<blockquote>
+<p>通过命令 <code>wsl --list --verbose</code> 可查看所有发行版，Docker 某些版本有 BUG，可能会出现缺失 docker-desktop-data 的情况，只能更换其他版本</p>
+</blockquote>
+<p>在 WSL1 时代，几乎都是使用第三方工具 LxRunOffline 进行迁移，但是这个工具到了 WSL2 时代就不能用了：实践证明，LxRunOffline 确实可以迁移自己安装的发行版，却迁移不了 Docker 自动创建的 2 个发行版。</p>
+<h2 id="解决方法"><a href="#解决方法" class="headerlink" title="解决方法"></a>解决方法</h2><p>其实用 WSL 命令就可以简单实现迁移，操作步骤如下：</p>
+<ol>
+<li>停止 Docker 进程</li>
+<li>关闭所有发行版： <code>wsl --shutdown</code></li>
+<li>导出 docker-desktop-data 发行版： <code>wsl --export docker-desktop-data D:\wsl\docker\tmp\docker-desktop-data.tar</code></li>
+<li>注销 docker-desktop-data 发行版： <code>wsl --unregister docker-desktop-data</code></li>
+<li>导入 docker-desktop-data 到期望迁移的目录： <code>wsl --import docker-desktop-data D:\wsl\docker\data\ D:\wsl\docker\tmp\docker-desktop-data.tar --version 2</code> （迁移目录 <code>D:\wsl\docker\data\</code> 可根据个人需求修改）</li>
+<li>（可选）删除第 3 步导出的临时文件： <code>D:\wsl\docker\tmp\docker-desktop-data.tar</code></li>
+<li>（可选）另一个 Docker 发行版 docker-desktop 可使用同样方式迁移，但是其占用空间很小，不迁移亦可</li>
+</ol>
+<blockquote>
+<p>迁移完成后可发现 <code>%LOCALAPPDATA%/Docker/wsl</code> 目录下的发行版文件已被删除， C 盘空间已释放</p>
+</blockquote>
+<h2 id="PowerShell-一键迁移脚本"><a href="#PowerShell-一键迁移脚本" class="headerlink" title="PowerShell 一键迁移脚本"></a>PowerShell 一键迁移脚本</h2><pre class="line-numbers language-powershell"><code class="language-powershell"><span class="token comment" spellcheck="true"># wsl2_move_docker_image.ps1</span>
+<span class="token comment" spellcheck="true"># Docker 镜像存储位置一键迁移脚本（适用于 WSL2 版本）</span>
+<span class="token comment" spellcheck="true">#</span>
+<span class="token comment" spellcheck="true"># Powershell Script 3.0+</span>
+<span class="token comment" spellcheck="true"># ---------------------------------------------------------------------------------------</span>
+<span class="token comment" spellcheck="true"># 脚本使用方式（需使用管理员权限执行）:</span>
+<span class="token comment" spellcheck="true">#   .\wsl2_move_docker_image.ps1 -target "D:\wsl\docker"</span>
+<span class="token comment" spellcheck="true"># ---------------------------------------------------------------------------------------</span>
+<span class="token comment" spellcheck="true">#</span>
+<span class="token comment" spellcheck="true"># target: 期望迁移的目录</span>
+<span class="token keyword">param</span><span class="token punctuation">(</span><span class="token namespace">[string]</span><span class="token variable">$target</span>=<span class="token string">"D:\wsl\docker"</span><span class="token punctuation">)</span>
+
+<span class="token function">Write-Host</span> <span class="token string">"Stop docker ..."</span>
+net stop <span class="token string">"com.docker.service"</span>
+
+<span class="token function">Write-Host</span> <span class="token string">"Stop wsl ..."</span>
+wsl <span class="token operator">--</span>shutdown
+
+<span class="token function">Write-Host</span> <span class="token string">"Move docker-desktop-data image ..."</span>
+wsl <span class="token operator">--</span>export docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span> <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span><span class="token punctuation">.</span>tar
+wsl <span class="token operator">--</span>unregister docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span>
+wsl <span class="token operator">--</span>import docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span> <span class="token variable">$target</span>\<span class="token keyword">data</span>\ <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span><span class="token punctuation">.</span>tar <span class="token operator">--</span>version 2
+<span class="token function">Remove-Item</span> <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token operator">-</span><span class="token keyword">data</span><span class="token punctuation">.</span>tar <span class="token operator">-</span>recurse
+
+<span class="token function">Write-Host</span> <span class="token string">"Move docker-desktop image ..."</span>
+wsl <span class="token operator">--</span>export docker<span class="token operator">-</span>desktop <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token punctuation">.</span>tar
+wsl <span class="token operator">--</span>unregister docker<span class="token operator">-</span>desktop
+wsl <span class="token operator">--</span>import docker<span class="token operator">-</span>desktop <span class="token variable">$target</span>\distro\ <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token punctuation">.</span>tar <span class="token operator">--</span>version 2
+<span class="token function">Remove-Item</span> <span class="token variable">$target</span>\tmp\docker<span class="token operator">-</span>desktop<span class="token punctuation">.</span>tar <span class="token operator">-</span>recurse
+
+<span class="token function">Write-Host</span> <span class="token string">"Finish."</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p><a href="../../download/WSL2%E8%BF%81%E7%A7%BBDocker%E5%AD%98%E5%82%A8%E4%BD%8D%E7%BD%AE/wsl2_move_docker_image.ps1">wsl2_move_docker_image.ps1 下载</a></p>
+</blockquote>
+<h2 id="小知识：WSL-如何访问宿主机服务？"><a href="#小知识：WSL-如何访问宿主机服务？" class="headerlink" title="小知识：WSL 如何访问宿主机服务？"></a>小知识：WSL 如何访问宿主机服务？</h2><ul>
+<li>WSL1 与宿主机在同一网络下，直接访问 <code>127.0.0.1</code> 即可</li>
+<li>WSL2 因虚拟技术的差异，与宿主机不在同一网络下，且每次重启时宿主机 IP 均会变化，故只能通过 <code>cat /etc/resolv.conf | grep nameserver | awk '{ print $2 }'</code> 命令获取宿主机 IP</li>
+</ul>
+<h2 id="后记"><a href="#后记" class="headerlink" title="后记"></a>后记</h2><p>实测最新版的 Docker Desktop 已经支持一键迁移 Docker 镜像的存储位置了，没必要在使用脚本迁移：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/01.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/">https://exp-blog.com/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/" data-issue-number="1">
+  <h2>评论</h2>
+  
+    <div class="issue-archive">
+      
+        <article class="issue-thread">
+          <h3><a href="https://github.com/lyy289065406/exp-blog/issues/1" target="_blank" rel="noopener">复制问题以及有问题的ps脚本</a></h3>
+          
+          
+            <div class="issue-comment">
+              <div class="issue-comment-meta"><a href="https://github.com/nomango" target="_blank" rel="noopener">nomango</a>
+                <a href="https://github.com/lyy289065406/exp-blog/issues/1" target="_blank" rel="noopener"><time datetime="2022-10-20T08:58:33Z">2022-10-20 16:58</time></a>
+              </div>
+              <div class="issue-comment-body">看了博主的一篇文章，https://exp-blog.com/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/
+
+遇到两个问题，一个是复制ps脚本的时候，换行会消失，只能停掉javascript再复制。
+
+第二个是文章里贴的ps脚本有一点问题，`wsl --export`要指定一个已经存在的目录，否则会报错`系统找不到指定的路径`，但是并不会阻止脚本继续执行！！！！
+
+于是就执行了`wsl --unregister`，于是在export失败的情况下，原来的发行版被删除了。。。。删除了！！！！我靠，心态直接炸裂
+
+我真的要骂人了。。。。。。
+ </div>
+            </div>
+          
+            <div class="issue-comment">
+              <div class="issue-comment-meta"><a href="https://github.com/lyy289065406" target="_blank" rel="noopener">lyy289065406</a>
+                <a href="https://github.com/lyy289065406/exp-blog/issues/1#issuecomment-1356027931" target="_blank" rel="noopener"><time datetime="2022-12-17T04:25:11Z">2022-12-17 12:25</time></a>
+              </div>
+              <div class="issue-comment-body">&gt; 看了博主的一篇文章，https://exp-blog.com/container/wsl2-qian-yi-docker-cun-chu-wei-zhi/
+&gt; 
+&gt; 遇到两个问题，一个是复制ps脚本的时候，换行会消失，只能停掉javascript再复制。
+&gt; 
+&gt; 第二个是文章里贴的ps脚本有一点问题，`wsl --export`要指定一个已经存在的目录，否则会报错`系统找不到指定的路径`，但是并不会阻止脚本继续执行！！！！
+&gt; 
+&gt; 于是就执行了`wsl --unregister`，于是在export失败的情况下，原来的发行版被删除了。。。。删除了！！！！我靠，心态直接炸裂
+&gt; 
+&gt; 我真的要骂人了。。。。。。
+
+最后有个下载链接你没看到？ 复制啥。。。</div>
+            </div>
+          
+            <div class="issue-comment">
+              <div class="issue-comment-meta"><a href="https://github.com/nomango" target="_blank" rel="noopener">nomango</a>
+                <a href="https://github.com/lyy289065406/exp-blog/issues/1#issuecomment-1356038652" target="_blank" rel="noopener"><time datetime="2022-12-17T04:59:16Z">2022-12-17 12:59</time></a>
+              </div>
+              <div class="issue-comment-body">无所谓了，已经快忘了</div>
+            </div>
+          
+        </article>
+      
+    </div>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/1" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fcontainer%2Fwsl2-qian-yi-docker-cun-chu-wei-zhi%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%89%8D%E8%A8%80"><span class="toc-text">前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">解决方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PowerShell-%E4%B8%80%E9%94%AE%E8%BF%81%E7%A7%BB%E8%84%9A%E6%9C%AC"><span class="toc-text">PowerShell 一键迁移脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%9F%A5%E8%AF%86%EF%BC%9AWSL-%E5%A6%82%E4%BD%95%E8%AE%BF%E9%97%AE%E5%AE%BF%E4%B8%BB%E6%9C%BA%E6%9C%8D%E5%8A%A1%EF%BC%9F"><span class="toc-text">小知识：WSL 如何访问宿主机服务？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E8%AE%B0"><span class="toc-text">后记</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

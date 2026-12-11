@@ -1,0 +1,1011 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>驱动开发入门 – 之一：Win7 SP1 x64 驱动开发环境搭建 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">驱动开发入门 – 之一：Win7 SP1 x64 驱动开发环境搭建</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/re/qu-dong-kai-fa-ru-men-1/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+      
+    </div>
+    <h1>驱动开发入门 – 之一：Win7 SP1 x64 驱动开发环境搭建</h1>
+    <p class="meta">EXP · 2017-10-06</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-概述"><a href="#1-概述" class="headerlink" title="1.  概述"></a>1.  概述</h2><h3 id="1-1-前言"><a href="#1-1-前言" class="headerlink" title="1.1. 前言"></a>1.1. 前言</h3><p><strong>适读人群</strong>：具备良好的C/C++开发经验，一定的逆向工程基础。</p>
+<p><font color="red">本文仅讲述在Win7 SP1 x64系统中，搭建基于WDK7600的驱动开发环境，不会解析任何驱动开发的代码。</font></p>
+<p>之所以撰写本文，是因为网上充斥着大量已经过时的基于WinXP(x86)-DDK的驱动开发教程、或针对Win(x64)-WDK但不成体系的驱动开发教程，导致新同学在搭建开发环境时遇到的各种问题难以被解决。</p>
+<p>所谓工欲善其事、必先利其器，特此记录并整理了在64位系统中，从搭建驱动环境到安装调试驱动程序的每个步骤、可能遇到的问题以及解决方案，以供其他同学做入门参考，降低学习成本。</p>
+<p>另外<font color="red">驱动程序是不存在兼容</font>一说的（即x86的驱动只能运行在x86系统、x64的驱动只能运行在x64的系统），但是x86已经被逐步淘汰了，因此<font color="red">本文只会针对x64进行说明</font>（其实x86也是大同小异）。</p>
+<h3 id="1-2-名词解析"><a href="#1-2-名词解析" class="headerlink" title="1.2. 名词解析"></a>1.2. 名词解析</h3><table>
+<thead>
+<tr>
+<th align="center">名词</th>
+<th align="center">英文原文</th>
+<th>解析</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">VxD</td>
+<td align="center">Virtual Device Driver</td>
+<td>虚拟设备驱动程序</td>
+</tr>
+<tr>
+<td align="center">DDK</td>
+<td align="center">Device Development Kit</td>
+<td>设备驱动程序开发工具包，广泛应用于XP-x86年代，已淘汰</td>
+</tr>
+<tr>
+<td align="center">WDM</td>
+<td align="center">Windows Driver Model</td>
+<td>Windows驱动模型</td>
+</tr>
+<tr>
+<td align="center">WDK</td>
+<td align="center">Windows Driver Kit</td>
+<td>Windows驱动开发工具</td>
+</tr>
+<tr>
+<td align="center">WDF</td>
+<td align="center">Windows Driver Foundation</td>
+<td>Windows驱动开发框架</td>
+</tr>
+<tr>
+<td align="center">MSDN</td>
+<td align="center">Microsoft Developer Network</td>
+<td>微软以 Visual Studio 和 Windows 平台为核心整合的开发虚拟社区<br>提供面向软件开发者的信息服务（包括技术文档、产品下载、Blog等）</td>
+</tr>
+<tr>
+<td align="center">KMDF</td>
+<td align="center">Kernel-Mode DriverFramework</td>
+<td>内核模式驱动程序</td>
+</tr>
+<tr>
+<td align="center">UMDF</td>
+<td align="center">User-Mode DriverFramework</td>
+<td>用户模式驱动程序</td>
+</tr>
+<tr>
+<td align="center">chk</td>
+<td align="center">Checked（debug）</td>
+<td>调试版本标识</td>
+</tr>
+<tr>
+<td align="center">fre</td>
+<td align="center">Free（retail，或release）</td>
+<td>发布版本标识</td>
+</tr>
+</tbody></table>
+<h3 id="1-3-WDK简史"><a href="#1-3-WDK简史" class="headerlink" title="1.3. WDK简史"></a>1.3. WDK简史</h3><p><i>——部分内容摘于博文：<a target="_blank" rel="noopener" href="http://lib.csdn.net/article/dotnet/41373">http://lib.csdn.net/article/dotnet/41373</a></i></p>
+<p>早期的Windows 95/98的设备驱动是VxD，其中x表示某一类设备。从Windows 2000开始，开发驱动程序必以WDM为基础的，但如果使用DDK来开发WDM，其开发难度之大，根本不能奢望像用户模式应用程序开发那样容易。</p>
+<p>为改善这种局面，从Vista开始，微软推出了新的驱动程序开发环境WDF。WDF是微软提出的下一代全新的驱动程序模型，它是在WDM的基础上发展而来的，支持面向对象、事件驱动的驱动程序开发，提供了比WDM更高层次抽象的高度灵活、可扩展、可诊断的驱动程序框架。WDF框架管理了大多数与操作系统相关的交互，实现了公共的驱动程序功能（如电源管理、PnP支持），隔离了设备驱动程序与操作系统内核，降低了驱动程序对内核的影响。</p>
+<p>在众多WDK版本之中，WDK7600算是承上启下的一个版本。因为在此之前的驱动开发主要都是基于XP的DDK，难度过大且已过时。</p>
+<p>微软在Win7/Vista时期对DDK做了集成优化衍生出WDK，且适用于之后的Win8/Win10。</p>
+<p>但是微软在WDK7600以后就不再提供独立的内核驱动开发包了，并以Win8/Win10+WDK10 为主提供了集成度更高的WDF（使得Visual Studio可以集开发、编译、安装、部署和调试于一身），但是环境配置差异变化较大，且由于本人不喜欢Win8/Win10系统，有兴趣的同学可以自行研究，<font color="red">本文仅以WDK7600为核心搭建驱动环境</font>。</p>
+<h2 id="2-操作系统与预装组件"><a href="#2-操作系统与预装组件" class="headerlink" title="2. 操作系统与预装组件"></a>2. 操作系统与预装组件</h2><ul>
+<li>① 系统版本： Win7  SP1  x64 （必须升级到SP1版本）</li>
+<li>② C/C++  x64 .NET 库：需安装四个版本 [v2.0.50727]  [v3.0]  [v3.5]  [v4.0.30319]</li>
+<li>③ Microsoft Office 2007：安装 Visual Studio IDE（VS2008 / VS2010）前置组件</li>
+</ul>
+<h2 id="3-相关工具安装"><a href="#3-相关工具安装" class="headerlink" title="3. 相关工具安装"></a>3. 相关工具安装</h2><h3 id="3-1-安装清单"><a href="#3-1-安装清单" class="headerlink" title="3.1. 安装清单"></a>3.1. 安装清单</h3><p>部分工具的功能是重复的，请根据下文所建议的两种开发环境选择性安装。</p>
+<p><em>【表 1 安装清单（安装顺序建议与清单保持一致）】</em></p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>版本</th>
+<th>用途</th>
+<th>备注</th>
+<th align="center">下载</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Visual Studio</td>
+<td>2008  x64</td>
+<td>C/C++程序开发IDE<br>用于驱动程序编码</td>
+<td>需先安装前置程序/库：<br>.NET x64 v2.0.50727<br>.NET x64 v3.0<br>.NET x64 v3.5<br>.NET x64 v4.0.30319<br>Microsoft Office 2007</td>
+<td align="center">&nbsp;</td>
+</tr>
+<tr>
+<td>Visual Studio</td>
+<td>2010  x64</td>
+<td>C/C++程序开发IDE<br>用于驱动程序编码</td>
+<td>需先安装前置程序/库：<br>.NET x64 v2.0.50727<br>.NET x64 v3.0<br>.NET x64 v3.5<br>.NET x64 v4.0.30319<br>Microsoft Office 2007</td>
+<td align="center">&nbsp;</td>
+</tr>
+<tr>
+<td>Visual Assist X</td>
+<td>10.8.2007</td>
+<td>VS  IDE 辅助插件</td>
+<td>可选安装，提供编码提示、<br>补全等辅助功能</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009884">CSDN</a></td>
+</tr>
+<tr>
+<td>WDK</td>
+<td>7600</td>
+<td>微软提供的Win驱动开发工具包</td>
+<td>提供驱动开发的API（头文件）、<br>库文件等</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.microsoft.com/en-us/download/details.aspx?id=11800">官方地址</a></td>
+</tr>
+<tr>
+<td>DDKWizard</td>
+<td>1.3a</td>
+<td>VS2008驱动模板生成插件</td>
+<td>可在VS2008中直接创建<br>驱动程序开发模板</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://bitbucket.org/assarbad/ddkwizard/src">官方地址</a><br><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009888">CSDN</a></td>
+</tr>
+<tr>
+<td>ddkbuild.bat<br>ddkbuild.cmd</td>
+<td>1.3a</td>
+<td>VS2008驱动程序生成脚本</td>
+<td>需配合WDK与DDKWizard使用</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://bitbucket.org/assarbad/ddkwizard/src">官方地址</a><br><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009888">CSDN</a></td>
+</tr>
+<tr>
+<td>EasySYS</td>
+<td>0.3.2.7</td>
+<td>VS2010驱动模板生成工具</td>
+<td>生成可被VS2010导入的<br>驱动程序开发模板</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009891">CSDN</a></td>
+</tr>
+<tr>
+<td>64Signer</td>
+<td>1.2</td>
+<td>内核驱动程序数字签名工具</td>
+<td>Win7之后的64位系统的内核<br>驱动程序必须具备数字签名，<br>此工具可伪造测试用的数字签名</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009894">CSDN</a></td>
+</tr>
+<tr>
+<td>DriverMonitor</td>
+<td>3.2.0</td>
+<td>内核驱动程序调试器</td>
+<td>XP x86用于安装、启动内核程序<br>的调试工具，Win7 x64可能不兼容</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009896">CSDN</a></td>
+</tr>
+<tr>
+<td>InstDrv</td>
+<td>1.3.0</td>
+<td>内核驱动程序调试器</td>
+<td>Win7用于安装、启动<br>内核程序的调试工具</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009898">CSDN</a></td>
+</tr>
+<tr>
+<td>DebugView</td>
+<td>4.81</td>
+<td>内核驱动消息捕获器</td>
+<td>配合DriverMonitor或InstDrv使用，<br>用于调试内核程序断点打印消息</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10009900">CSDN</a></td>
+</tr>
+<tr>
+<td>VMWare</td>
+<td>11.1.2</td>
+<td>虚拟机</td>
+<td>用于搭建隔离环境调试驱动程序</td>
+<td align="center">&nbsp;</td>
+</tr>
+<tr>
+<td>WinDbg</td>
+<td>&nbsp;</td>
+<td>Windows平台下的<br>用户态和内核态调试工具</td>
+<td>用于配合虚拟机双机调试驱动程序</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://developer.microsoft.com/en-us/windows/hardware/download-windbg">官方地址</a><br><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10013026">CSDN</a></td>
+</tr>
+</tbody></table>
+<h3 id="3-2-WDK的安装与配置"><a href="#3-2-WDK的安装与配置" class="headerlink" title="3.2. WDK的安装与配置"></a>3.2. WDK的安装与配置</h3><p>下载WDK的安装镜像GRMWDK_EN_7600_1.ISO，安装到任意目录即可。</p>
+<p>本文的安装目录为：<font color="red">E:\04_work\re\WDK</font></p>
+<p>环境变量配置：</p>
+<ul>
+<li>① 右击【计算机】–&gt;【属性】–&gt;【高级系统设置】–&gt;【高级选项卡】–&gt;【环境变量】</li>
+<li>② 在【系统变量】中新建四个变量：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>变量名</th>
+<th>变量值</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><font color="red">W7BASE</font></td>
+<td>E:\04_work\re\WDK</td>
+<td>Win7用， <font color="red">Win7 必须配置</font></td>
+</tr>
+<tr>
+<td><font color="red">WLHBASE</font></td>
+<td>E:\04_work\re\WDK</td>
+<td>Win Vista\2008 用，<font color="red">Win7 必须配置</font></td>
+</tr>
+<tr>
+<td>WNETBASE</td>
+<td>E:\04_work\re\WDK</td>
+<td>Win 2003 用，Win7可选配置</td>
+</tr>
+<tr>
+<td>WXPBASE</td>
+<td>E:\04_work\re\WDK</td>
+<td>Win XP 用，Win7可选配置</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong><em>注：建议添加所有环境变量</em></strong></p>
+</blockquote>
+<hr>
+<h2 id="4-驱动开发环境配置"><a href="#4-驱动开发环境配置" class="headerlink" title="4. 驱动开发环境配置"></a>4. 驱动开发环境配置</h2><p>VS2008 与 VS2010 两种开发环境 <b><i>任选其一即可</i></b> 。</p>
+<p>若只是开发简单的驱动程序且不涉及到汇编指令，VS2008环境更便捷。但若驱动程序需要嵌入汇编语言，则推荐使用VS2010。</p>
+<p>两种开发环境的差异比较如下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">-</th>
+<th align="center">VS2008 + DDKWizard</th>
+<th align="center">VS2010 + EasySYS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><b>自动生成WDK开发模板</b></td>
+<td align="center">支持（IDE内生成）</td>
+<td align="center">支持（IDE外生成，需导入）</td>
+</tr>
+<tr>
+<td align="center"><b>需修改的开发配置项</b></td>
+<td align="center"><s>WDK环境依赖</s><br>WDK配置参数（source文件）<br>编译平台位数<br>编译命令参数</td>
+<td align="center"><s>WDK环境依赖</s><br>WDK配置参数（source文件）</td>
+</tr>
+<tr>
+<td align="center"><b>支持编译位数</b></td>
+<td align="center">x86（默认）<br>x64（需修改平台和命令参数）</td>
+<td align="center">x86（需修改平台）<br>x64 （默认）</td>
+</tr>
+<tr>
+<td align="center"><b>驱动程序签名方式</b></td>
+<td align="center">手动关闭系统签名校验<br>手动对驱动签名</td>
+<td align="center">手动关闭系统签名校验<br>手动对驱动签名</td>
+</tr>
+<tr>
+<td align="center"><b>混合汇编</b></td>
+<td align="center">x86：支持<i>(__asm{}内联汇编)</i><br>x64：兼容性差<i>(DDK工程无法自动编译*.asm文件)</i></td>
+<td align="center">x86：支持<i>(__asm{}内联汇编)</i><br>x64：支持<i>(WDK工程可自动链接到*.asm文件混合编译)</i></td>
+</tr>
+</tbody></table>
+<h3 id="4-1-环境1（不推荐）：VS2008-DDKWizard"><a href="#4-1-环境1（不推荐）：VS2008-DDKWizard" class="headerlink" title="4.1. 环境1（不推荐）：VS2008 + DDKWizard"></a>4.1. 环境1（不推荐）：VS2008 + DDKWizard</h3><h4 id="4-1-1-VS2008的安装与配置"><a href="#4-1-1-VS2008的安装与配置" class="headerlink" title="4.1.1. VS2008的安装与配置"></a>4.1.1. VS2008的安装与配置</h4><p>① 安装VS2008（任意位置即可）</p>
+<p><s>② 打开VS2008 ，设置WDK环境依赖： 【工具】–&gt;【选项】–&gt;【项目和解决方案】–&gt;【VC++目录】 –&gt; 右侧【平台】选择【x64】 ，按下表添加WDK目录（需置顶并确保顺序）：</s></p>
+<table>
+<thead>
+<tr>
+<th align="center">-</th>
+<th><font color="red">x64平台（即64位编译环境）</font></th>
+<th>Win32平台（不必配置，仅参考）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">可执行文件</td>
+<td>&amp;(W7BASE)\bin\x86\amd64<br>&amp;(W7BASE)\bin\x86</td>
+<td>&amp;(W7BASE)\bin\x86<br>&amp;(W7BASE)\bin\x86\x86<br>&amp;(W7BASE)\tools\pfd\bin\bin\x86</td>
+</tr>
+<tr>
+<td align="center">包含文件</td>
+<td>&amp;(W7BASE)\inc\api<br>&amp;(W7BASE)\inc\crt<br>&amp;(W7BASE)\inc\ddk<br>&amp;(W7BASE)\inc\wdf<br>&amp;(W7BASE)\inc\wdf\kmdf\1.9<br>&amp;W7BASE)\inc</td>
+<td>&amp;(W7BASE)\inc\api<br>&amp;(W7BASE)\inc\crt<br>&amp;(W7BASE)\inc\ddk<br>&amp;(W7BASE)\inc\wdf<br>&amp;(W7BASE)\inc\wdf\kmdf\1.9<br>&amp;(W7BASE)\inc</td>
+</tr>
+<tr>
+<td align="center">库文件</td>
+<td>&amp;(W7BASE)\lib\win7\amd64</td>
+<td>&amp;(W7BASE)\lib<br>&amp;(W7BASE)\lib\wdf\kmdf\i386\1.9<br>&amp;(W7BASE)\lib\wxp\i386</td>
+</tr>
+<tr>
+<td align="center">源文件</td>
+<td>&amp;(W7BASE)\src</td>
+<td>&amp;(W7BASE)\src</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong><em>备：</em></strong><br><em>经测试第②步不论是否在x64平台配置WDK目录也可成功编译DDK（<font color="red">前提是配置了上文的环境变量</font>），而且一旦配置了这些目录，会导致x64平台只能编译DDK项目，无法在编译普通的控制台程序（VS2008的解决方案平台是所有项目共用的，VS2010则是独立的）。所以<font color="red">建议只有在不配置就无法编译DDK的情况下才执行第②步</font>。</em></p>
+</blockquote>
+<h4 id="4-1-2-DDKWizard的安装与配置"><a href="#4-1-2-DDKWizard的安装与配置" class="headerlink" title="4.1.2. DDKWizard的安装与配置"></a>4.1.2. DDKWizard的安装与配置</h4><ul>
+<li>① 安装DDKWizard（任意位置即可）</li>
+<li>② 在WDK根目录下新建文件夹script，把 <font color="red">ddkbuild.bat</font> 和 <font color="red">ddkbuild.cmd</font> 复制进去。</li>
+<li>③ 修改【系统变量】中【Path】变量值，末尾添加 <font color="red">;%W7BASE%\script;</font></li>
+<li>④ 安装成功后，在VS2008中新建项目时会增加一个 DDK Project 的模板，利用该模板创建WDK项目，会自动调用ddkbuild.cmd 脚本编译驱动程序。</li>
+</ul>
+<h4 id="4-1-3-WDK项目创建、配置与发布"><a href="#4-1-3-WDK项目创建、配置与发布" class="headerlink" title="4.1.3. WDK项目创建、配置与发布"></a>4.1.3. WDK项目创建、配置与发布</h4><p>① 打开VS2008 ， 【文件】–&gt;【新建】–&gt;【项目】–&gt;【DDK Project】：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/03.jpg" alt="创建WDK项目"></p>
+<p>② 此处选择【Driver】模板（会自动创建默认接口代码），然后填写WDK项目名称（本文样例项目为<font color="red">VS2008_WDK_Demo</font>），点击【确定】后，如下图配置即可。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/04.jpg" alt="配置WDK项目环境参数"></p>
+<p>③ 为项目添加64位编译器（前面已设置好WDK环境依赖）：点击上方【Win32】 –&gt; 【配置管理器】 –&gt; 【活动解决方案平台】 –&gt; 【新建】 –&gt; 【x64】 –&gt; 【确定】 ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/05.jpg" alt="添加64位编译器"></p>
+<p>④ 配置sources文件：sources文件为ddkbuild脚本用于编译驱动程序的配置文件：</p>
+<p>一般情况下，只需关注【<font color="red">TARGETTYPE</font>】和【<font color="red">SOURCES</font>】属性即可：</p>
+<table>
+<thead>
+<tr>
+<th align="center">属性</th>
+<th>取值</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">TARGETTYPE</td>
+<td>DRIVER</td>
+<td><font color="red">固定值</font>，声明所编译的类型为“驱动”</td>
+</tr>
+<tr>
+<td align="center">SOURCES</td>
+<td>项目中【Source Files】（*.cpp）<br>和【Resource Files】（*.rc）中所有文件名称集合</td>
+<td><font color="red">值格式</font>如下（其中\表示断行）：<br>SOURCES=A.cpp \ <br>　　　　　B.cpp \ <br>　　　　　….<br>　　　　　Z.cpp</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/06.jpg" alt="sources文件设置"></p>
+<p>⑤ 修改ddkbuild.cmd 脚本入参：【项目】–&gt;【属性】–&gt;【配置属性】–&gt;【NMake】，如下图，把【“生成”命令行】和【“全部重新生成”命令行】的值修改为：</p>
+<blockquote>
+<p><font color="red">$(DDKBUILD_PATH) -W7<b>X64</b> checked . -cZ -prefast</font></p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/07.jpg" alt="修改ddkbuild.cmd 脚本入参"></p>
+<p>⑥ 编译项目：【生成】–&gt;【（重新）生成解决方案】</p>
+<p>若上述配置均正确，则编译成功。默认情况下会在项目根路径下生成目录objchk_win7_amd64（注意目录名称带有64位标识才表示该驱动是64位的）。</p>
+<p>编译得到的【objchk_win7_amd64\amd64\<font color="red">VS2008_WDK_Demo.sys</font>】即为<font color="red">内核驱动程序</font>。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/08.jpg" alt="打开驱动程序位置"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/09.jpg" alt="内核驱动程序文件"></p>
+<h3 id="4-2-环境2（推荐）：VS2010-EasySYS"><a href="#4-2-环境2（推荐）：VS2010-EasySYS" class="headerlink" title="4.2. 环境2（推荐）：VS2010 + EasySYS"></a>4.2. 环境2（推荐）：VS2010 + EasySYS</h3><h4 id="4-2-1-VS2010的安装与配置"><a href="#4-2-1-VS2010的安装与配置" class="headerlink" title="4.2.1. VS2010的安装与配置"></a>4.2.1. VS2010的安装与配置</h4><p>① 安装VS2010（任意位置即可）</p>
+<p>② 暂不需要任何配置。</p>
+<p>之所以不需要类似于VS2008配置WDK环境依赖，是因为使用EasySYS生成的项目会默认配置好这些值。查看WDK环境依赖配置，导入EasySYS生成的项目后，可以通过 右键项目 –&gt; 【属性】–&gt;【配置属性】–&gt;【VC++目录】 查看这些环境配置（注意使用的环境变量是WLHBASE，而非W7BASE，这也是为什么【3.3.2 WDK的安装与配置】需要配置这两个环境变量）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/10.jpg" alt="查看WDK环境依赖配置"></p>
+<h4 id="4-2-2-EasySYS的安装与配置"><a href="#4-2-2-EasySYS的安装与配置" class="headerlink" title="4.2.2. EasySYS的安装与配置"></a>4.2.2. EasySYS的安装与配置</h4><p>VS2010 暂无类似于DDKWizard的内置插件辅助创建WDK项目，因此需要EasySYS在外部直接生成WDK项目模板，再由VS2010导入项目（此工具也适用于VS2008）。</p>
+<ul>
+<li>① EasySYS无需安装，在任意位置运行均可</li>
+<li>② 填写【工程名称】（即WDK项目名称，本文样例项目为<font color="red">VS2010_WDK_Demo</font>）</li>
+<li>③ 选择【保存路径】（本文样例路径为<font color="red">D:\01_workspace\c\vs2010\re\VS2010_WDK_Demo</font>）</li>
+<li>④ 【编译环境】选择【VS 2010】， 【DDK版本】选择【WDK 7600.16385.1】，【目标系统】勾选【Windows 7】，其他任意即可。</li>
+<li>⑤ 点击【确定】后则会自动生成VS2010项目</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/11.jpg" alt="EasySYS配置WDK项目模板"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/12.jpg" alt="VS2010 WDK项目模板"></p>
+<h4 id="4-2-3-WDK项目导入、配置与发布"><a href="#4-2-3-WDK项目导入、配置与发布" class="headerlink" title="4.2.3. WDK项目导入、配置与发布"></a>4.2.3. WDK项目导入、配置与发布</h4><p>① 打开VS2010 ， 【文件】–&gt;【打开】–&gt;【项目/解决方案】，选择EasySYS所生成的项目配置文件D:\01_workspace\c\vs2010\re\VS2010_WDK_Demo\<font color="red">VS2010_WDK_Demo.sln</font>，打开项目。</p>
+<p>② 为项目添加64位编译器（前面已设置好WDK环境依赖）：点击上方【Win32】 –&gt; 【配置管理器】 –&gt; 【活动解决方案平台】 –&gt; 【新建】 –&gt; 【x64】 –&gt; 【确定】</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/13.jpg" alt="添加64位编译器"></p>
+<p>③ 添加WDK相关文件：右键项目 –&gt; 【添加】 –&gt; 【新建过滤器】 –&gt; 填写【WDK文件】（名称任意即可）。</p>
+<p>右键【WDK文件】 –&gt; 【添加】 –&gt; 【现有项】 ，选择【<font color="red">sources</font>】【makefile】【BuildDrv.bat】【clean.bat】四个文件，如下图（<font color="red">其实只需添加sources文件即可</font>）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/14.jpg" alt="添加WDK相关文件"></p>
+<p>④ 配置sources文件：sources文件为ddkbuild脚本用于编译驱动程序的配置文件。</p>
+<p>一般情况下，只需关注【<font color="red">TARGETTYPE</font>】和【<font color="red">SOURCES</font>】属性即可：</p>
+<table>
+<thead>
+<tr>
+<th align="center">属性</th>
+<th>取值</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">TARGETTYPE</td>
+<td>DRIVER</td>
+<td><font color="red">固定值</font>，声明所编译的类型为“驱动”</td>
+</tr>
+<tr>
+<td align="center">SOURCES</td>
+<td>项目中【Source Files】（*.cpp）<br>和【Resource Files】（*.rc）中所有文件名称集合</td>
+<td><font color="red">值格式</font>如下（其中\表示断行）：<br>SOURCES=A.cpp \ <br>　　　　　B.cpp \ <br>　　　　　….<br>　　　　　Z.cpp</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/15.jpg" alt="sources文件设置"></p>
+<p>⑤ 编译项目：【生成】–&gt;【（重新）生成解决方案】</p>
+<p>若上述配置均正确，则编译成功。默认情况下会在项目根路径下生成目录objchk_win7_amd64（注意目录名称带有64位标识才表示该驱动是64位的）。</p>
+<p>编译得到的【objchk_win7_amd64\amd64\<font color="red">VS2010_WDK_Demo.sys</font>】即为<font color="red">内核驱动程序</font>。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/16.jpg" alt="打开驱动程序位置"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/17.jpg" alt="内核驱动程序文件"></p>
+<h2 id="5-驱动程序签名"><a href="#5-驱动程序签名" class="headerlink" title="5. 驱动程序签名"></a>5. 驱动程序签名</h2><h3 id="5-1-背景"><a href="#5-1-背景" class="headerlink" title="5.1. 背景"></a>5.1. 背景</h3><p><i>——摘于博文：<a target="_blank" rel="noopener" href="http://www.yiiyee.cn/Blog/64signer/">http://www.yiiyee.cn/Blog/64signer/</a></i></p>
+<p>微软对于自Vista开始的64位OS有新的数字签名策略，即所有内核驱动都必须是经过可信机构签发过数字证书的，否则系统拒绝加载，其目的是为了加强系统安全防护，使得XP时代来历不明的内核模块无法在系统中容身。</p>
+<p>但它却也给正经的内核开发人员带去了一个麻烦：开发过程中会不断生成新的驱动镜像文件，开发者不可能将每一个内部版本都拿去申请数字签名，一来不是所有开发者都可以负担起签证费用，二来签名过程麻烦，会大大延长开发周期。</p>
+<p>因此在本文中，无论【环境1】所生成的内核驱动程序【<font color="red">VS2008_WDK_Demo.sys</font>】，抑或是【环境2】所生成的内核驱动程序【<font color="red">VS2010_WDK_Demo.sys</font>】，在签名前<font color="red">均无法被系统加载</font>。</p>
+<h3 id="5-2-自签名工具-64Signer的安装与使用"><a href="#5-2-自签名工具-64Signer的安装与使用" class="headerlink" title="5.2. 自签名工具 - 64Signer的安装与使用"></a>5.2. 自签名工具 - 64Signer的安装与使用</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/18.jpg" alt="64Signer界面"></p>
+<p>64Signer可以对内核驱动程序签名（未通过MS认证的自签名，仅可用于测试）。</p>
+<p>此工具无需安装，直接把【环境1】或【环境2】所生成的内核驱动文件拖拽到64Signer，点击【签名】。若签名成功，右击内核驱动文件 –&gt; 【属性】，会出现【数字签名】选项卡：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/19.jpg" alt="内核驱动程序签名成功"></p>
+<h2 id="6-驱动程序的加载与调试"><a href="#6-驱动程序的加载与调试" class="headerlink" title="6. 驱动程序的加载与调试"></a>6. 驱动程序的加载与调试</h2><h3 id="6-1-在虚拟机搭建测试环境"><a href="#6-1-在虚拟机搭建测试环境" class="headerlink" title="6.1. 在虚拟机搭建测试环境"></a>6.1. 在虚拟机搭建测试环境</h3><p>前文所编译生成的【VS2008_WDK_Demo.sys】或【VS2010_WDK_Demo.sys】驱动程序是<b>无法直接在VS2008/VS2010中运行的（即使可以也不建议直接在开发机上运行），因为驱动程序运行在系统内核，稍有不慎就会导致蓝屏</b>。</p>
+<p>为此<b>建议转移到虚拟机中执行驱动的装载和调试</b>。</p>
+<p>以VMWare虚拟机为例（先预装Win7 x64 SP1系统），先把虚拟机中的操作系统切换到<font color="red">测试模式</font>，具体步骤如下：</p>
+<ul>
+<li>① 在虚拟机中以管理员身份通过【win+R】 –&gt; 【cmd】 打开DOS控制台。</li>
+<li>② 输入命令【bcdedit /set testsigning on】 开启系统测试模式。</li>
+<li>③ 输入命令【bcdedit -set loadoptions DDISABLE_INTEGRITY_CHECKS】，关闭系统的强制校验驱动签名功能。</li>
+<li>④ 重启系统使得②③设置生效。若设置成功，重启后在桌面右下角会出现当前系统为测试模式的水印（某些系统会屏蔽这个水印，此时可以通过命令【bcdedit /enum】确认testsigning的值是否为Yes以判断系统当前是否处于测试模式）。</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/20.jpg" alt="系统测试模式"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/21.jpg" alt="查看bcdedit当前配置值"></p>
+<blockquote>
+<p><strong>【注意】</strong><br>上述 ②③ 步骤中的两个bcdedit命令只需执行一次，永久生效。<br>若不执行这两个命令，驱动程序即使签名了也无法被系统加载。<br>这两个bcdedit命令对应的恢复命令为：<br>bcdedit -set loadoptions DENABLE_INTEGRITY_CHECKS<br>bcdedit /set testsigning off</p>
+</blockquote>
+<h3 id="6-2-驱动加载"><a href="#6-2-驱动加载" class="headerlink" title="6.2. 驱动加载"></a>6.2. 驱动加载</h3><p>常用的加载驱动程序的工具有两个：</p>
+<ul>
+<li>① DriverMonitor：若加载失败会提示错误原因，但对部分Win7x64系统兼容性不好。</li>
+<li>② InstDrv：若加载失败无错误原因提示，可运行于x64位系统。</li>
+</ul>
+<p>这两个工具的使用比较简单，此处就不再详细说明了。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/22.jpg" alt="驱动加载工具DriverMonitor"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/23.jpg" alt="驱动加载工具InstDrv"></p>
+<h3 id="6-3-驱动调试"><a href="#6-3-驱动调试" class="headerlink" title="6.3. 驱动调试"></a>6.3. 驱动调试</h3><h4 id="6-3-1-DebugView调试"><a href="#6-3-1-DebugView调试" class="headerlink" title="6.3.1. DebugView调试"></a>6.3.1. DebugView调试</h4><p>在驱动程序被DriverMonitor / InstDrv加载、并启动成功后，<font color="red">若驱动程序中有使用了DbgPrint / KdPrint 输出消息</font>（这两个语句的作用类似于开发应用程序时的控制台输出语句），则可同时<font color="red">启动 DebugView 对 dbgPrint / kdPrint 输出的消息进行实时捕获</font>。</p>
+<p>由于DebugView是实时捕获消息，因此需要在驱动程序被加载前启动。启动DebugView后，勾选【监视】下的【监视核心】、【启用详细核心输出】、【全部通过】、【监视事件】，捕获的消息如下所示：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/24.jpg" alt="DebugView配置"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/25.jpg" alt="DebugView捕获消息样例"></p>
+<h4 id="6-3-2-VMWare-WinDbg双机调试"><a href="#6-3-2-VMWare-WinDbg双机调试" class="headerlink" title="6.3.2. VMWare + WinDbg双机调试"></a><s>6.3.2. VMWare + WinDbg双机调试</s></h4><p><s>此部分扩展内容较多，以后再另建文档作为独立教程详细说明。</s></p>
+<h2 id="7-附录1：环境搭建常见异常解决方案"><a href="#7-附录1：环境搭建常见异常解决方案" class="headerlink" title="7. 附录1：环境搭建常见异常解决方案"></a>7. 附录1：环境搭建常见异常解决方案</h2><h3 id="7-1-VS2008-VS2010安装失败"><a href="#7-1-VS2008-VS2010安装失败" class="headerlink" title="7.1. VS2008 / VS2010安装失败"></a>7.1. VS2008 / VS2010安装失败</h3><p>99%的原因都是因为缺失 .NET库 或 .NET的相关配置文件。</p>
+<p>尤其是非官方原版的GHOST系统，经常会被第三方出于某些目的修改、移动、删除.NET的库文件。</p>
+<p>更为致命的是 VS2008 / VS2010 安装过程中若出错，除了给出异常编码，不会有任何原因提示，目前通过百度找的办法也并非适合普罗大众，这里根据我个人的经验做一个总结：</p>
+<p>① Win7下建议安装VS2010，这是微软专门为win7开发的版本</p>
+<p>② 确保Microsoft Office 2007已安装成功</p>
+<p>③ 确保.NET库文件已全部安装成功，需要同时安装4个版本：</p>
+<blockquote>
+<p>.NET x64 v2.0.50727<br>.NET x64 v3.0<br>.NET x64 v3.5<br>.NET x64 v4.0.30319</p>
+</blockquote>
+<p>④ 若.NET库安装失败，可从其他Win7机器拷贝（或者网上下载）.NET的安装目录到以下两个对应目录：</p>
+<blockquote>
+<p>C:\Windows\Microsoft.NET\Framework<br>C:\Windows\Microsoft.NET\Framework64</p>
+</blockquote>
+<p>上述4步均执行成功后，再安装 VS2008 / VS2010 一般来说可以畅通无阻了。</p>
+<p>但VS有些内置组件在安装过程可能报错，只能独立安装，这里也总结一下：</p>
+<h4 id="7-1-1-VS2008-安装过程报错：ISetupComponent-Pre-Post-Install-failed-in-ISetupManager-InternalInstallManager-with-HRESULT-2147023293"><a href="#7-1-1-VS2008-安装过程报错：ISetupComponent-Pre-Post-Install-failed-in-ISetupManager-InternalInstallManager-with-HRESULT-2147023293" class="headerlink" title="7.1.1. VS2008 安装过程报错：ISetupComponent::Pre/Post/Install() failed in ISetupManager::InternalInstallManager() with HRESULT -2147023293"></a>7.1.1. VS2008 安装过程报错：ISetupComponent::Pre/Post/Install() failed in ISetupManager::InternalInstallManager() with HRESULT -2147023293</h4><p><b>异常原因：</b></p>
+<p>安装 Microsoft Office 2007失败。</p>
+<p><b>解决方案：</b></p>
+<p>先尝试重装 Microsoft Office 2007， 若依旧出现此错误，则按如下步骤处理：</p>
+<ul>
+<li>① 把vs2008镜像文件下的 \WCU\WebDesignerCore\WebDesignerCore.EXE 右键解压到（注意解压出来的文件夹里面有个Office.zh-cn）。</li>
+<li>② 把 Microsoft Office 2007 光盘或光盘镜像中的Office.zh-cn文件夹 覆盖到 VS2008 的Office.zh-cn。</li>
+<li>③ 运行第一步解压出来的文件中的setup.exe安装 Microsoft Office 2007</li>
+</ul>
+<h4 id="7-1-2-VS2008-安装过程报错：X64-远程调试器未成功安装"><a href="#7-1-2-VS2008-安装过程报错：X64-远程调试器未成功安装" class="headerlink" title="7.1.2. VS2008 安装过程报错：X64 远程调试器未成功安装"></a>7.1.2. VS2008 安装过程报错：X64 远程调试器未成功安装</h4><p><b>异常原因：</b></p>
+<p>缺失 .NET 相关库文件（但是具体缺失了什么缺没有提示）。</p>
+<p><b>解决方案：</b></p>
+<p>① 手动解压 VS2008 的安装光盘，运行安装目录下的这个内置组件：</p>
+<blockquote>
+<p>\Remote Debugger\x64\rdbgsetup.exe</p>
+</blockquote>
+<p>② 此时若内置组件安装失败，就会提示具体失败原因了（一般都是缺失.NET4.0库下的 \CONFIG\machine.config 文件）</p>
+<p>③ 在网上下载对应文件放到报错目录，或者重装对应版本 .NET 库应该可以解决。</p>
+<h4 id="7-1-3-VS2010-安装过程报错：Error-Installation-failed-for-component-Microsoft-Visual-Studio-2010-64bit-Prerequisites-x64-MSI-returned-error-code-1603"><a href="#7-1-3-VS2010-安装过程报错：Error-Installation-failed-for-component-Microsoft-Visual-Studio-2010-64bit-Prerequisites-x64-MSI-returned-error-code-1603" class="headerlink" title="7.1.3. VS2010 安装过程报错：Error: Installation failed for component Microsoft Visual Studio 2010 64bit Prerequisites (x64). MSI returned error code 1603"></a>7.1.3. VS2010 安装过程报错：Error: Installation failed for component Microsoft Visual Studio 2010 64bit Prerequisites (x64). MSI returned error code 1603</h4><p><b>异常原因：</b></p>
+<p>缺失 .NET 相关库文件（但是具体缺失了什么缺没有提示）。</p>
+<p><b>解决方案：</b></p>
+<p>① 手动解压 VS2010 的安装光盘，依次运行安装目录下的几个内置组件：</p>
+<ul>
+<li>\WCU\64bitPrereq\x64\VS_Prerequisites_x64_chs.msi</li>
+<li>\WCU\SSCE\SSCERuntime_x64-chs.msi</li>
+<li>\WCU\SSCE\SSCERuntime_x86-chs.msi</li>
+<li>\WCU\SSCE\SSCEVSTools-chs.msi</li>
+</ul>
+<p>② 此时若内置组件安装失败，就会提示具体失败原因了（一般都是缺失.NET2.0库下的 \CONFIG\machine.config 文件）</p>
+<p>③ 在网上下载对应文件放到报错目录，或者重装对应版本 .NET 库应该可以解决。</p>
+<h3 id="7-2-Error-1275-此驱动程序被阻止加载"><a href="#7-2-Error-1275-此驱动程序被阻止加载" class="headerlink" title="7.2. [Error 1275] - 此驱动程序被阻止加载"></a>7.2. [Error 1275] - 此驱动程序被阻止加载</h3><p>使用DriverMonitor / InstDrv加载驱动程序成功，但启动时报错：</p>
+<blockquote>
+<p>Error (1275):此驱动程序被阻止加载</p>
+</blockquote>
+<p><b>异常原因：</b></p>
+<p>在64位系统加载32位驱动程序、或者在32位系统加载64位驱动程序。</p>
+<p><b>解决方案：</b></p>
+<p>根据用于加载驱动的操作系统的位数，使用对应的平台重新编译驱动程序即可。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/26.jpg" alt="Error (1275)"></p>
+<h3 id="7-3-Error-577-Windows无法验证此文件的数字签名-某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明"><a href="#7-3-Error-577-Windows无法验证此文件的数字签名-某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明" class="headerlink" title="7.3. [Error 577] - Windows无法验证此文件的数字签名 某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明"></a>7.3. [Error 577] - Windows无法验证此文件的数字签名 某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明</h3><p>使用DriverMonitor / InstDrv加载驱动程序成功，但启动时报错：</p>
+<blockquote>
+<p>Error (577):Windows无法验证此文件的数字签名 某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明</p>
+</blockquote>
+<p><b>异常原因：</b></p>
+<p>以下三个条件任意一条不满足：</p>
+<ul>
+<li>① 驱动程序已进行数字签名</li>
+<li>② 操作系统已进入测试模式</li>
+<li>③ 操作系统已关闭数字签名校验</li>
+</ul>
+<p><b>解决方案：</b></p>
+<p>确保以下四个操作已全部执行：</p>
+<ul>
+<li>① 使用64Signer对驱动程序进行数字签名</li>
+<li>② 在DOS下执行bcdedit /set testsigning on命令进入测试模式</li>
+<li>③ 在DOS下执行bcdedit -set loadoptions DDISABLE_INTEGRITY_CHECKS命令关闭系统的强制校验驱动签名功能</li>
+<li>④ 重启电脑（使得②③命令生效）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/27.jpg" alt="Error (577)"></p>
+<h2 id="8-附录2：DDKWizard-ddkbuild脚本参数解析"><a href="#8-附录2：DDKWizard-ddkbuild脚本参数解析" class="headerlink" title="8. 附录2：DDKWizard - ddkbuild脚本参数解析"></a>8. 附录2：DDKWizard - ddkbuild脚本参数解析</h2><p>默认情况下，<font color="red">ddkbuild.cmd 脚本所编译的驱动程序是32位的</font>（即使在VS2008选择了x64编译平台），此情况可从编译驱动程序后的输出目录名称得到验证（如objchk_win7_x86）。</p>
+<p><font color="red">要使得所编译的驱动程序为64位，则需把脚本入参中的平台参数修正为对应的X64平台</font>。命令格式可通过编辑ddkbuild.bat查看。平台参数枚举可通过编辑ddkbuild.cmd查看。修改后重新编译驱动程序，输出目录名称默认会包含64位标识（如objchk_win7_amd64）。</p>
+<p>例如本文【环境1】中默认的脚本命令如下，其中平台参数为 -W7（即win7x86）：</p>
+<blockquote>
+<p>$(DDKBUILD_PATH) <font color="red">-W7</font> checked . -cZ -prefast</p>
+</blockquote>
+<p>修改为对应的64位平台参数 -W7X64 即可编译出64位驱动：</p>
+<blockquote>
+<p>$(DDKBUILD_PATH) <font color="red">-W7<b>X64</b></font> checked . -cZ -prefast</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/28.jpg" alt="ddkbuild命令格式"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/29.jpg" alt="ddkbuild脚本参数"></p>
+<h2 id="9-附录3：相关知识科普"><a href="#9-附录3：相关知识科普" class="headerlink" title="9.  附录3：相关知识科普"></a>9.  附录3：相关知识科普</h2><h3 id="9-1-Windows程序的运行层级"><a href="#9-1-Windows程序的运行层级" class="headerlink" title="9.1. Windows程序的运行层级"></a>9.1. Windows程序的运行层级</h3><p><i>——摘于博文：<a target="_blank" rel="noopener" href="http://www.cnblogs.com/findumars/p/5557283.html">http://www.cnblogs.com/findumars/p/5557283.html</a></i></p>
+<p>在CPU的所有指令中，有一些指令是非常危险的，如果错用，将导致整个系统崩溃，如：清内存、设置时钟等。如果所有的程序都能使用这些指令，那么系统一天死机N回就不足为奇了。所以CPU将指令分为<font color="red">特权指令</font>和<font color="red">非特权指令</font>，对于那些危险的指令，只允许操作系统及其相关模块使用，普通的应用程序只能使用那些不会造成灾难的指令。</p>
+<p>Intel的CPU将特权级别分为4个级别：RING0、RING1、RING2、RING3（简称R0、R1、R2、R3）。R0层拥有最高的权限，R3层拥有最低的权限。按照Intel原有的构想，应用程序工作在R3层，只能访问R3层的数据；操作系统工作在R0层，可以访问所有层的数据；而其他驱动程序位于R1、R2层，每一层只能访问本层以及权限更低层的数据。</p>
+<p>这应该是很好的设计，这样操作系统工作在最核心层，没有其他代码可以修改它；其他驱动程序工作在R1、R2层，有要求则向R0层调用，这样可以有效保障操作系统的安全性。</p>
+<p>但现在的OS，包括Windows和Linux都没有采用4层权限，而只是使用2层：R0层和R3层，分别来存放操作系统数据和应用程序数据，从而导致一旦驱动加载了，就运行在R0层，即拥有了和操作系统同样的权限，可以做任何事情，而所谓的RootKit（拥有“根权限”的工具）也就随之而生了。</p>
+<h3 id="9-2-驱动模式"><a href="#9-2-驱动模式" class="headerlink" title="9.2. 驱动模式"></a>9.2. 驱动模式</h3><p><i>——摘于博文：<a target="_blank" rel="noopener" href="http://lib.csdn.net/article/dotnet/41373">http://lib.csdn.net/article/dotnet/41373</a></i></p>
+<p>运行 Windows 的计算机中的处理器有两个不同模式：<b>“用户模式”</b>和<b>“内核模式”</b>。根据处理器上运行的代码的类型，处理器在两个模式之间切换。应用程序在用户模式下运行，核心操作系统组件在内核模式下运行。多个驱动程序在内核模式下运行时，某些驱动程序可能在用户模式下运行。</p>
+<p>当启动用户模式的应用程序时，Windows 会为该应用程序创建“进程”。进程为应用程序提供专用的“虚拟地址空间”和专用的“句柄表格”。由于应用程序的虚拟地址空间为专用空间，一个应用程序无法更改属于其他应用程序的数据。每个应用程序都孤立运行，如果一个应用程序损坏，则损坏会限制到该应用程序。其他应用程序和操作系统不会受该损坏的影响。</p>
+<p>用户模式应用程序的虚拟地址空间除了为专用空间以外，还会受到限制。在用户模式下运行的处理器无法访问为该操作系统保留的虚拟地址。限制用户模式应用程序的虚拟地址空间可防止应用程序更改并且可能损坏关键的操作系统数据。</p>
+<p>在内核模式下运行的所有代码都共享单个虚拟地址空间。这表示内核模式驱动程序未从其他驱动程序和操作系统自身独立开来。如果内核模式驱动程序意外写入错误的虚拟地址，则属于操作系统或其他驱动程序的数据可能会受到损坏。如果内核模式驱动程序损坏，则整个操作系统会损坏。</p>
+<h3 id="9-3-驱动程序类型"><a href="#9-3-驱动程序类型" class="headerlink" title="9.3. 驱动程序类型"></a>9.3. 驱动程序类型</h3><p><i>——摘于博文：<a target="_blank" rel="noopener" href="http://lib.csdn.net/article/dotnet/41373">http://lib.csdn.net/article/dotnet/41373</a></i></p>
+<p>WDF提供了两个框架：</p>
+<p><b>① 内核模式驱动程序KMDF（Kernel-Mode DriverFramework）：</b></p>
+<p>这类驱动程序作为内核模式操作系统组件的一部分执行，它们管理I/O、即插即用、内存、进程和线程、安全等。内核模式驱动程序通常为分层结构。<font color="red">KMDF是Windows系统底层驱动，文件名为：*.SYS</font>。关于KMDF更多的内容，可参阅 MSDN中“Getting Started with Kernel-ModeDriver Framework ”。</p>
+<p><b>② 用户模式驱动程序 UMDF（User-Mode DriverFramework）：</b></p>
+<p>这类驱动程序通常提供 Win32 应用程序与内核模式驱动程序或其他操作系统组件之间的接口。用户模式驱动程序支持基于协议或基于串行总线（如摄像机和便携音乐播放器）的设备。<font color="red">UMDF是用户层驱动，文件名为：*.DLL</font>。关于KMDF更多的内容，可参阅 MSDN中“Introduction to UMDF”。</p>
+<p>无论内核模式的驱动程序或者用户模式的驱动程序，都使用同一环境进行构建，这一环境称为WDK；都采用同一套对象模型构建，采用同一个基础承载，这个基础就是WDF。由于WDF驱动模型提供了面向对象和事件驱动的驱动程序开发框架，大大降低了开发难度。使得像WinDriver、DriverStudio之类的第三方工具也随之退出历史舞台。更重要的，也是微软反复炫耀的是封装了驱动程序中的某些共同行为：例如即插即用和电源管理就属于这种共同行为。因为大多数驱动程序中都需要处理即插即用和电源管理问题（据说这大概要上千行的代码，况且没有相当水平还不一定能处理好）。为了一劳永逸，WDF干脆将即插即用和电源管理封装了进了对象之内，成了对象的缺省行为。</p>
+<p>WDF将驱动程序与操作系统内核之间进行了分离，驱动程序与操作系统交互工作交给框架内封装的方法（函数）完成，这样驱动开发者只需专注处理硬件的行为即可。这不仅避免了顾此失彼两面不周的弊端，也由于双方的分离，对操作系统内的某些改动，硬件制造商配套驱动程序的开发都有莫大的好处。</p>
+<h3 id="9-4-驱动的签名与认证"><a href="#9-4-驱动的签名与认证" class="headerlink" title="9.4. 驱动的签名与认证"></a>9.4. 驱动的签名与认证</h3><p>从Win Vista/7 x64 系统开始，微软就要求用户必须使用经过数字签署过的驱动。换言之，没有经过数字签名的驱动是不允许安装到x64系统的。</p>
+<p>默认情况下，新编译的驱动程序都是没有数字签署的，若要对其进行数字签署，又可以分为两种形式：</p>
+<p>① <b>自签名</b>：包括从正规渠道付费获得的各种EV签名（如wosign、verisigned等），或由开发者本人创建发布的签名（如用64Signer签名，具体信任策略要看本地策略）</p>
+<p>② <b>WHQL认证</b>：只能通过微软官方对驱动进行测试并通过后获得的认证（认证过程极其严格、周期长、费用高，不适合个人开发者），凡是通过WHQL认证的产品均会被授予“Designed for Windows”标识。此类别驱动最大的特点是稳定性高，和微软操作系统的兼容性好（几乎100%兼容）。</p>
+<p>特别需要注意的是：<b>自签名和WHQL认证不是同一个东西</b>。</p>
+<p>自签名只能证明该驱动是来自可靠的发布者，并且内容未被改变（受信任的合法证书也包含在这个范围）；WHQL认证则是说明微软认可这个驱动。</p>
+<p>换而言之，即使驱动程序有合法的签名，但没有通过WHQL认证，也是无法被加载的，因为自Win Vista/7 x64 以后的操作系统在加载驱动时所校验的是WHQL认证，不是自签名。</p>
+<p><em>【表 2 驱动程序在x64系统的各模式下的可装载情况】</em></p>
+<table>
+<thead>
+<tr>
+<th align="center">-</th>
+<th align="center">-</th>
+<th align="center"><font color="blue">x64驱动的数字签署方式</font></th>
+<th align="center">-</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><font color="blue"><b>系统模式（x64）</b></font></td>
+<td align="center"><b>无数字签署</b></td>
+<td align="center"><b>自签名</b></td>
+<td align="center"><b>WHQL认证</b></td>
+</tr>
+<tr>
+<td align="center"><b>正常模式（默认）</b></td>
+<td align="center"><i>不能装载</i></td>
+<td align="center"><i>不能装载</i></td>
+<td align="center"><i><font color="red">可以装载</font></i></td>
+</tr>
+<tr>
+<td align="center"><b>禁用驱动程序签名<br>强制检测模式</b></td>
+<td align="center"><i>不能装载<br>（旧版本系统可以）</i></td>
+<td align="center"><i>不能装载<br>（旧版本系统可以）</i></td>
+<td align="center"><i><font color="red">可以装载</font></i></td>
+</tr>
+<tr>
+<td align="center"><b>TestSigning<br>测试模式</b></td>
+<td align="center"><i>不能装载</i></td>
+<td align="center"><i><font color="red">可以装载</font></i></td>
+<td align="center"><i><font color="red">可以装载</font></i></td>
+</tr>
+</tbody></table>
+<br>
+
+<p><strong>注：</strong></p>
+<ul>
+<li>① 32位系统不检查WHQL，只会给出警告。</li>
+<li>② 禁用驱动程序签名强制检测模式：<br>　　　　临时方式（重启后失效）：【开机按F8】 –&gt; 【禁用驱动程序签名强制】<br>　　　　永久方式（重启后有效）：以管理员身份在DOS控制台输入命令【bcdedit -set loadoptions DDISABLE_INTEGRITY_CHECKS】</li>
+<li>③  TestSigning测试模式：以管理员身份在DOS控制台输入命令【bcdedit /set testsigning on】</li>
+<li>④ <font color="red">较旧版本的系统可以只用方式 ② 实现驱动装载，但现在已经失效了，目前只能通过方式 ③ 实现</font>。 然而某些程序（如游戏）会检测系统是否处于测试模式，否则不予运行，避免被非法驱动（如外挂）Hook。  </li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/qu-dong-kai-fa-ru-men-1/30.jpg" alt="（F8）禁用驱动程序签名强制"></p>
+<h2 id="10-资源下载"><a href="#10-资源下载" class="headerlink" title="10. 资源下载"></a>10. 资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10021418">本文全文下载</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/re/qu-dong-kai-fa-ru-men-1/">https://exp-blog.com/re/qu-dong-kai-fa-ru-men-1/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/re/qu-dong-kai-fa-ru-men-1/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fre%2Fqu-dong-kai-fa-ru-men-1%2F&amp;body=%E9%A9%B1%E5%8A%A8%E5%BC%80%E5%8F%91%E5%85%A5%E9%97%A8%20%E2%80%93%20%E4%B9%8B%E4%B8%80%EF%BC%9AWin7%20SP1%20x64%20%E9%A9%B1%E5%8A%A8%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fre%2Fqu-dong-kai-fa-ru-men-1%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fre%2Fqu-dong-kai-fa-ru-men-1%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A6%82%E8%BF%B0"><span class="toc-text">1.  概述</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%89%8D%E8%A8%80"><span class="toc-text">1.1. 前言</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%90%8D%E8%AF%8D%E8%A7%A3%E6%9E%90"><span class="toc-text">1.2. 名词解析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-WDK%E7%AE%80%E5%8F%B2"><span class="toc-text">1.3. WDK简史</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E4%B8%8E%E9%A2%84%E8%A3%85%E7%BB%84%E4%BB%B6"><span class="toc-text">2. 操作系统与预装组件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%9B%B8%E5%85%B3%E5%B7%A5%E5%85%B7%E5%AE%89%E8%A3%85"><span class="toc-text">3. 相关工具安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%AE%89%E8%A3%85%E6%B8%85%E5%8D%95"><span class="toc-text">3.1. 安装清单</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-WDK%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-text">3.2. WDK的安装与配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%A9%B1%E5%8A%A8%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">4. 驱动开发环境配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%8E%AF%E5%A2%831%EF%BC%88%E4%B8%8D%E6%8E%A8%E8%8D%90%EF%BC%89%EF%BC%9AVS2008-DDKWizard"><span class="toc-text">4.1. 环境1（不推荐）：VS2008 + DDKWizard</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-1-1-VS2008%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-text">4.1.1. VS2008的安装与配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-1-2-DDKWizard%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-text">4.1.2. DDKWizard的安装与配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-1-3-WDK%E9%A1%B9%E7%9B%AE%E5%88%9B%E5%BB%BA%E3%80%81%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%8F%91%E5%B8%83"><span class="toc-text">4.1.3. WDK项目创建、配置与发布</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E7%8E%AF%E5%A2%832%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89%EF%BC%9AVS2010-EasySYS"><span class="toc-text">4.2. 环境2（推荐）：VS2010 + EasySYS</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-1-VS2010%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-text">4.2.1. VS2010的安装与配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-2-EasySYS%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-text">4.2.2. EasySYS的安装与配置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-3-WDK%E9%A1%B9%E7%9B%AE%E5%AF%BC%E5%85%A5%E3%80%81%E9%85%8D%E7%BD%AE%E4%B8%8E%E5%8F%91%E5%B8%83"><span class="toc-text">4.2.3. WDK项目导入、配置与发布</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F%E7%AD%BE%E5%90%8D"><span class="toc-text">5. 驱动程序签名</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E8%83%8C%E6%99%AF"><span class="toc-text">5.1. 背景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E8%87%AA%E7%AD%BE%E5%90%8D%E5%B7%A5%E5%85%B7-64Signer%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E4%BD%BF%E7%94%A8"><span class="toc-text">5.2. 自签名工具 - 64Signer的安装与使用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F%E7%9A%84%E5%8A%A0%E8%BD%BD%E4%B8%8E%E8%B0%83%E8%AF%95"><span class="toc-text">6. 驱动程序的加载与调试</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%9C%A8%E8%99%9A%E6%8B%9F%E6%9C%BA%E6%90%AD%E5%BB%BA%E6%B5%8B%E8%AF%95%E7%8E%AF%E5%A2%83"><span class="toc-text">6.1. 在虚拟机搭建测试环境</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E9%A9%B1%E5%8A%A8%E5%8A%A0%E8%BD%BD"><span class="toc-text">6.2. 驱动加载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-%E9%A9%B1%E5%8A%A8%E8%B0%83%E8%AF%95"><span class="toc-text">6.3. 驱动调试</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-1-DebugView%E8%B0%83%E8%AF%95"><span class="toc-text">6.3.1. DebugView调试</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#6-3-2-VMWare-WinDbg%E5%8F%8C%E6%9C%BA%E8%B0%83%E8%AF%95"><span class="toc-text">6.3.2. VMWare + WinDbg双机调试</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E9%99%84%E5%BD%951%EF%BC%9A%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E5%B8%B8%E8%A7%81%E5%BC%82%E5%B8%B8%E8%A7%A3%E5%86%B3%E6%96%B9%E6%A1%88"><span class="toc-text">7. 附录1：环境搭建常见异常解决方案</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-VS2008-VS2010%E5%AE%89%E8%A3%85%E5%A4%B1%E8%B4%A5"><span class="toc-text">7.1. VS2008 &#x2F; VS2010安装失败</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#7-1-1-VS2008-%E5%AE%89%E8%A3%85%E8%BF%87%E7%A8%8B%E6%8A%A5%E9%94%99%EF%BC%9AISetupComponent-Pre-Post-Install-failed-in-ISetupManager-InternalInstallManager-with-HRESULT-2147023293"><span class="toc-text">7.1.1. VS2008 安装过程报错：ISetupComponent::Pre&#x2F;Post&#x2F;Install() failed in ISetupManager::InternalInstallManager() with HRESULT -2147023293</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-1-2-VS2008-%E5%AE%89%E8%A3%85%E8%BF%87%E7%A8%8B%E6%8A%A5%E9%94%99%EF%BC%9AX64-%E8%BF%9C%E7%A8%8B%E8%B0%83%E8%AF%95%E5%99%A8%E6%9C%AA%E6%88%90%E5%8A%9F%E5%AE%89%E8%A3%85"><span class="toc-text">7.1.2. VS2008 安装过程报错：X64 远程调试器未成功安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#7-1-3-VS2010-%E5%AE%89%E8%A3%85%E8%BF%87%E7%A8%8B%E6%8A%A5%E9%94%99%EF%BC%9AError-Installation-failed-for-component-Microsoft-Visual-Studio-2010-64bit-Prerequisites-x64-MSI-returned-error-code-1603"><span class="toc-text">7.1.3. VS2010 安装过程报错：Error: Installation failed for component Microsoft Visual Studio 2010 64bit Prerequisites (x64). MSI returned error code 1603</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-Error-1275-%E6%AD%A4%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F%E8%A2%AB%E9%98%BB%E6%AD%A2%E5%8A%A0%E8%BD%BD"><span class="toc-text">7.2. [Error 1275] - 此驱动程序被阻止加载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-Error-577-Windows%E6%97%A0%E6%B3%95%E9%AA%8C%E8%AF%81%E6%AD%A4%E6%96%87%E4%BB%B6%E7%9A%84%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D-%E6%9F%90%E4%BA%9B%E8%BD%AF%E4%BB%B6%E6%88%96%E7%A1%AC%E4%BB%B6%E6%9C%80%E8%BF%91%E6%9C%89%E6%89%80%E6%9B%B4%E6%94%B9%EF%BC%8C%E5%8F%AF%E8%83%BD%E5%AE%89%E8%A3%85%E4%BA%86%E7%AD%BE%E5%90%8D%E9%94%99%E8%AF%AF%E6%88%96%E6%8D%9F%E6%AF%81%E7%9A%84%E6%96%87%E4%BB%B6%EF%BC%8C%E6%88%96%E8%80%85%E5%AE%89%E8%A3%85%E7%9A%84%E6%96%87%E4%BB%B6%E5%8F%AF%E8%83%BD%E6%98%AF%E6%9D%A5%E8%B7%AF%E4%B8%8D%E6%98%8E"><span class="toc-text">7.3. [Error 577] - Windows无法验证此文件的数字签名 某些软件或硬件最近有所更改，可能安装了签名错误或损毁的文件，或者安装的文件可能是来路不明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E9%99%84%E5%BD%952%EF%BC%9ADDKWizard-ddkbuild%E8%84%9A%E6%9C%AC%E5%8F%82%E6%95%B0%E8%A7%A3%E6%9E%90"><span class="toc-text">8. 附录2：DDKWizard - ddkbuild脚本参数解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E9%99%84%E5%BD%953%EF%BC%9A%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E7%A7%91%E6%99%AE"><span class="toc-text">9.  附录3：相关知识科普</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-Windows%E7%A8%8B%E5%BA%8F%E7%9A%84%E8%BF%90%E8%A1%8C%E5%B1%82%E7%BA%A7"><span class="toc-text">9.1. Windows程序的运行层级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E9%A9%B1%E5%8A%A8%E6%A8%A1%E5%BC%8F"><span class="toc-text">9.2. 驱动模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F%E7%B1%BB%E5%9E%8B"><span class="toc-text">9.3. 驱动程序类型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-4-%E9%A9%B1%E5%8A%A8%E7%9A%84%E7%AD%BE%E5%90%8D%E4%B8%8E%E8%AE%A4%E8%AF%81"><span class="toc-text">9.4. 驱动的签名与认证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">10. 资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,664 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「Gym 课程笔记 00」如何教 AI 玩游戏 ？（引子） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「Gym 课程笔记 00」如何教 AI 玩游戏 ？（引子）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「Gym 课程笔记 00」如何教 AI 玩游戏 ？（引子）</h1>
+    <p class="meta">EXP · 2023-12-02</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>我最早接触 AI 的时间可以追溯到 2017 年，那会我正在用 TensorFlow 为爬虫训练验证码识别模型。</p>
+<p>可惜那个时候没有系统去学训练模型的基础理论，一度停滞，直到最近几年开始研究<strong>应用 AI</strong> ：</p>
+<ul>
+<li>2021 年，OpenPose，《<a href="https://exp-blog.com/ai/shi-jue-ai-fu-zhu-de-yuan-li-he-fan-zhi/">视觉 AI 游戏辅助</a>》</li>
+<li>2022 年，Mediapipe，《<a href="https://exp-blog.com/ai/ai-quan-zi-dong-kao-qin-yuan-li-yu-shi-xian/">AI 人脸识别</a>》</li>
+<li>2023 年，Stable-Diffusion，《<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">SD 绘画</a>》</li>
+</ul>
+<p>但随着我研究<strong>应用 AI</strong> 越深、我就越发现问题：</p>
+<p>我的学习成功都是基于别人训练得到的模型基础之上的，充其量就是在基础模型上面、做迁移学习训练进行微调。</p>
+<p>但是如今 AI 爆发式增长，很多资本转投 AI 产品，一天涌现一批，我不可能学得完的。</p>
+<p>唯有掌握基本的原理，才能以不变应万变。所以我决心要转向<strong>理论 AI</strong> 的研究。</p>
+<p>但是我非 AI 专业出身，如何去学、怎么系统地学，成为我当下的第一个门槛。</p>
+<h2 id="0x10-契机"><a href="#0x10-契机" class="headerlink" title="0x10 契机"></a>0x10 契机</h2><p>早在 18 年训练验证码的时候，我就知道学习理论 AI 是一个很枯燥的事情 —— 因为结果是不可预知的，每次训练都只能等待漫长的时间后才可以看到结果。</p>
+<p>学习一件新事物，兴趣和 ChatGPT 总是最好的老师。但学习理论 AI 的路上，我还需要一个契机 —— 一个让等待不再枯燥的契机。</p>
+<p>直到某一天，我看到了有人开始训练 AI 玩游戏 …</p>
+<h3 id="0x11-AI-贪吃蛇"><a href="#0x11-AI-贪吃蛇" class="headerlink" title="0x11 AI 贪吃蛇"></a>0x11 AI 贪吃蛇</h3><p>贪吃蛇应该是大部分人都玩过的一款益智游戏，但是玩贪吃蛇可以把整个屏幕填满通关，又有多少人试过？</p>
+<p>去年 B 站有位大佬分享了用 AutoGPT 通过贪吃蛇的训练代码：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1Bt42137Uk" width="100%" height="460" title="AI 贪吃蛇" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/VFt3bMKKPTA" width="100%" height="460" title="AI 贪吃蛇" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+<blockquote>
+<p>来源：【<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1ag4y1F7x4">视频</a>】【<a target="_blank" rel="noopener" href="https://github.com/linyiLYi/snake-ai">代码</a>】</p>
+</blockquote>
+<p>我当时第一次看到这个视频，给我的感觉就是惊艳，简直打开了新世界的大门。</p>
+<p>但不久之后，我又看到了另一个更震撼的视频 …</p>
+<h3 id="0x12-AI-Pokemon"><a href="#0x12-AI-Pokemon" class="headerlink" title="0x12 AI Pokemon"></a>0x12 AI Pokemon</h3><p>口袋妖怪相信是很多 90 后难忘的童年回忆，但你可曾想过、竟然有一天 AI 也沉迷玩口袋妖怪，还把里面隐藏的随机事件拿捏的死死的 …</p>
+<p>Youtube 上有位大佬分享了 Pokemon 的训练代码，还从 AI 的各种奇怪行为聊到了人生意义：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1uq421P7MN" width="100%" height="460" title="AI Pokemon" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/gN2lndQgzZ4" width="100%" height="460" title="AI Pokemon" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+
+<blockquote>
+<p>来源：【<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=DcYLT37ImBY">视频</a>】【<a target="_blank" rel="noopener" href="https://github.com/PWhiddy/PokemonRedExperiments">代码</a>】</p>
+</blockquote>
+<h2 id="0x30-怎么教-AI-玩游戏-？"><a href="#0x30-怎么教-AI-玩游戏-？" class="headerlink" title="0x30 怎么教 AI 玩游戏 ？"></a>0x30 怎么教 AI 玩游戏 ？</h2><p>类似的案例还有好多，它们都证明了教 AI 玩游戏是可行的。</p>
+<p>但是如何去教呢？</p>
+<p>通过查看这些案例的训练代码，它们都不约而同地指向了 OpenAI 的一个强化学习系列教程： <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/">Gym</a> （新版已更名为 Gymnasium）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/01.jpg"></p>
+<p>我发现，Gym 的课程提供了一堆小游戏的预设环境，训练的时候无需关心游戏的开发和交互接口。</p>
+<p>这些小游戏由浅入深地从简单控制、到复杂任务进行设计，我们如果按顺序全部把每个小游戏用强化学习训练出模型，就能基本掌握一些常用的理论知识了，所谓寓教于乐也不外如此。</p>
+<p>本篇只是抛砖引玉，系列的后续将会尽可能地记录我在学习 Gym 的过程中遇到一切事情，如果你和我一样也是初学者，希望能给到你一些参考价值。</p>
+<h2 id="0x40-附：训练课程大纲"><a href="#0x40-附：训练课程大纲" class="headerlink" title="0x40 附：训练课程大纲"></a>0x40 附：训练课程大纲</h2><p>从 <a target="_blank" rel="noopener" href="https://gymnasium.farama.org/">Gym</a> 官网左侧的导航栏中，可以看到在 <code>ENVIRONMENTS</code> 下面已经分门别类地列出了所有强化学习课程，往后的笔记会围绕这些问题一个个解决：</p>
+<table>
+<thead>
+<tr>
+<th align="center">类型</th>
+<th align="center">问题</th>
+<th align="center">描述</th>
+<th align="center">演示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Classic Control</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/acrobot/">Acrobot</a></td>
+<td align="center">杂技机器人</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Acrobot.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Classic Control</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/cart_pole/">Cart Pole</a></td>
+<td align="center">车杆</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/CartPole.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Classic Control</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car_continuous/">Mountain Car Continuous</a></td>
+<td align="center">山地车（连续版本）</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/MountainCarContinuous.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Classic Control</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/mountain_car/">Mountain Car</a></td>
+<td align="center">山地车（离散版本）</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Acrobot.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Classic Control</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/classic_control/pendulum/">Pendulum</a></td>
+<td align="center">摆</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Pendulum.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Box2D</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/box2d/bipedal_walker/">Bipedal Walker</a></td>
+<td align="center">双足步行器</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/BipedalWalker.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Box2D</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/box2d/car_racing/">Car Racing</a></td>
+<td align="center">赛车</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/CarRacing.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Box2D</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/box2d/lunar_lander/">Lunar Lander</a></td>
+<td align="center">月球着陆器</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/LunarLander.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Toy Text</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/toy_text/blackjack/">Blackjack</a></td>
+<td align="center">二十一点</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Blackjack.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Toy Text</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/toy_text/taxi/">Taxi</a></td>
+<td align="center">出租车</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Taxi.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Toy Text</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/toy_text/cliff_walking/">Cliff Walking</a></td>
+<td align="center">悬崖行走</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/CliffWalking.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Toy Text</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/toy_text/frozen_lake/">Frozen Lake</a></td>
+<td align="center">冰湖</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/FrozenLake.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/ant/">Ant</a></td>
+<td align="center">蚂蚁</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Ant.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/half_cheetah/">Half Cheetah</a></td>
+<td align="center">半猎豹</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/HalfCheetah.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/hopper/">Hoppernt</a></td>
+<td align="center">漏斗</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Hopper.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/humanoid/">Humanoid</a></td>
+<td align="center">人偶</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Humanoid.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/humanoid_standup/">Humanoid Standup</a></td>
+<td align="center">站立人偶</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/HumanoidStandup.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/inverted_double_pendulum/">Inverted Double Pendulum</a></td>
+<td align="center">倒立双摆</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/InvertedDoublePendulum.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/inverted_pendulum/">Inverted Pendulum</a></td>
+<td align="center">倒立摆</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/InvertedPendulum.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/pusher/">Pusher</a></td>
+<td align="center">推杆</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Pusher.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/reacher/">Reacher</a></td>
+<td align="center">触手</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Reacher.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/swimmer/">Swimmer</a></td>
+<td align="center">游泳者</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Swimmer.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">MuJoCo</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/mujoco/walker2d/">Walker2D</a></td>
+<td align="center">2D 步行者</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Walker2D.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Atari</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/atari/adventure/">Adventure</a></td>
+<td align="center">Atari 2600 游戏集合之一<br>（需要安装 ROM）</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Adventure.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+<tr>
+<td align="center">Atari</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+</tr>
+<tr>
+<td align="center">Atari</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://gymnasium.farama.org/environments/atari/zaxxon/">Zaxxon</a></td>
+<td align="center">Atari 2600 游戏集合之一<br>（需要安装 ROM）</td>
+<td align="center"><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/Zaxxon.gif" class="img-shadow img-margin" width="100px"></td>
+</tr>
+</tbody></table>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/">https://exp-blog.com/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/gym-bi-ji-00-ru-he-jiao-ai-wan-you-xi/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fgym-bi-ji-00-ru-he-jiao-ai-wan-you-xi%2F&amp;body=%E3%80%8CGym%20%E8%AF%BE%E7%A8%8B%E7%AC%94%E8%AE%B0%2000%E3%80%8D%E5%A6%82%E4%BD%95%E6%95%99%20AI%20%E7%8E%A9%E6%B8%B8%E6%88%8F%20%EF%BC%9F%EF%BC%88%E5%BC%95%E5%AD%90%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fgym-bi-ji-00-ru-he-jiao-ai-wan-you-xi%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fgym-bi-ji-00-ru-he-jiao-ai-wan-you-xi%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%A5%91%E6%9C%BA"><span class="toc-text">0x10 契机</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-AI-%E8%B4%AA%E5%90%83%E8%9B%87"><span class="toc-text">0x11 AI 贪吃蛇</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-AI-Pokemon"><span class="toc-text">0x12 AI Pokemon</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E6%80%8E%E4%B9%88%E6%95%99-AI-%E7%8E%A9%E6%B8%B8%E6%88%8F-%EF%BC%9F"><span class="toc-text">0x30 怎么教 AI 玩游戏 ？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E9%99%84%EF%BC%9A%E8%AE%AD%E7%BB%83%E8%AF%BE%E7%A8%8B%E5%A4%A7%E7%BA%B2"><span class="toc-text">0x40 附：训练课程大纲</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

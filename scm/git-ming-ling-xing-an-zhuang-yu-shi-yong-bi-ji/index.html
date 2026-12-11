@@ -1,0 +1,601 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Git 命令行安装与使用笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Git 命令行安装与使用笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+      
+    </div>
+    <h1>Git 命令行安装与使用笔记</h1>
+    <p class="meta">EXP · 2018-07-24</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-安装环境"><a href="#1-安装环境" class="headerlink" title="1. 安装环境"></a>1. 安装环境</h2><ul>
+<li>操作系统：Centos 7 （纯命令行环境）</li>
+<li>Git服务器：Github</li>
+<li>安装的Git命令行版本：1.8.3.1</li>
+</ul>
+<h2 id="2-Git下载"><a href="#2-Git下载" class="headerlink" title="2. Git下载"></a>2. Git下载</h2><p>首先需要安装 git 的依赖包：</p>
+<blockquote>
+<p>yum install curl curl-devel zlib-devel openssl-devel perl cpio expat-devel gettext-devel</p>
+</blockquote>
+<p>切到安装目录：</p>
+<blockquote>
+<p>cd /usr/local</p>
+</blockquote>
+<p>Centos自带的Git版本比较旧，这里直接到官网下载最新版 ：</p>
+<blockquote>
+<p>wget <a target="_blank" rel="noopener" href="http://www.codemonkey.org.uk/projects/git-snapshots/git/git-latest.tar.xz">http://www.codemonkey.org.uk/projects/git-snapshots/git/git-latest.tar.xz</a></p>
+</blockquote>
+<p>注意下载回来的是<font color="red">.xz包</font>（注意不是.gz包，我下载的时候，.gz包是0字节，可能是官方的问题），对其解压：</p>
+<blockquote>
+<p>xz -d git-latest.tar.xz<br>tar -xvf git-latest.tar</p>
+</blockquote>
+<p>解压出来的文件夹是 git-xxxx-xx-xx（xxxx-xx-xx是版本的日期，例如2018-07-23），切到该目录下：</p>
+<blockquote>
+<p>cd git-xxxx-xx-xx</p>
+</blockquote>
+<h2 id="3-Git安装"><a href="#3-Git安装" class="headerlink" title="3. Git安装"></a>3. Git安装</h2><p>生成Git的配置脚本configure：</p>
+<blockquote>
+<p>autoconf</p>
+</blockquote>
+<p>修改安装路径，可随意指定：</p>
+<blockquote>
+<p>./configure –prefix=<font color="red">/usr/local/git</font></p>
+</blockquote>
+<p>注意，若指定的安装路径不存在，则需要先预建目录：</p>
+<blockquote>
+<p>mkdir -p <font color="red">/usr/local/git</font></p>
+</blockquote>
+<p>编译并安装：</p>
+<blockquote>
+<p>make | make install</p>
+</blockquote>
+<p>把Git命令添加到系统环境变量，修改系统环境变量文件：</p>
+<blockquote>
+<p>vi /etc/profile</p>
+</blockquote>
+<p>在文件最后添加以下内容：</p>
+<blockquote>
+<p>GIT_HOME=<font color="red">/usr/local/git</font><br>PATH=$PATH:$GIT_HOME/bin<br>export GIT_HOME PATH</p>
+</blockquote>
+<p>重载系统环境变量使其生效：</p>
+<blockquote>
+<p>source /etc/profile</p>
+</blockquote>
+<p>通过查看git版本号验证是否安装成功：</p>
+<blockquote>
+<p>git –version</p>
+</blockquote>
+<p>**<font color="red">至此Git命令行安装完成</font>**。</p>
+<blockquote>
+<p><strong><em>注：</em></strong><br>○ 若安装时不通过 ./configure –prefix=xxx 命令指定安装路径，那么Git的可执行文件默认放在/usr /local/bin，库文件默认放在/usr/local/lib，配置文件默认放在/usr/local/etc，其它的资源文件放在/usr /local/share<br>○ 那么当需要卸载Git时，要么在原来的make目录下执行make uninstall（前提是make文件指定过uninstall），要么在上述目录中把相关的文件一个个手工删掉。<br>○ 但若指定了安装路径，则只需直接删掉该路径文件夹即可。</p>
+</blockquote>
+<h2 id="4-连接Github"><a href="#4-连接Github" class="headerlink" title="4. 连接Github"></a>4. 连接Github</h2><p>配置Github的账号和邮箱：</p>
+<blockquote>
+<p>git config –global user.name "<font color="red">你的Github账号</font>"<br>git config –global user.email "<font color="red">你的Github邮箱</font>"</p>
+</blockquote>
+<p>生成该GitHub账号的SSH Keys（<font color="red">本质是RSA公私钥</font>）：</p>
+<blockquote>
+<p>ssh-keygen -t rsa -C "你的Github邮箱"</p>
+</blockquote>
+<p>运行该命令后，系统会确认一些问题，什么都不用输入，<font color="red">保持默认，连续三次回车即可</font>。</p>
+<p>期间系统会提示所生成的RSA公私钥保存位置（一般在<font color="red"><code>~/.ssh</code>目录</font>）：</p>
+<ul>
+<li>私钥文件位置：<code>~/.ssh/id_rsa</code></li>
+<li>公钥文件位置：<code>~/.ssh/id_rsa.pub</code></li>
+</ul>
+<p>私钥不要动，只需把公钥设置到Github上就可以实现连接了。</p>
+<p>先查看公钥文件内容：</p>
+<blockquote>
+<p><code>cat ~/.ssh/id_rsa.pub</code></p>
+</blockquote>
+<p>然后在浏览器登陆你的Github：</p>
+<blockquote>
+<p>Settings =&gt; SSH and GPG Keys =&gt; New SSH key</p>
+</blockquote>
+<p>把公钥内容复制进去并保存即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/01.jpg"></p>
+<blockquote>
+<p><strong><em>注：</em></strong><br>以后在这台Centos机器连接到Github时，就是使用这对RSA公私密钥，而不用通过Github密码，所以需要保管好这对密钥。</p>
+</blockquote>
+<p>回到Centos，输入以下命令尝试连接到Github：</p>
+<blockquote>
+<p>ssh -T <a href="mailto:git@github.com">git@github.com</a></p>
+</blockquote>
+<p>此时会提示以下内容，<font color="red">输入yes</font>即可：</p>
+<blockquote>
+<p>The authenticity of host ‘github.com (xxx.xxx.xxx.xxx)’ can’t be established.<br>RSA key fingerprint is xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.xx.<br>Are you sure you want to continue connecting (yes/no)? <font color="red">yes</font></p>
+</blockquote>
+<p>最终提示以下内容则表示连接成功：</p>
+<blockquote>
+<p>Warning: Permanently added ‘github.com, xxx.xxx.xxx.xxx’ (RSA) to the list of known hosts.<br>Hi smartwen! You’ve successfully authenticated, but GitHub does not provide shell access.</p>
+</blockquote>
+<p>此时随便指定一个目录并切换进去，如：</p>
+<blockquote>
+<p>cd /tmp/</p>
+</blockquote>
+<p>把该目录初始化为Git的代码仓库：</p>
+<blockquote>
+<p>git init</p>
+</blockquote>
+<p>然后就可以同步Github上的项目代码（和它的整个代码历史）到本地了：</p>
+<blockquote>
+<p>git clone <font color="red">项目仓库URL</font></p>
+</blockquote>
+<h2 id="5-Git命令手册"><a href="#5-Git命令手册" class="headerlink" title="5. Git命令手册"></a>5. Git命令手册</h2><p>由于Centos下并不支持图形化界面（我用的是云服务器，纯命令行），因此需要熟悉Git的命令进行代码版本维护。</p>
+<p>一般来说，日常使用只要记住下图6个命令就可以了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/02.jpg"></p>
+<p>但为了日后使用方便起见，此处整理一下Git的命令清单：</p>
+<h3 id="5-1-专有名词"><a href="#5-1-专有名词" class="headerlink" title="5.1. 专有名词"></a>5.1. 专有名词</h3><ul>
+<li>Workspace：工作区</li>
+<li>Index / Stage：暂存区</li>
+<li>Repository：仓库区（或本地仓库）</li>
+<li>Remote：远程仓库</li>
+</ul>
+<h3 id="5-2-新建代码库"><a href="#5-2-新建代码库" class="headerlink" title="5.2. 新建代码库"></a>5.2. 新建代码库</h3><blockquote>
+<p><font color="red"># 在当前目录新建一个Git代码库</font><br><font color="red">git init</font><br>&nbsp;<br># 新建一个目录，将其初始化为Git代码库<br>git init [project-name]<br>&nbsp;<br><font color="red"># 下载一个项目和它的整个代码历史</font><br><font color="red">git clone [url]</font></p>
+</blockquote>
+<h3 id="5-3-配置"><a href="#5-3-配置" class="headerlink" title="5.3. 配置"></a>5.3. 配置</h3><p>Git的配置文件为.gitconfig，它可以在用户主目录下（全局配置），也可以在项目目录下（项目配置）。</p>
+<blockquote>
+<p># 显示当前的Git配置<br>git config –list<br>&nbsp;<br># 编辑Git配置文件<br>git config -e [–global]<br>&nbsp;<br># 设置提交代码时的用户信息<br>git config [–global] user.name "[name]"<br>git config [–global] user.email "[email address]"</p>
+</blockquote>
+<h3 id="5-4-增加-删除文件"><a href="#5-4-增加-删除文件" class="headerlink" title="5.4. 增加/删除文件"></a>5.4. 增加/删除文件</h3><blockquote>
+<p><font color="red"># 添加指定文件到暂存区</font><br><font color="red">git add [file1] [file2] …</font><br>&nbsp;<br># 添加指定目录到暂存区，包括子目录<br>git add [dir]<br>&nbsp;<br><font color="red"># 添加当前目录的所有文件到暂存区</font><br><font color="red">git add .</font><br>&nbsp;<br># 添加每个变化前，都会要求确认<br># 对于同一个文件的多处变化，可以实现分次提交<br>git add -p<br>&nbsp;<br># 删除工作区文件，并且将这次删除放入暂存区<br>git rm [file1] [file2] …<br>&nbsp;<br># 停止追踪指定文件，但该文件会保留在工作区<br>git rm –cached [file]<br>&nbsp;<br># 改名文件，并且将这个改名放入暂存区<br>git mv [file-original] [file-renamed]</p>
+</blockquote>
+<h3 id="5-5-代码提交"><a href="#5-5-代码提交" class="headerlink" title="5.5. 代码提交"></a>5.5. 代码提交</h3><blockquote>
+<p><font color="red"># 提交暂存区到仓库区</font><br><font color="red">git commit -m [message]</font><br>&nbsp;<br><font color="red"># 提交暂存区的指定文件到仓库区</font><br><font color="red">git commit [file1] [file2] … -m [message]</font><br>&nbsp;<br># 提交工作区自上次commit之后的变化，直接到仓库区<br>git commit -a<br>&nbsp;<br># 提交时显示所有diff信息<br>git commit -v<br>&nbsp;<br># 使用一次新的commit，替代上一次提交<br># 如果代码没有任何新变化，则用来改写上一次commit的提交信息<br>git commit –amend -m [message]<br>&nbsp;<br># 重做上一次commit，并包括指定文件的新变化<br>git commit –amend [file1] [file2] …</p>
+</blockquote>
+<h3 id="5-6-分支"><a href="#5-6-分支" class="headerlink" title="5.6. 分支"></a>5.6. 分支</h3><blockquote>
+<p><font color="red"># 列出所有本地分支</font><br><font color="red">git branch</font><br>&nbsp;<br># 列出所有远程分支<br>git branch -r<br>&nbsp;<br><font color="red"># 列出所有本地分支和远程分支</font><br><font color="red">git branch -a</font><br>&nbsp;<br><font color="red"># 新建一个分支，但依然停留在当前分支</font><br><font color="red">git branch [branch-name]</font><br>&nbsp;<br><font color="red"># 新建一个分支，并切换到该分支</font><br><font color="red">git checkout -b [branch]</font><br>&nbsp;<br># 新建一个分支，指向指定commit<br>git branch [branch] [commit]<br>&nbsp;<br># 新建一个分支，与指定的远程分支建立追踪关系<br>git branch –track [branch] [remote-branch]<br>&nbsp;<br><font color="red"># 切换到指定分支，并更新工作区</font><br><font color="red">git checkout [branch-name]</font><br>&nbsp;<br><font color="red"># 切换到上一个分支</font><br><font color="red">git checkout -</font><br>&nbsp;<br># 建立追踪关系，在现有分支与指定的远程分支之间<br>git branch –set-upstream [branch] [remote-branch]<br>&nbsp;<br># 合并指定分支到当前分支<br>git merge [branch]<br>&nbsp;<br># 选择一个commit，合并进当前分支<br>git cherry-pick [commit]<br>&nbsp;<br><font color="red"># 删除分支</font><br><font color="red">git branch -d [branch-name]</font><br>&nbsp;<br># 删除远程分支<br>git push origin –delete [branch-name]<br>git branch -dr [remote/branch]</p>
+</blockquote>
+<h3 id="5-7-标签"><a href="#5-7-标签" class="headerlink" title="5.7. 标签"></a>5.7. 标签</h3><blockquote>
+<p># 列出所有tag<br>git tag<br>&nbsp;<br># 新建一个tag在当前commit<br>git tag [tag]<br>&nbsp;<br># 新建一个tag在指定commit<br>git tag [tag] [commit]<br>&nbsp;<br># 删除本地tag<br>git tag -d [tag]<br>&nbsp;<br># 删除远程tag<br>git push origin :refs/tags/[tagName]<br>&nbsp;<br># 查看tag信息<br>git show [tag]<br>&nbsp;<br># 提交指定tag<br>git push [remote] [tag]<br>&nbsp;<br># 提交所有tag<br>git push [remote] –tags<br>&nbsp;<br># 新建一个分支，指向某个tag<br>git checkout -b [branch] [tag]</p>
+</blockquote>
+<h3 id="5-8-查看信息"><a href="#5-8-查看信息" class="headerlink" title="5.8. 查看信息"></a>5.8. 查看信息</h3><blockquote>
+<p><font color="red"># 显示有变更的文件</font><br><font color="red">git status</font><br>&nbsp;<br><font color="red"># 显示当前分支的版本历史</font><br><font color="red">git log</font><br>&nbsp;<br># 显示commit历史，以及每次commit发生变更的文件<br>git log –stat<br>&nbsp;<br># 搜索提交历史，根据关键词<br>git log -S [keyword]<br>&nbsp;<br># 显示某个commit之后的所有变动，每个commit占据一行<br>git log [tag] HEAD –pretty=format:%s<br>&nbsp;<br># 显示某个commit之后的所有变动，其”提交说明”必须符合搜索条件<br>git log [tag] HEAD –grep feature<br>&nbsp;<br># 显示某个文件的版本历史，包括文件改名<br>git log –follow [file]<br>git whatchanged [file]<br>&nbsp;<br># 显示指定文件相关的每一次diff<br>git log -p [file]<br>&nbsp;<br># 显示过去5次提交<br>git log -5 –pretty –oneline<br>&nbsp;<br># 显示所有提交过的用户，按提交次数排序<br>git shortlog -sn<br>&nbsp;<br># 显示指定文件是什么人在什么时间修改过<br>git blame [file]<br>&nbsp;<br><font color="red"># 显示暂存区和工作区的代码差异</font><br><font color="red">git diff</font><br>&nbsp;<br># 显示暂存区和上一个commit的差异<br>git diff –cached [file]<br>&nbsp;<br># 显示工作区与当前分支最新commit之间的差异<br>git diff HEAD<br>&nbsp;<br># 显示两次提交之间的差异<br>git diff [first-branch]…[second-branch]<br>&nbsp;<br># 显示今天你写了多少行代码<br>git diff –shortstat “@{0 day ago}”<br>&nbsp;<br><font color="red"># 显示某次提交的元数据和内容变化</font><br><font color="red">git show [commit]</font><br>&nbsp;<br># 显示某次提交发生变化的文件<br>git show –name-only [commit]<br>&nbsp;<br># 显示某次提交时，某个文件的内容<br>git show [commit]:[filename]<br>&nbsp;<br># 显示当前分支的最近几次提交<br>git reflog<br>&nbsp;<br><font color="red"># 从本地master拉取代码更新当前分支：branch 一般为master</font><br><font color="red">git rebase [branch]</font></p>
+</blockquote>
+<h3 id="5-9-远程同步"><a href="#5-9-远程同步" class="headerlink" title="5.9. 远程同步"></a>5.9. 远程同步</h3><blockquote>
+<p># 下载远程仓库的所有变动<br>git fetch [remote]<br>&nbsp;<br># 显示所有远程仓库<br>git remote -v<br>&nbsp;<br># 显示某个远程仓库的信息<br>git remote show [remote]<br>&nbsp;<br># 增加一个新的远程仓库，并命名<br>git remote add [shortname] [url]<br>&nbsp;<br><font color="red"># 取回远程仓库的变化，并与本地分支合并</font><br><font color="red">git pull [remote] [branch]</font><br>&nbsp;<br><font color="red"># 上传本地指定分支到远程仓库</font><br><font color="red">git push [remote] [branch]</font><br>&nbsp;<br># 强行推送当前分支到远程仓库，即使有冲突<br>git push [remote] –force<br>&nbsp;<br># 推送所有分支到远程仓库<br>git push [remote] –all</p>
+</blockquote>
+<h3 id="5-10-撤销"><a href="#5-10-撤销" class="headerlink" title="5.10. 撤销"></a>5.10. 撤销</h3><blockquote>
+<p># 恢复暂存区的指定文件到工作区<br>git checkout [file]<br>&nbsp;<br># 恢复某个commit的指定文件到暂存区和工作区<br>git checkout [commit] [file]<br>&nbsp;<br># 恢复暂存区的所有文件到工作区<br>git checkout .<br>&nbsp;<br># 重置暂存区的指定文件，与上一次commit保持一致，但工作区不变<br>git reset [file]<br>&nbsp;<br><font color="red"># 重置暂存区与工作区，与上一次commit保持一致</font><br><font color="red">git reset –hard</font><br>&nbsp;<br># 重置当前分支的指针为指定commit，同时重置暂存区，但工作区不变<br>git reset [commit]<br>&nbsp;<br># 重置当前分支的HEAD为指定commit，同时重置暂存区和工作区，与指定commit一致<br>git reset –hard [commit]<br>&nbsp;<br># 重置当前HEAD为指定commit，但保持暂存区和工作区不变<br>git reset –keep [commit]<br>&nbsp;<br># 新建一个commit，用来撤销指定commit<br># 后者的所有变化都将被前者抵消，并且应用到当前分支<br>git revert [commit]<br>&nbsp;<br><font color="red"># 暂时将未提交的变化移除，稍后再移入</font><br><font color="red">git stash</font><br><font color="red">git stash pop</font></p>
+</blockquote>
+<h3 id="5-11-其他"><a href="#5-11-其他" class="headerlink" title="5.11. 其他"></a>5.11. 其他</h3><blockquote>
+<p># 生成一个可供发布的压缩包<br>git archive</p>
+</blockquote>
+<h2 id="6-示例：工作中使用Git的一般流程"><a href="#6-示例：工作中使用Git的一般流程" class="headerlink" title="6. 示例：工作中使用Git的一般流程"></a>6. 示例：工作中使用Git的一般流程</h2><p>（1）下载远程代码仓库并创建分支：<br>　　　　git clone [远程代码仓库]<br>　　　　git branch [本地分支名称] <font color="#00a67c"><em>（创建本地分支）</em></font><br>　　　　git branch <font color="#00a67c"><em>（查看本地所有分支）</em></font><br>　　　　git checkout [本地分支名称] <font color="#00a67c"><em>（切换到本地分支）</em></font></p>
+<p>（2） 写代码…….</p>
+<p>（3） 确认变更并提交：<br>　　　　git status <font color="#00a67c"><em>（查看文件改变记录）</em></font><br>　　　　git diff <font color="#00a67c"><em>（查看代码级改变）</em></font><br>　　　　git add <font color="#00a67c"><em>（确认改变）</em></font><br>　　　　git commit -m 提交注释 <font color="#00a67c"><em>（提交到当前分支的本地工作区）</em></font><br>　　　　git push [远程分支：origin] [本地分支的名称] <font color="#00a67c"><em>（上传本地分支到远程仓库）</em></font></p>
+<p>（4） 去Git管理网站（如Github）创建Merge Request</p>
+<p>（5） 等待管理员（有选择地）合并所有人的Merge Request</p>
+<p>（6） 管理员合并后，从远程代码仓库更新本地分支：<br>　　　　git checkout master <font color="#00a67c"><em>（切换至master）</em></font><br>　　　　git pull <font color="#00a67c"><em>（从远程master更新至本地master）</em></font><br>　　　　git checkout [本地分支名称] <font color="#00a67c"><em>（切换至本地分支）</em></font><br>　　　　git rebase master [本地分支名称] <font color="#00a67c"><em>（从本地master拉取代码更新当前分支）</em></font></p>
+<p>（7） 拉取更新过程中，若有冲突的解决方法：<br>　　　　① 修改代码文件并解决冲突<br>　　　　② git add . <font color="#00a67c"><em>（加入待提交）</em></font><br>　　　　③ git rebase –continue <font color="#00a67c"><em>（继续执行前面第6步的rebase）</em></font><br>　　　　④ 如果仍然有冲突，重复前面①②③步骤<br>　　　　⑤ git rebase –skip <font color="#00a67c"><em>（无法解决冲突时的处理手法1：直接用master覆盖本地分支）</em></font><br>　　　　⑥ git push -f origin [本地分支名称] <font color="#00a67c"><em>（无法解决冲突时的处理手法2：强制用本地的代码去覆盖掉远程仓库的代码。其中origin为远程仓库名）</em></font></p>
+<p>（8） 去Git管理网站（如Github）重新创建Merge Request</p>
+<p>（9） 等待管理员合并Merge Request…….</p>
+<p>（10）重复上述对应步骤…….</p>
+<h2 id="资源下载"><a href="#资源下载" class="headerlink" title="资源下载"></a>资源下载</h2><p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10559792">本文全文下载</a></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/">https://exp-blog.com/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/scm/git-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fscm%2Fgit-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji%2F&amp;body=Git%20%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%AE%89%E8%A3%85%E4%B8%8E%E4%BD%BF%E7%94%A8%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fscm%2Fgit-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fscm%2Fgit-ming-ling-xing-an-zhuang-yu-shi-yong-bi-ji%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%AE%89%E8%A3%85%E7%8E%AF%E5%A2%83"><span class="toc-text">1. 安装环境</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Git%E4%B8%8B%E8%BD%BD"><span class="toc-text">2. Git下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-Git%E5%AE%89%E8%A3%85"><span class="toc-text">3. Git安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%BF%9E%E6%8E%A5Github"><span class="toc-text">4. 连接Github</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Git%E5%91%BD%E4%BB%A4%E6%89%8B%E5%86%8C"><span class="toc-text">5. Git命令手册</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%B8%93%E6%9C%89%E5%90%8D%E8%AF%8D"><span class="toc-text">5.1. 专有名词</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%96%B0%E5%BB%BA%E4%BB%A3%E7%A0%81%E5%BA%93"><span class="toc-text">5.2. 新建代码库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E9%85%8D%E7%BD%AE"><span class="toc-text">5.3. 配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E5%A2%9E%E5%8A%A0-%E5%88%A0%E9%99%A4%E6%96%87%E4%BB%B6"><span class="toc-text">5.4. 增加&#x2F;删除文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-5-%E4%BB%A3%E7%A0%81%E6%8F%90%E4%BA%A4"><span class="toc-text">5.5. 代码提交</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-6-%E5%88%86%E6%94%AF"><span class="toc-text">5.6. 分支</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-7-%E6%A0%87%E7%AD%BE"><span class="toc-text">5.7. 标签</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-%E6%9F%A5%E7%9C%8B%E4%BF%A1%E6%81%AF"><span class="toc-text">5.8. 查看信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-9-%E8%BF%9C%E7%A8%8B%E5%90%8C%E6%AD%A5"><span class="toc-text">5.9. 远程同步</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-10-%E6%92%A4%E9%94%80"><span class="toc-text">5.10. 撤销</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-11-%E5%85%B6%E4%BB%96"><span class="toc-text">5.11. 其他</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E7%A4%BA%E4%BE%8B%EF%BC%9A%E5%B7%A5%E4%BD%9C%E4%B8%AD%E4%BD%BF%E7%94%A8Git%E7%9A%84%E4%B8%80%E8%88%AC%E6%B5%81%E7%A8%8B"><span class="toc-text">6. 示例：工作中使用Git的一般流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

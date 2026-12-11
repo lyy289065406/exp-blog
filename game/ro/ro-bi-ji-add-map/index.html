@@ -1,0 +1,636 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」添加自定义地图 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」添加自定义地图</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-add-map/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」添加自定义地图</h1>
+    <p class="meta">EXP · 2024-01-01</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>本教程介绍的是 rAthena 系的方法。</p>
+<p>以 RWC（Ragnarok World Championship，仙境传说全球精英邀请赛）的活动地图为例，我们一般拿到的地图资源文件都包含这 3 个文件：</p>
+<ul>
+<li><code>2012rwc_01.gat</code></li>
+<li><code>2012rwc_01.gnd</code></li>
+<li><code>2012rwc_01.rsw</code></li>
+</ul>
+<p>某些地图可能还有额外的 2 个文件：</p>
+<ul>
+<li><code>2012rwc_01.extra</code></li>
+<li><code>2012rwc_01.bmp</code>  （游戏右上角的小地图）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/01.jpg"></p>
+<p>因为本文不涉及怎么创建/编辑地图，所以这些文件具体的作用是什么，我们暂时不需要知道。</p>
+<p>只需要关心的是： 要怎么把这些文件添加到自己的 RO 服务器中呢 ？</p>
+<p>—— 添加地图其实是涉及到 服务端 和 客户端 操作的，这里先说客户端：</p>
+<h2 id="0x10-添加地图到客户端"><a href="#0x10-添加地图到客户端" class="headerlink" title="0x10 添加地图到客户端"></a>0x10 添加地图到客户端</h2><h3 id="0x11-放置地图资源文件"><a href="#0x11-放置地图资源文件" class="headerlink" title="0x11 放置地图资源文件"></a>0x11 放置地图资源文件</h3><p>把以下 4 个文件复制到客户端的 <code>data</code> 目录下：</p>
+<ul>
+<li><code>2012rwc_01.gat</code></li>
+<li><code>2012rwc_01.gnd</code></li>
+<li><code>2012rwc_01.rsw</code></li>
+<li><code>2012rwc_01.extra</code>（若有）</li>
+</ul>
+<p>把这个小地图文件复制到客户端的 <code>data/texture/蜡历牢磐其捞胶/map</code> 目录下：</p>
+<ul>
+<li><code>2012rwc_01.bmp</code>（若有）</li>
+</ul>
+<p>小地图文件不是必须的，缺失的情况下只会在进入地图时提示异常，不影响游戏：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/15.jpg"></p>
+<p>这里建议把所有地图资源文件打包到 GRF 文件中（需要确保相对路径一致），这样有个好处：如果你没有 <code>*.bmp</code> 小地图文件，就可以利用 GRF Editor 生成：</p>
+<ol>
+<li>在 <code>data</code> 下找到 <code>2012rwc_01.gat</code> 文件</li>
+<li>点击 GRF Editor 右侧的 <code>小地图预览 -&gt; 保存进 Grf</code></li>
+<li>在 <code>data/texture/蜡历牢磐其捞胶/map</code> 下可找到生成的小地图文件</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/12.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/13.jpg"></p>
+<p>若需要为多个地图文件添加小地图，可以这么操作：</p>
+<ol>
+<li>在 <code>data</code> 下找到输入 <code>.gat</code> 筛选条件</li>
+<li>左手有节奏不断按下键盘 <code>↓</code> 键</li>
+<li>右手配合节奏不断按下鼠标左键保存小地图</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/14.jpg"></p>
+<h3 id="0x12-设置地图资源文件"><a href="#0x12-设置地图资源文件" class="headerlink" title="0x12 设置地图资源文件"></a>0x12 设置地图资源文件</h3><p>使用 GBK 编码，打开并编辑 <code>data/resnametable.txt</code>，在其中新增以下内容：</p>
+<pre class="line-numbers language-text"><code class="language-text">2012rwc_01.gnd#2012rwc_01.gnd#
+2012rwc_01.gat#2012rwc_01.gat#
+2012rwc_01.rsw#2012rwc_01.rsw#
+蜡历牢磐其捞胶/map/2012rwc_01.bmp#蜡历牢磐其捞胶/map/2012rwc_01.bmp#<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/11.jpg"></p>
+<p>它们的格式为：</p>
+<pre class="line-numbers language-text"><code class="language-text">自定义地图名.gat#地图文件名.gat#
+自定义地图名.gnd#地图文件名.gnd#
+自定义地图名.rsw#地图文件名.rsw#
+蜡历牢磐其捞胶/map/自定义地图名.bmp#蜡历牢磐其捞胶/map/地图文件名.bmp#<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<p>一般情况下，<code>自定义地图名</code> 和 <code>地图文件名</code> 应该是一样的，除非你要做地图映射（地图映射在文章的最后会介绍）。</p>
+<p>这里注意几点：</p>
+<ul>
+<li><code>自定义地图名</code> 不能出现中文和空格，在后续所有配置中（包括客户端和服务端），都是用这个名字关联这张地图</li>
+<li>不需要配置 <code>*.extra</code>，即使你有 <code>2012rwc_01.extra</code></li>
+<li>需要配置 <code>*.bmp</code>，即使你没有 <code>2012rwc_01.bmp</code></li>
+</ul>
+<h3 id="0x13-设置地图名称"><a href="#0x13-设置地图名称" class="headerlink" title="0x13 设置地图名称"></a>0x13 设置地图名称</h3><p>使用 GBK 编码，打开并编辑 <code>data/mapnametable.txt</code>，在其中新增一行： <code>2012rwc_01.rsw#2012 RWC 01#</code> （顺序不重要）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/07.jpg"></p>
+<p>这行的格式为：<code>自定义地图名.rsw#地图昵称#</code></p>
+<p>其中：</p>
+<ul>
+<li><code>自定义地图名</code> 需要和前面保持一致</li>
+<li><code>地图昵称</code> 可以是中英文和空格，它唯一的用途是在游戏中通过输入 <code>/where</code> 显示出来：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/08.jpg"></p>
+<blockquote>
+<p>在 2023 版本之后的客户端，<code>/where</code> 命令所显示的昵称已经不是在此文件配置了，而是改到了 <code>System/mapInfo.lub</code> 文件中，详见本文附录过图标题</p>
+</blockquote>
+<h3 id="0x14-设置地图-BGM"><a href="#0x14-设置地图-BGM" class="headerlink" title="0x14 设置地图 BGM"></a>0x14 设置地图 BGM</h3><p>使用 GBK 编码，打开并编辑 <code>data/mp3nametable.txt</code>，在其中新增一行： <code>2012rwc_01.rsw#bgm//100.mp3#</code> （顺序不重要）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/09.jpg"></p>
+<p>这行的格式为：<code>自定义地图名.rsw#地图背景音乐文件路径#</code></p>
+<p>其中：</p>
+<ul>
+<li><code>自定义地图名</code> 需要和前面保持一致</li>
+<li><code>地图背景音乐路径</code> 在 RO 客户端根目录下的 <code>BGM</code> 目录中， <code>//</code> 为 windows 的文件路径分隔符，随便选一个已存在的音乐文件即可：</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/10.jpg"></p>
+<blockquote>
+<p>这里也可以制作一个喜欢的背景音乐放进去</p>
+</blockquote>
+<h2 id="0x20-添加地图到服务端"><a href="#0x20-添加地图到服务端" class="headerlink" title="0x20 添加地图到服务端"></a>0x20 添加地图到服务端</h2><h3 id="0x21-添加到地图列表"><a href="#0x21-添加到地图列表" class="headerlink" title="0x21 添加到地图列表"></a>0x21 添加到地图列表</h3><p>编辑 <code>conf/maps_athena.conf</code>，在其中新增一行： <code>map: 2012rwc_01</code> （顺序不重要）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/02.jpg"></p>
+<p>这行的格式为：<code>map: 自定义地图名</code></p>
+<p>其中 <code>自定义地图名</code> 需要和前面保持一致。</p>
+<h3 id="0x22-添加到地图索引列表"><a href="#0x22-添加到地图索引列表" class="headerlink" title="0x22 添加到地图索引列表"></a>0x22 添加到地图索引列表</h3><p>编辑 <code>db/import/map_index.txt</code>，在其中新增一行： <code>2012rwc_01</code> （顺序不重要）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/03.jpg"></p>
+<p>这行的格式只有：<code>自定义地图名</code></p>
+<p>其中 <code>自定义地图名</code> 需要和前面保持一致。</p>
+<h3 id="0x23-添加到地图缓存"><a href="#0x23-添加到地图缓存" class="headerlink" title="0x23 添加到地图缓存"></a>0x23 添加到地图缓存</h3><p>如果你看过本系列的《<a href="https://exp-blog.com/game/ro/ro-bi-ji-sde-zhi-yin/">SDE 基础使用指引</a>》，你会知道在  <a href="../ro-bi-ji-sde-zhi-yin/">SDE</a> 的工具中，有一个 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/Mapcache-Editor-v1.0.2.zip">MapCache 编辑器</a>，使用它打开地图缓存文件 <code>db/import/map_cache.dat</code> :</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/04.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/06.jpg"></p>
+<p>若你没有 <code>db/import/map_cache.dat</code>，可先点击 New 新建。</p>
+<p>然后点击 Edit 编辑按钮，可以看到两个选项：</p>
+<ul>
+<li><code>Merge...</code>: 可以添加地图文件所在的 GRF，批量添加到地图缓存（工具会自动找到 <code>*.gat</code> 格式的地图文件）</li>
+<li><code>Add maps...</code>: 一次只能选择单个 <code>*.gat</code> 格式的地图文件添加到地图缓存</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/05.jpg"></p>
+<p>按需选择就好，你可以选择添加单个 <code>2012rwc_01.gat</code> 地图缓存。</p>
+<p>这里我是直接添加整个 GRF 的，一劳永逸。不必担心添加所有地图缓存会不会导致 <code>map_cache.dat</code> 太大，我加了所有地图缓存才不到 3M 。</p>
+<p>最后点击 File <code>-&gt;</code> Save 保存即可。</p>
+<blockquote>
+<p>其实用 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/WeeMapCache.7z">WeeMapCache</a> 也可以编辑地图缓存，操作方式都是差不多的。但是不推荐用这款工具，它之前有个版本会导致地图上的水区域会出 BUG，例如无法收集圣水、无法使用水球术等。</p>
+</blockquote>
+<h2 id="0x30-验证效果"><a href="#0x30-验证效果" class="headerlink" title="0x30 验证效果"></a>0x30 验证效果</h2><p>现在所有配置已完成，进入游戏输入命令 <code>@warp 2012rwc_01</code> 即可移动到新添加的地图：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/16.jpg"></p>
+<ul>
+<li>右上角有小地图</li>
+<li><code>/where</code> 得到的地图昵称是 <code>2012 RWC 01</code></li>
+</ul>
+<h2 id="0x40-映射地图"><a href="#0x40-映射地图" class="headerlink" title="0x40 映射地图"></a>0x40 映射地图</h2><p>可能你之前听到过「映射地图」，但是不知道是什么、也不知道应该怎么操作。</p>
+<p>我以前面的场景作为例子，当你添加名为 <code>2012rwc_01</code> 的地图后，GM 要进入该地图，每次都要敲一遍命令 <code>@warp 2012rwc_01</code>，又长不容易记。</p>
+<p>是不是可以给 <code>2012rwc_01</code> 加个别名，例如 <code>rwc2012</code> 就好记多了。</p>
+<p>这时你可能会说：“在添加地图前，先把文件名改成 <code>rwc2012</code> 不就可以了吗” ？</p>
+<p>其实是不行的，地图几个资源文件其实是通过文件名关联起来的，即使修改了文件名，客户端还是会用原本的文件名去找地图，结果就是找不到资源直接报错：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/18.jpg"></p>
+<p>正确的做法应该是「映射地图」，操作方法非常简单，只需要把上文中预留的 <code>自定义地图名</code> 统一做修改即可，需要注意：</p>
+<ul>
+<li>不能有中文</li>
+<li>不能有空格</li>
+<li>必须全局唯一</li>
+</ul>
+<p>例如修改为 <code>rwc2012</code>。</p>
+<p>另外需要注意的是，服务端在添加地图缓存 map_cache.dat 时，不要添加名为 <code>2012rwc_01.gat</code> 的缓存；而是需要把地图原文件复制到任意位置、重命名为 <code>rwc2012</code>：</p>
+<ul>
+<li><code>2012rwc_01.gat -&gt; rwc2012.gat</code></li>
+<li><code>2012rwc_01.gnd -&gt; rwc2012.gnd</code></li>
+<li><code>2012rwc_01.rsw -&gt; rwc2012.rsw</code></li>
+<li><code>2012rwc_01.extra -&gt; rwc2012.extra</code>（若有）</li>
+</ul>
+<p>然后使用 MapCache 编辑器添加 <code>rwc2012.gat</code> 到地图缓存 map_cache.dat 中：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/19.jpg"></p>
+<p>最后删除这几个文件即可（客户端不需要加载重命名后的文件）：</p>
+<ul>
+<li><code>rwc2012.gat</code></li>
+<li><code>rwc2012.gnd</code></li>
+<li><code>rwc2012.rsw</code></li>
+<li><code>rwc2012.extra</code>（若有）</li>
+</ul>
+<p>这样做的目的是让服务端有一个地图索引名为 <code>rwc2012</code>，但实际上客户端找的地图资源是 <code>2012rwc_01</code>。</p>
+<p>此后 GM 只需要敲命令 <code>@warp rwc2012</code>，就能进入地图 <code>2012rwc_01</code>。</p>
+<h2 id="0xB0-附：关于注释"><a href="#0xB0-附：关于注释" class="headerlink" title="0xB0 附：关于注释"></a>0xB0 附：关于注释</h2><p>特别注意，在 <code>resnametable.txt</code> 尽量<strong>不要写</strong>中文注释，如果一定要写也尽量使用英文字符 <code>// --- 中文注释 ---</code> 将其包围。</p>
+<p>因为中文注释被游戏加载时实际上会变成韩文乱码，由于文字都是多字节的，乱码很可能会导致游戏加载 <code>resnametable.txt</code> 的内容错位，从而读取地图资源失败。</p>
+<p>此时若进入被乱码的地图，客户端就会会抛出下图的错误而崩溃：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/18.jpg"></p>
+<blockquote>
+<p>注释也不要出现 <code>#</code> 号，这是地图资源文件的特殊分隔符</p>
+</blockquote>
+<h2 id="0xC0-附：地图缓存"><a href="#0xC0-附：地图缓存" class="headerlink" title="0xC0 附：地图缓存"></a>0xC0 附：地图缓存</h2><p>关于地图缓存 map_cache.dat，在 rAthena 的 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/blob/master/doc/map_cache.txt">doc/map_cache.txt</a>、和 PandasWS 的 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas/blob/master/conf/grf-files.txt">conf/grf-files.txt</a> 都有其说明：</p>
+<p>自 SVN 版本约 10000 起，rAthena 的 map-server 不再直接读取 GRF 文件中的地图数据，而是从这个缓存文件中读取。</p>
+<p>这意味着所有地图的必要信息都被存储在 map_cache.dat 中，以便服务器更高效地加载和管理地图。</p>
+<p>因此若新增的地图没有缓存在 map_cache.dat，游戏中会无法进入该地图，同时提示 <code>找不到地图</code> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/17.jpg"></p>
+<p>反之若地图只在 map_cache.dat 中，客户端却缺失该地图资源文件，当你强制用用 <code>@warp</code> 指令移动到该地图时，游戏就会崩溃：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/18.jpg"></p>
+<h2 id="0xD0-附：完整导出-地图-素材-模型"><a href="#0xD0-附：完整导出-地图-素材-模型" class="headerlink" title="0xD0 附：完整导出 地图+素材+模型"></a>0xD0 附：完整导出 地图+素材+模型</h2><p>补充一个小技巧，当看到 GRF 里面有张地图很喜欢、但是因为它引用了很多素材、模型，还都放在不同的文件夹，此时应该怎么把这张地图的相关文件一个不漏地全部导出呢？</p>
+<p>其实很简单，只需要用 BrowEdit3 加载目标地图后，确保没有缺失的素材或模型（有则自行替换再保存），然后选择 <code>File -&gt; Export to floder</code> 即可完整导出：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/20.jpg"></p>
+<blockquote>
+<p>关于 BrowEdit3 的系列教程可到 <a href="https://exp-blog.com/game/browedit/browedit3-bi-ji-01-intro-setup/">这里</a> 学习</p>
+</blockquote>
+<h2 id="0xE0-附：过图标题"><a href="#0xE0-附：过图标题" class="headerlink" title="0xE0 附：过图标题"></a>0xE0 附：过图标题</h2><p>有些同学可能好奇过图显示地图名称的标题是怎么做的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/21.jpg"></p>
+<p>首先要知道，它的总开关有 2 处地方：</p>
+<p>第一个总开关是在 <a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 时的 <code>Disable Map sign display</code>，如果关掉，则所有过图标题都不会显示：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/22.jpg"></p>
+<p>第二个总开关时在 <code>游戏设置</code> 中的 <code>标记地图名称</code>，如果去掉勾选，则所有过图标题都不会显示：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-map/23.jpg"></p>
+<p>确保这两个开关正常的前提下，配置 <code>System/mapInfo.lub</code> 文件，单个地图的配置格式如下：</p>
+<pre class="line-numbers language-lua"><code class="language-lua">    <span class="token punctuation">[</span><span class="token string">"bat_a01.rsw"</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+        displayName <span class="token operator">=</span> <span class="token string">"战场 - 提埃拉峡谷"</span><span class="token punctuation">,</span>
+        notifyEnter <span class="token operator">=</span> <span class="token keyword">true</span><span class="token punctuation">,</span>
+        signName <span class="token operator">=</span> <span class="token punctuation">{</span> 
+            mainTitle <span class="token operator">=</span> <span class="token string">"战场区域 #01"</span><span class="token punctuation">,</span>
+            subTitle <span class="token operator">=</span> <span class="token string">"提耶拉峡谷 [Tierra Gorge]"</span>
+        <span class="token punctuation">}</span><span class="token punctuation">,</span>
+        backgroundBmp <span class="token operator">=</span> <span class="token string">"extended_bg1"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中：</p>
+<ul>
+<li><code>bat_a01.rsw</code>: 表示在 <code>resnametable.txt</code> 中配置的自定义地图名称，它可以是真实存在资源的地图、也可以是映射的地图</li>
+<li><code>displayName</code>: 在 2023 版本后，<code>/where</code> 命令所显示的地图昵称</li>
+<li><code>notifyEnter</code>: 该地图在过图时，是否在屏幕中间显示地图名称的标题</li>
+<li><code>mainTitle</code>: 对应过图标题中字体最大的主标题文字（可选）</li>
+<li><code>subTitle</code>: 对应过图标题中字体最小的副标题文字（可选）</li>
+<li><code>backgroundBmp</code>: 过图标题的透明背景图片，对应资源目录在 <code>data\texture\蜡历牢磐其捞胶\display_mapname\${backgroundBmp}.jpg</code></li>
+</ul>
+<blockquote>
+<p><code>backgroundBmp</code> 高度可以有 3 种规格：主标题+副标题、只有主标题、只有副标题</p>
+</blockquote>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://okayro.com/thread-262799-1-1.html">使用 WeeMapCache 新增地圖</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://ro.betterra.cn/d/52">使用 WeemapCache 新增地图</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-add-map/">https://exp-blog.com/game/ro/ro-bi-ji-add-map/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-add-map/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-add-map%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E6%B7%BB%E5%8A%A0%E8%87%AA%E5%AE%9A%E4%B9%89%E5%9C%B0%E5%9B%BE%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-add-map%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-add-map%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E6%B7%BB%E5%8A%A0%E5%9C%B0%E5%9B%BE%E5%88%B0%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">0x10 添加地图到客户端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E6%94%BE%E7%BD%AE%E5%9C%B0%E5%9B%BE%E8%B5%84%E6%BA%90%E6%96%87%E4%BB%B6"><span class="toc-text">0x11 放置地图资源文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E8%AE%BE%E7%BD%AE%E5%9C%B0%E5%9B%BE%E8%B5%84%E6%BA%90%E6%96%87%E4%BB%B6"><span class="toc-text">0x12 设置地图资源文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E8%AE%BE%E7%BD%AE%E5%9C%B0%E5%9B%BE%E5%90%8D%E7%A7%B0"><span class="toc-text">0x13 设置地图名称</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E8%AE%BE%E7%BD%AE%E5%9C%B0%E5%9B%BE-BGM"><span class="toc-text">0x14 设置地图 BGM</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E6%B7%BB%E5%8A%A0%E5%9C%B0%E5%9B%BE%E5%88%B0%E6%9C%8D%E5%8A%A1%E7%AB%AF"><span class="toc-text">0x20 添加地图到服务端</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E6%B7%BB%E5%8A%A0%E5%88%B0%E5%9C%B0%E5%9B%BE%E5%88%97%E8%A1%A8"><span class="toc-text">0x21 添加到地图列表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E6%B7%BB%E5%8A%A0%E5%88%B0%E5%9C%B0%E5%9B%BE%E7%B4%A2%E5%BC%95%E5%88%97%E8%A1%A8"><span class="toc-text">0x22 添加到地图索引列表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E6%B7%BB%E5%8A%A0%E5%88%B0%E5%9C%B0%E5%9B%BE%E7%BC%93%E5%AD%98"><span class="toc-text">0x23 添加到地图缓存</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E9%AA%8C%E8%AF%81%E6%95%88%E6%9E%9C"><span class="toc-text">0x30 验证效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%98%A0%E5%B0%84%E5%9C%B0%E5%9B%BE"><span class="toc-text">0x40 映射地图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xB0-%E9%99%84%EF%BC%9A%E5%85%B3%E4%BA%8E%E6%B3%A8%E9%87%8A"><span class="toc-text">0xB0 附：关于注释</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xC0-%E9%99%84%EF%BC%9A%E5%9C%B0%E5%9B%BE%E7%BC%93%E5%AD%98"><span class="toc-text">0xC0 附：地图缓存</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xD0-%E9%99%84%EF%BC%9A%E5%AE%8C%E6%95%B4%E5%AF%BC%E5%87%BA-%E5%9C%B0%E5%9B%BE-%E7%B4%A0%E6%9D%90-%E6%A8%A1%E5%9E%8B"><span class="toc-text">0xD0 附：完整导出 地图+素材+模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xE0-%E9%99%84%EF%BC%9A%E8%BF%87%E5%9B%BE%E6%A0%87%E9%A2%98"><span class="toc-text">0xE0 附：过图标题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

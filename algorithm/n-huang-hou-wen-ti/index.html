@@ -1,0 +1,692 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>N 皇后问题 – 构造法原理与证明： 时间复杂度 O(1) | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">N 皇后问题 – 构造法原理与证明： 时间复杂度 O(1)</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/n-huang-hou-wen-ti/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>N 皇后问题 – 构造法原理与证明： 时间复杂度 O(1)</h1>
+    <p class="meta">EXP · 2018-01-02</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li><strong><em>[原]</em></strong>  <em>E.J.Hoffman;  J.C.Loessi;  R.C.Moore</em></li>
+<li><em>The Johns Hopkins University Applied Physics Laboratory</em></li>
+<li><strong><em>[译]</em></strong>  <em>EXP  2017-12-29</em></li>
+</ul>
+<blockquote>
+<p><strong>注：</strong><br><font color="red">由于原文使用了“<strong>M 皇后</strong>”进行描述，所以本文从现在开始也使用“<strong>M 皇后</strong>”进行描述。</font><br><font color="red">我这里就<strong>不调整</strong>为大多数人习惯的“<strong>N 皇后</strong>”了，避免某些数学公式参数混淆。</font></p>
+</blockquote>
+<hr>
+<p><strong><em>【写在前面】</em></strong></p>
+<p>这是现在网上流传的一套关于 M 皇后问题的构造法公式，但是这套公式是怎么得来的，却鲜有人知。而文本会详细阐述这套公式的推导过程：</p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/10.jpg">
+
+<hr>
+<h2 id="1-前言"><a href="#1-前言" class="headerlink" title="1. 前言"></a>1. 前言</h2><p>文本核心内容主要译自 E.J.Hoffman、 J.C.Loessi 和 R.C.Moore 发表于 Mathematics Magazine 《数学杂志》 上的学术论文 《Constructions for the Solution of the m Queens Problem》 。</p>
+<p>该论文已被美国数学协会 Mathematical Association of America 公开，具体期数为 Vol.42, No.2 (Mar., 1969), pp. 66-72。</p>
+<p><em>该文献可从以下途径购买</em>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://www.jstor.org/stable/2689192">http://www.jstor.org/stable/2689192</a></li>
+<li><a target="_blank" rel="noopener" href="http://links.jstor.org/sici?sici=0025-570X(196903)42:2%3C66:CFTSOT%3E2.0.CO;2-9">http://links.jstor.org/sici?sici=0025-570X%28196903%2942%3A2%3C66%3ACFTSOT%3E2.0.CO%3B2-9</a></li>
+</ul>
+<p><em>该文献的英文原文链接</em>：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="http://penguin.ewu.edu/~trolfe/QueenLasVegas/Hoffman.pdf">http://penguin.ewu.edu/~trolfe/QueenLasVegas/Hoffman.pdf</a></li>
+</ul>
+<ul>
+<li>【<a href="./Constructions_for_the_Solution_of_the_m_Queens_Problem.pdf">英文原文下载</a>】</li>
+<li>【<a href="./M%E7%9A%87%E5%90%8E%E9%97%AE%E9%A2%98-%E6%9E%84%E9%80%A0%E6%B3%95%E5%8E%9F%E7%90%86.pdf">本文译文全文下载</a>】</li>
+</ul>
+<h2 id="2-问题背景"><a href="#2-问题背景" class="headerlink" title="2. 问题背景"></a>2. 问题背景</h2><p><strong>M皇后问题</strong>： 在 m×m 格的国际象棋上摆放 m 个皇后，使其不能互相攻击，即任意两个皇后都不能处于同一行、同一列或同一斜线上。</p>
+<p>根据场景，又有<strong>三种衍生问题</strong>：</p>
+<ul>
+<li>① 共有多少种摆法（即有多少种可行解）</li>
+<li>② 求出所有可行解</li>
+<li>③ 求任意一个可行解</li>
+</ul>
+<p><strong>问题①</strong> 属于 <strong>禁位排列</strong> 问题，目前是存在通项公式直接求解的。</p>
+<p><strong>问题②</strong> 属于 <strong>搜索</strong> 问题，在网上也有多种解法，主流是 回溯法（另有衍生的位运算变种算法），但不管如何优化，回溯法都有一个致命的问题：M值不能过大（一般M=30已是极限）。</p>
+<p><strong>问题③</strong> 属于 问题② 的子集，因此很多人的切入点依然是回溯法，也有启发式算法的解法：如遗传算法、还有刘汝佳在《算法艺术与信息学竞赛》提出的启发式修补算法。启发式算法在 <code>M &lt; 10000</code> 左右都是可解的，但是因为启发式算法均存在随机性，收敛速度视不同的收敛因子而变化（我看过某篇论文称启发式算法在M=10000时的耗时等价于回溯法M=30的耗时）。</p>
+<p>但早在1969年， 问题③ 的解就被 E.J.Hoffman、 J.C.Loessi 和 R.C.Moore 找到了潜在的数学规律，通过推导出数学公式，<font color="red">利用 构造法  使得该问题可在 <code>O(1)</code> 的时间复杂度得到解</font>。</p>
+<h2 id="3-译者的话"><a href="#3-译者的话" class="headerlink" title="3. 译者的话"></a>3. 译者的话</h2><p>① 原文写得有点艰涩，有些中间步骤是跳过了。我就加上自己的理解做了意译，并补上了跳过的步骤和图示，但是核心的推导思路和步骤不会修改。</p>
+<p>② 原文首先给出了 3 个构造式（其实就是 M 皇后问题的通解式），然后以此为结论展开了一系列的推导证明这 3 个构造式是正确的。但是这 3 个构造式真正是怎么得来，原作者并没有说，估计是原作者做了大量的演绎、从 M 皇后的特解找到了潜在规则所总结出来的通解。</p>
+<h2 id="4-译文：M-皇后问题的构造解法"><a href="#4-译文：M-皇后问题的构造解法" class="headerlink" title="4. 译文：M 皇后问题的构造解法"></a>4. 译文：M 皇后问题的构造解法</h2><h3 id="4-1-数学模型定义"><a href="#4-1-数学模型定义" class="headerlink" title="4.1. 数学模型定义"></a>4.1. 数学模型定义</h3><p>M 皇后问题最初是由 Gauss（高斯）提出的，该问题描述如下：</p>
+<p>是否有可能在一个 m×m 的国际棋盘上放置 m 个皇后使得她们无法互相攻击？（注：皇后是国际象棋中的一种棋子，她可以对横、竖、斜三个方向的棋子发起攻击）</p>
+<p>这是一个有趣的问题，我们可以将其约束到一个 <strong>数学模型</strong> 进行描述：</p>
+<p>把棋盘定义为一个 m×m 的方格矩阵，那么对于任意方格可以使用有序对 <code>(i, j)</code> 以表示其行列坐标，其中 <code>1 ≤ i ≤ m</code> 表示该方格的<font color="red">行编号</font>， <code>1 ≤ j ≤ m</code> 表示该方格的<font color="red">列编号</font>。</p>
+<p>同时我们再为每个方格定义一组对角编号：</p>
+<p>令<strong>自左上到右下方向为主对角线</strong>，对于主对角线上的方格 <code>(i, j)</code> ，显然有：</p>
+<p>　　<code>m - j + i = MAJOR_CONSTANT</code> <font color="blue"><em>—— 译者注：这个公式对后续推导起到重要作用</em></font></p>
+<p>其中 MAJOR_CONSTANT 称之为主对角常数，显然有 <code>1 ≤ MAJOR_CONSTANT ≤ m</code> ，将其定义为方格 <code>(i, j)</code> 的<font color="red">主对角编号</font>。</p>
+<p>进一步地，令<strong>自右上到左下方向为次对角线</strong>，对于次对角线上的方格 <code>(i, j)</code> ，显然有：</p>
+<p>　　<code>i + j - 1 = MINOR_CONSTANT</code> <font color="blue"><em>—— 译者注：这个公式对后续推导起到重要作用</em></font></p>
+<p>其中 MINOR_CONSTANT 称之为次对角常数，显然有 <code>1 ≤ MINOR_CONSTANT ≤ m</code> ，将其定义为方格 <code>(i, j)</code> 的<font color="red">次对角编号</font>。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/01.jpg" alt="m 皇后问题的解模型"></p>
+<p>至此，M 皇后问题的<strong>解模型</strong>可以定义为如下：</p>
+<p>放置 m 个皇后到一个 m×m 的方格矩阵，使得皇后们的所在的方格同时满足下面所有条件：</p>
+<ul>
+<li><strong>① 行编号唯一</strong></li>
+<li><strong>② 列编号唯一</strong></li>
+<li><strong>③ 主对角编号唯一</strong></li>
+<li><strong>④ 次对角编号唯一</strong></li>
+</ul>
+<p>这个模型足以解决所有 M 皇后问题（但<font color="red">仅适用于</font> <code>m ≥ 4</code> 的情况，因为 <code>m = 2、3</code> 时无解，<code>m = 1</code> 的解就不需要讨论了） <font color="blue"><em>—— 译者注：这个大前提条件会在最后进行论证</em></font></p>
+<hr>
+<h3 id="4-2-M-皇后通解：三个构造式"><a href="#4-2-M-皇后通解：三个构造式" class="headerlink" title="4.2. M 皇后通解：三个构造式"></a>4.2. M 皇后通解：三个构造式</h3><p>由于通解公式相对复杂，为了便于说明，此处不从过程推导出结论，而是反其道而行之：先给出结论的通解公式（且不考虑公式是怎么推演出来的），再证明之。</p>
+<blockquote>
+<p><font color="red">M 皇后问题的解的共由 3 个构造式组成</font>。</p>
+</blockquote>
+<h4 id="4-2-1-【构造式-A】"><a href="#4-2-1-【构造式-A】" class="headerlink" title="4.2.1. 【构造式 A】"></a>4.2.1. 【构造式 A】</h4><p><font color="red">令 m = 2n，其中 n = 2, 3, 4, …</font></p>
+<p>构造式 A 仅适用于 <strong>m 是偶数</strong>的情况，它由<strong>两个子公式</strong>组成：</p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/11.jpg">
+
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/02.jpg" alt="使用构造式 A 解决 12 皇后问题的解"></p>
+<h4 id="4-2-2-【构造式-B】"><a href="#4-2-2-【构造式-B】" class="headerlink" title="4.2.2. 【构造式 B】"></a>4.2.2. 【构造式 B】</h4><p><font color="red">令 m = 2n，其中 n = 2, 3, 4, …</font></p>
+<p>构造式 B 同样仅适用于 <strong>m 是偶数</strong>的情况，它同样由<strong>两个子公式</strong>组成：</p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/12.jpg">
+
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/03.jpg" alt="使用构造式 B 解决 14 皇后问题的解"></p>
+<h4 id="4-2-3-【构造式-C】"><a href="#4-2-3-【构造式-C】" class="headerlink" title="4.2.3. 【构造式 C】"></a>4.2.3. 【构造式 C】</h4><p>构造式 C 是构造式 A 或 B 的<font color="red">扩展推导式</font>，仅适用于 <strong>m+1 是奇数</strong>的情况：</p>
+<p>当已使用构造式 A 或 B 求得一个 m×m 的皇后问题的解时，若同时增加第 m+1 行和第 m+1 列，那么第 m+1 个皇后应放置在坐标为 <code>(m+1, m+1)</code> 的方格。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/04.jpg" alt="构造式 C 解集图示（在前面构造式 B 的示例解集基础上增加一行一列）"></p>
+<hr>
+<h3 id="4-3-三个构造式的正确性证明"><a href="#4-3-三个构造式的正确性证明" class="headerlink" title="4.3. 三个构造式的正确性证明"></a>4.3. 三个构造式的正确性证明</h3><p>要证明构造式是成立的，只需要<font color="red">证明</font><strong>每个构造式导出的皇后位置均满足</strong>：</p>
+<ul>
+<li><em>① 行编号唯一</em></li>
+<li><em>② 列编号唯一</em></li>
+<li><em>③ 主对角编号唯一</em></li>
+<li><em>④ 次对角编号唯一</em></li>
+</ul>
+<h4 id="4-3-1-【构造式-A】的证明"><a href="#4-3-1-【构造式-A】的证明" class="headerlink" title="4.3.1. 【构造式 A】的证明"></a>4.3.1. 【构造式 A】的证明</h4><h5 id="4-3-1-1-【构造式-A】"><a href="#4-3-1-1-【构造式-A】" class="headerlink" title="4.3.1.1. 【构造式 A】"></a>4.3.1.1. 【构造式 A】</h5><p><font color="red">令 m = 2n，其中 n = 2, 3, 4, …（即 m≥4 且是偶数）</font>：</p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/13.jpg">
+
+<p><strong>构造式含义</strong>：若把棋盘在横中轴线切开，很明显解集是呈中心旋转对称的，其中上半部分对应 PA-1 的解集，下半部分对应 PA-2 的解集：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/05.jpg" alt="构造式 A 解集图示"></p>
+<h5 id="4-3-1-2-【定理-A】"><a href="#4-3-1-2-【定理-A】" class="headerlink" title="4.3.1.2. 【定理 A】"></a>4.3.1.2. 【定理 A】</h5><blockquote>
+<p>对于 M 皇后问题，当 <code>n != 3λ + 1</code> （其中 <code>λ = 0, 1, 2, ...</code> ）时，则必定可以使用【构造式 A】求解。</p>
+</blockquote>
+<h5 id="4-3-1-3-【定理-A】的证明"><a href="#4-3-1-3-【定理-A】的证明" class="headerlink" title="4.3.1.3. 【定理 A】的证明"></a>4.3.1.3. 【定理 A】的证明</h5><p><font color="red"><b>① 行列编号的唯一性证明：</b></font></p>
+<ul>
+<li>根据 PA-1 导出的皇后位置为 <code>(k, 2k)</code> ，其中 <code>1 ≤ k ≤ n</code></li>
+<li>根据 PA-2 导出的皇后位置为 <code>(2n+1-l, 2n+1-2l)</code> ，其中 <code>1 ≤ l ≤ n</code></li>
+<li>明显地，PA-1 的每个皇后放置在前n行的每个奇数列，PA-2 的每个皇后放置在后n行的每个偶数列，亦即每行每列均有且只有一个皇后，<strong>行列编号的唯一性得证</strong>。</li>
+</ul>
+<p><font color="red"><b>② 主对角编号的唯一性证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/14.jpg">
+
+<p>　受 k、l 的取值范围影响，显然是不可能的，<strong>主对角编号的唯一性得证</strong>。</p>
+<p><font color="red"><b>③ 次对角编号的唯一性证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/15.jpg">
+
+<p>　由此可知当 <code>n != 3λ + 1</code>（<code>λ = 0, 1, 2, ...</code>）时，<strong>次对角编号是唯一的</strong>。</p>
+<p>　<font color="red"><b>综上 ①②③，定理 A 得证</b></font> 。 </p>
+<hr>
+<h4 id="4-3-2-【构造式-B】的证明"><a href="#4-3-2-【构造式-B】的证明" class="headerlink" title="4.3.2. 【构造式 B】的证明"></a>4.3.2. 【构造式 B】的证明</h4><h5 id="4-3-2-1-【构造式-B】"><a href="#4-3-2-1-【构造式-B】" class="headerlink" title="4.3.2.1. 【构造式 B】"></a>4.3.2.1. 【构造式 B】</h5><p><font color="red">令 m = 2n，其中 n = 2, 3, 4, …（即 m ≥ 4 且是偶数）：</font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/16.jpg">
+
+<p>为了便于说明，对 PB-1 和 PB-2 的<strong>对 m 取 mod 运算做一下等价处理</strong>：</p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/17.jpg">
+
+<p><strong>构造式含义</strong>：若把棋盘在横中轴线切开，很明显解集是呈中心旋转对称的，其中上半部分对应 PB-1 的解集，下半部分对应 PB-2 的解集。同时根据列编号 mod m 部分的取值（ <code>≥m</code> 或 <code>&lt;m</code> ），PB-1 与 PB-2 的解集又分别拆分成两个分段函数子集：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/06.jpg" alt="构造式 B 解集图示"></p>
+<h5 id="4-3-2-2-【定理-B】"><a href="#4-3-2-2-【定理-B】" class="headerlink" title="4.3.2.2. 【定理 B】"></a>4.3.2.2. 【定理 B】</h5><blockquote>
+<p>对于 M 皇后问题，当 <code>n != 3λ</code> （其中 <code>λ = 1, 2, 3, ...</code> ）时，则必定可以使用【构造式 B】求解。</p>
+</blockquote>
+<h5 id="4-3-2-3-【定理-B】的证明"><a href="#4-3-2-3-【定理-B】的证明" class="headerlink" title="4.3.2.3. 【定理 B】的证明"></a>4.3.2.3. 【定理 B】的证明</h5><p><font color="red"><b>① 行列编号的唯一性证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/18.jpg">
+
+<p>　明显地：</p>
+<ul>
+<li>当 n 是偶数时，PB-1 的每个皇后放置在前 n 行的每个偶数列，PA-2 的每个皇后放置在后 n 行的每个奇数列；</li>
+<li>当 n 是奇数时，PB-1 的每个皇后放置在前 n 行的每个奇数列，PA-2 的每个皇后放置在后 n 行的每个偶数列。</li>
+<li>亦即不论 n 的奇偶性如何，每行每列均有且只有一个皇后，<strong>行列编号的唯一性得证</strong>。</li>
+</ul>
+<p><font color="red"><b>② 主对角编号的唯一性证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/19.jpg">
+
+<ul>
+<li>化简（1）得 <code>k+l = 4n-2</code>，但因为 <code>MIN(k+l) = 2</code>，此时 <code>n = 1</code>，与前提条件 <code>m=2n≥4 ⇒ n≥2</code> 矛盾，因此（1）不成立。</li>
+<li>化简（4）得 <code>k'+l' = 2n+4</code>，与 <code>MAX(k'+l') = 2n</code> 矛盾，因此（4）不成立。</li>
+<li>化简（5）得 <code>k+k' = 2n</code> 从取值范围看显然不成立。</li>
+<li>化简（6）得 <code>l'-l = 2n</code> 从取值范围看显然不成立。</li>
+<li>化简（2）得 <code>k+l' = 4</code>，化简（3）得 <code>k'+l = 4</code>，</li>
+<li>由于 <code>k</code> 与 <code>l</code> 的取值范围相同， <code>k'</code> 与 <code>l'</code> 的取值范围相同，因此有：</li>
+</ul>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/20.jpg">
+
+<p>　而 <code>n = 3</code> 不在定理 B 的前提条件 <code>n != 3λ</code>（<code>λ = 1, 2, 3, ...</code>）范围内，可以直接排除。</p>
+<p>　因此 <code>n &gt; 3</code>（否则 <code>k'</code> 与 <code>l'</code> 不能存在），所以不存在 <code>n = 2</code> 或 <code>n = 3</code> 取值的可能性，亦即（2）（3）实际均不成立。</p>
+<p>　综上，（1）（2）（3）（4）（5）（6）均不成立，<strong>主对角编号的唯一性得证</strong>。</p>
+<p><font color="red"><b>③ 次对角编号的唯一性证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/21.jpg">
+
+<ul>
+<li>化简（1）得 <code>2n = 3(k+l-2)</code>，因此 <code>k+l-2</code> 必为偶数，令 <code>2λ = k+l-2</code>（<code>λ = 1, 2, 3, ...</code>），则有 <code>2n=3(2λ) ⇒ n=3λ</code>，即当且仅当 <code>n = 3λ</code> 时（1）成立。</li>
+<li>化简（2）得 <code>4n = 3(k+l'-2)</code>，因此 <code>k+l'-2</code> 必为二重偶数（即至少能被 2 整除两次），令 <code>4λ = k+l'-2</code>（<code>λ = 1, 2, 3, ...</code>），则有 <code>4n=3(4λ) ⇒ n=3λ</code>，即当且仅当 <code>n = 3λ</code> 时（2）成立。</li>
+<li>化简（3）得 <code>4n = 3(k'+l-2)</code>，因此 <code>k'+l-2</code> 必为二重偶数（即至少能被 2 整除两次），令 <code>4λ = k'+l-2</code>（<code>λ = 1, 2, 3, ...</code>），则有 <code>4n=3(4λ) ⇒ n=3λ</code>，即当且仅当 <code>n = 3λ</code> 时（3）成立。</li>
+<li>化简（4）得 <code>2n = k'+l'-2</code>，但从 <code>k'</code> 与 <code>l'</code> 的取值范围可知 <code>MAX(k'+l'-2) = n+n-2 = 2n-2</code>，亦即 <code>2n &gt; k'+l'-2</code>，因此（4）不成立。</li>
+<li>化简（5）得 <code>2n = 3(k'-k)</code>，因此 <code>k'-k</code> 必为偶数，令 <code>2λ = k'-k</code>（<code>λ = 1, 2, 3, ...</code>），则有 <code>2n=3(2λ) ⇒ n=3λ</code>，即当且仅当 <code>n = 3λ</code> 时（5）成立。</li>
+<li>化简（6）得 <code>2n = 3(l'-l)</code>，因此 <code>l'-l</code> 必为偶数，令 <code>2λ = l'-l</code>（<code>λ = 1, 2, 3, ...</code>），则有 <code>2n=3(2λ) ⇒ n=3λ</code>，即当且仅当 <code>n = 3λ</code> 时（6）成立。</li>
+</ul>
+<p>　由此可知，当 <code>n != 3λ</code>（<code>λ = 1, 2, 3, ...</code>）时，（1）（2）（3）（4）（5）（6）均不成立，<strong>次对角编号的唯一性得证</strong>。</p>
+<p>　<font color="red"><b>综上 ①②③，定理 B 得证</b></font> 。</p>
+<hr>
+<h4 id="4-3-3-【构造式-C】的证明"><a href="#4-3-3-【构造式-C】的证明" class="headerlink" title="4.3.3. 【构造式 C】的证明"></a>4.3.3. 【构造式 C】的证明</h4><h5 id="4-3-3-1-两条【引理】"><a href="#4-3-3-1-两条【引理】" class="headerlink" title="4.3.3.1. 两条【引理】"></a>4.3.3.1. 两条【引理】</h5><p>我们<strong>定义</strong>棋盘上由方格 <code>(1, 1)</code>、 <code>(2, 2)</code>、 <code>(3, 3)</code>、 …、 <code>(m, m)</code> 连线所得的对角线为<strong>标准对角线</strong>，亦即标准对角线的行列编号必有 <code>i == j</code> 。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/07.jpg" alt="构造式 C 解集图示"></p>
+<p><strong>在证明构造式 C 之前，首先需要证明两条引理</strong>：</p>
+<ul>
+<li><font color="blue">【引理 A】</font> 使用构造式 A 得到的解，没有任何皇后的坐标是在标准对角线上的。</li>
+<li><font color="blue">【引理 B】</font>  使用构造式 B 得到的解，没有任何皇后的坐标是在标准对角线上的。</li>
+</ul>
+<p><font color="red"><b>① 【引理 A】的证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/22.jpg">
+
+<p>　<code>k = 0</code> 与取值范围 <code>k = 1, 2, 3, ..., n</code> 矛盾，<code>l = 0</code> 与取值范围 <code>l = 1, 2, 3, ..., n</code> 矛盾，因此假设不成立，<strong>【引理 A】得证</strong>。</p>
+<p><font color="red"><b>② 【引理 B】的证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/23.jpg">
+
+<p>　由于 <code>2n=m≥4 ⇒ n≥2</code>，因此（1）（3）不成立，否则 <code>k,l ≤ 0</code>，与取值范围矛盾。</p>
+<p>　又由于（2）（4）的取值范围 <code>k,l ≤ n</code>，（2）（4）明显不成立。</p>
+<p>　因此假设不成立，<strong>【引理 B】得证</strong>。</p>
+<h5 id="4-3-3-2-【定理-C】"><a href="#4-3-3-2-【定理-C】" class="headerlink" title="4.3.3.2. 【定理 C】"></a>4.3.3.2. 【定理 C】</h5><blockquote>
+<p>对于可使用【构造式 A】或【构造式 B】求解的 M 皇后问题，若同时增加第 m+1 行和第 m+1 列，使其延展为 m+1 皇后问题，那么这个 m+1 皇后问题也是可解的，且第 m+1 个皇后应放置在坐标为 <code>(m+1, m+1)</code> 的方格。</p>
+</blockquote>
+<h5 id="4-3-3-3-【定理-C】的证明"><a href="#4-3-3-3-【定理-C】的证明" class="headerlink" title="4.3.3.3. 【定理 C】的证明"></a>4.3.3.3. 【定理 C】的证明</h5><p><font color="red"><b>① 行列编号的唯一性证明：</b></font></p>
+<p>　由于【定理 C】是从【定理 A】或【定理 B】上扩展的，且【定理 A】与【定理 B】的所有皇后的行列编号唯一性已得到证明，而【定理 C】的第 m+1 行与第 m+1 列是新增的，那么第 m+1 个皇后的行列编号也必定是唯一的，因此所有皇后的行列编号必定也是唯一的。</p>
+<p><font color="red"><b>② 主对角编号的唯一性证明：</b></font></p>
+<p>　由于第 m+1 个皇后的主对角线与标准对角线是重合的，而通过【引理 A】与【引理 B】可知在 m×m 范围内的标准对角线上不存在任何皇后，换言之标准对角线上只有第 m+1 个皇后，所以主对角线编号是唯一的。</p>
+<p><font color="red"><b>③ 次对角编号的唯一性证明：</b></font></p>
+<p>　对于第 m+1 条次对角线，上面只有 <code>(m+1, m+1)</code> 一个方格，显然次对角线编号是唯一的。</p>
+<hr>
+<h3 id="4-4-大前提条件-m≥4-的证明"><a href="#4-4-大前提条件-m≥4-的证明" class="headerlink" title="4.4. 大前提条件 m≥4 的证明"></a>4.4. 大前提条件 m≥4 的证明</h3><p>上述所有的证明，都是基于一开始给出的大前提条件：</p>
+<ul>
+<li><font color="red"><b>对于构造式 A 或 B </b>：令 m = 2n，其中 n = 2, 3, 4, …（即 m≥4 且 m 是偶数）</font></li>
+<li><font color="red"><b>对于构造式 C </b>：在构造式A或B可解的基础上令 m+1（即 m≥5 且 m 是奇数）</font></li>
+</ul>
+<p>亦即 M 皇后问题（ m≥4 且 m是偶数）可通过【构造式 A】或【构造式 B】求解，而 m+1 皇后问题（ m+1≥5 且 m 是奇数）则可通过【构造式 C】求解。</p>
+<p>至于为什么 m=1、 m=2 或 m=3 时并不适用于构造式 A、B、C 就是这里要讨论的。</p>
+<p>首先当 m=1 时，虽然是有明确的唯一解，但并不存在 m=2n 的形式。而 n 作为三个构造式的重要变量，既然一开始就不存在 n 值，构造式 A、B、C 也就无从谈起了。</p>
+<p>　<font color="red"><b>那么需要证明的，就是为什么 m=2 与 m=3 也不可取？</b></font></p>
+<p>　<font color="red"><b>证明：</b></font></p>
+<img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/24.jpg">
+
+<p>　　不难发现，（2）中 <strong>m=2 是在 m&lt;4 范围内没有被约束条件限制的特例</strong>。</p>
+<p>　　但当 m=2 时 n=1，不妨把 n=1 代入 PB-1 与 PB-2，取值范围均矛盾，无法计算列坐标编号。</p>
+<p>　　因此对于【定理 A】与【定理 B】而言，m=2 都是不可解的，从而导致 m=3 也不可用【定理 C】求解。</p>
+<p>　<font color="red"><strong>证毕</strong></font>（事实上，通过画图可以明显发现 m=2、 m=3 是无解的）。</p>
+<h2 id="5-译者后记：通解转换式（编程用）"><a href="#5-译者后记：通解转换式（编程用）" class="headerlink" title="5. 译者后记：通解转换式（编程用）"></a>5. 译者后记：通解转换式（编程用）</h2><p>在原作者提出的三个构造式 A、B、C 中，均使用 <code>(i, j)</code> 的<strong>二维坐标形式</strong>标记每个皇后的位置，从数学角度上更易于表达作者的思想，但是不便于编程使用。</p>
+<p>为此译者在这里补充针对构造式 A、B、C 的转换公式，使用<strong>一维坐标形式</strong>标记每个皇后位置，以配合编程使用（其实这就是目前网上普遍流传的 M 皇后问题构造式）。</p>
+<p>　<font color="red"><b>一维坐标</b>的标记方式为：从第 1 行开始，依次写出 m 个数字，分别代表每行的皇后列坐标。亦即行坐标为数序（索引/下标），列坐标为数值</font>。</p>
+<p>　如序列 <code>[5, 3, 1, 6, 8, 2, 4, 7]</code> 等价于 <code>(1,5), (2,3), (3,1), (4,6), (5,8), (6,2), (7,4), (8,7)</code></p>
+<h3 id="5-1-【构造式-A】的转换式"><a href="#5-1-【构造式-A】的转换式" class="headerlink" title="5.1. 【构造式 A】的转换式"></a>5.1. 【构造式 A】的转换式</h3><p>　<font color="red"><b>约束条件：</b></font><code>n != 3λ + 1</code>（其中<code>λ = 0, 1, 2, ...</code>）</p>
+<ul>
+<li>即：<code>m != 2(3λ+1)  ⇒  (m mod 6) != 2</code>（m 为偶数）</li>
+<li><font color="blue"><b>且：</b></font><code>m-1 != 6λ+2  ⇒  (m mod 6) != 3</code>（m 为奇数，此时适用于构造式 C）</li>
+</ul>
+<p>　<font color="red"><b>当 m 为偶数时：</b></font></p>
+<ul>
+<li>把行编号 <code>1~n</code> 代入 PA-1，可得到第 <code>1~n</code> 行的解序列： <code>[2, 4, 6, 8, ..., m]</code></li>
+<li>把行编号 <code>n+1~2n</code> 代入 PA-2，可得到第 <code>n+1~m</code> 行的解序列： <code>[1, 3, 5, 7, ..., m-1]</code></li>
+<li>合并两个解序列，就是构造式 A 的通解转换式（A1）：<br><br>　　<code>[2, 4, 6, 8, ..., m], [1, 3, 5, 7, ..., m-1]</code> ………………<font color="red"><b>（A1）</b></font></li>
+</ul>
+<p>　<font color="red"><b>当 m 为奇数时：</b></font></p>
+<ul>
+<li>把行编号 <code>1~m-1</code> 代入（A1），可得到第 <code>1~m-1</code> 行的解序列： <code>[2, 4, 6, 8, ..., m-1], [1, 3, 5, 7, ..., m-2]</code></li>
+<li>然后直接套用构造式 C（增加第 m 行第 m 列），则可得到通解转换式（A2）：<br><br>　　<code>[2, 4, 6, 8, ..., m-1], [1, 3, 5, 7, ..., m-2], [m]</code> ………………<font color="red"><b>（A2）</b></font></li>
+</ul>
+<h3 id="5-2-【构造式-B】的转换式"><a href="#5-2-【构造式-B】的转换式" class="headerlink" title="5.2. 【构造式 B】的转换式"></a>5.2. 【构造式 B】的转换式</h3><p>　<font color="red"><b>约束条件：</b></font>不满足构造式 A 约束条件的，都可使用构造式 B 求解。</p>
+<ul>
+<li>即：<code>m mod 6 = 2</code> （m 为偶数）</li>
+<li><font color="blue"><b>或：</b></font><code>m mod 6 = 3</code>（m 为奇数，此时适用于构造式 C）</li>
+</ul>
+<p>　<font color="red"><b>当 m 为偶数时, <code>n=m/2</code>：</b></font></p>
+<p>　　<font color="blue"><b>若 n 为偶数：</b></font></p>
+<ul>
+<li>把行编号 <code>1~n</code> 代入 PB-1，可得到第 <code>1~n</code> 行的解序列（注：PB-1 是分段函数）： <code>[n, n+2, ..., m], [2, 4, 6, ..., n-2]</code></li>
+<li>把行编号 <code>n+1~2n</code> 代入 PB-2，可得到第 <code>n+1~m</code> 行的解序列（注：PB-2 是分段函数）： <code>[n+3, n+5, ..., m-1], [1, 3, 5, ..., n+1]</code></li>
+<li>合并两个解序列，就是构造式 B 的通解转换式（B1）：<br><br>　　<code>[n,n+2,...,m], [2,4,6,...,n-2], [n+3,n+5,...,m-1], [1,3,5,...,n+1]</code> ………………<font color="red"><b>（B1）</b></font></li>
+</ul>
+<p>　　<font color="blue"><b>若 n 为奇数：</b></font></p>
+<ul>
+<li>把行编号 <code>1~n</code> 代入 PB-1，可得到第 <code>1~n</code> 行的解序列（注：PB-1 是分段函数）： <code>[n, n+2, ..., m-1], [1, 3, 5, ..., n-2]</code></li>
+<li>把行编号 <code>n+1~2n</code> 代入 PB-2，可得到第 <code>n+1~m</code> 行的解序列（注：PB-2 是分段函数）： <code>[n+3, n+5, ..., m], [2, 4, 6, ..., n+1]</code></li>
+<li>合并两个解序列，就是构造式 B 的通解转换式（B2）：<br><br>　　<code>[n, n+2, ..., m-1], [1, 3, 5, ..., n-2], [n+3, n+5, ..., m], [2, 4, 6, ..., n+1]</code> ………<font color="red"><b>（B2）</b></font></li>
+</ul>
+<p>　<font color="red"><b>当 m 为奇数时, <code>n=(m-1)/2</code>：</b></font></p>
+<p>　　<font color="blue"><b>若 n 为偶数：</b></font></p>
+<ul>
+<li>把行编号 <code>1~m-1</code> 代入（B1），可得到第 <code>1~m-1</code> 行的解序列： <code>[n, n+2, ..., m-1], [2, 4, 6, ..., n-2], [n+3, n+5, ..., m-2], [1, 3, 5, ..., n+1]</code></li>
+<li>然后直接套用构造式 C（增加第 m 行第 m 列），则可得到通解转换式（B3）：<br><br>　　<code>[n, n+2, ..., m-1], [2, 4, 6, ..., n-2], [n+3, n+5, ..., m-2], [1, 3, 5, ..., n+1], [m]</code> …………………<font color="red"><b>（B3）</b></font></li>
+</ul>
+<p>　　<font color="blue"><b>若 n 为奇数：</b></font></p>
+<ul>
+<li>把行编号 <code>1~m-1</code> 代入（B2），可得到第 <code>1~m-1</code> 行的解序列： <code>[n, n+2, ..., m-2], [1, 3, 5, ..., n-2], [n+3, n+5, ..., m-1], [2, 4, 6, ..., n+1]</code></li>
+<li>把行编号 1 然后直接套用构造式 C（增加第 m 行第 m 列），则可得到通解转换式（B4）：<br><br>　　<code>[n, n+2, ..., m-2], [1, 3, 5, ..., n-2], [n+3, n+5, ..., m-1], [2, 4, 6, ..., n+1], [m]</code> …………………<font color="red"><b>（B4）</b></font></li>
+</ul>
+<h3 id="5-3-小结：通解转换式归整"><a href="#5-3-小结：通解转换式归整" class="headerlink" title="5.3. 小结：通解转换式归整"></a>5.3. 小结：通解转换式归整</h3><img style="box-shadow: 0 0 0 0 rgb(255, 255, 255), 0 0 0 -0 rgb(255, 255, 255)" src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/algorithm/n-huang-hou-wen-ti/10.jpg">
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/n-huang-hou-wen-ti/">https://exp-blog.com/algorithm/n-huang-hou-wen-ti/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/n-huang-hou-wen-ti/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fn-huang-hou-wen-ti%2F&amp;body=N%20%E7%9A%87%E5%90%8E%E9%97%AE%E9%A2%98%20%E2%80%93%20%E6%9E%84%E9%80%A0%E6%B3%95%E5%8E%9F%E7%90%86%E4%B8%8E%E8%AF%81%E6%98%8E%EF%BC%9A%20%E6%97%B6%E9%97%B4%E5%A4%8D%E6%9D%82%E5%BA%A6%20O(1)%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fn-huang-hou-wen-ti%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fn-huang-hou-wen-ti%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E8%A8%80"><span class="toc-text">1. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%97%AE%E9%A2%98%E8%83%8C%E6%99%AF"><span class="toc-text">2. 问题背景</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%AF%91%E8%80%85%E7%9A%84%E8%AF%9D"><span class="toc-text">3. 译者的话</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%AF%91%E6%96%87%EF%BC%9AM-%E7%9A%87%E5%90%8E%E9%97%AE%E9%A2%98%E7%9A%84%E6%9E%84%E9%80%A0%E8%A7%A3%E6%B3%95"><span class="toc-text">4. 译文：M 皇后问题的构造解法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%95%B0%E5%AD%A6%E6%A8%A1%E5%9E%8B%E5%AE%9A%E4%B9%89"><span class="toc-text">4.1. 数学模型定义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-M-%E7%9A%87%E5%90%8E%E9%80%9A%E8%A7%A3%EF%BC%9A%E4%B8%89%E4%B8%AA%E6%9E%84%E9%80%A0%E5%BC%8F"><span class="toc-text">4.2. M 皇后通解：三个构造式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-1-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-A%E3%80%91"><span class="toc-text">4.2.1. 【构造式 A】</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-2-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-B%E3%80%91"><span class="toc-text">4.2.2. 【构造式 B】</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-2-3-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-C%E3%80%91"><span class="toc-text">4.2.3. 【构造式 C】</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E4%B8%89%E4%B8%AA%E6%9E%84%E9%80%A0%E5%BC%8F%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%80%A7%E8%AF%81%E6%98%8E"><span class="toc-text">4.3. 三个构造式的正确性证明</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#4-3-1-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-A%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.1. 【构造式 A】的证明</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-1-1-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-A%E3%80%91"><span class="toc-text">4.3.1.1. 【构造式 A】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-1-2-%E3%80%90%E5%AE%9A%E7%90%86-A%E3%80%91"><span class="toc-text">4.3.1.2. 【定理 A】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-1-3-%E3%80%90%E5%AE%9A%E7%90%86-A%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.1.3. 【定理 A】的证明</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-3-2-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-B%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.2. 【构造式 B】的证明</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-2-1-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-B%E3%80%91"><span class="toc-text">4.3.2.1. 【构造式 B】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-2-2-%E3%80%90%E5%AE%9A%E7%90%86-B%E3%80%91"><span class="toc-text">4.3.2.2. 【定理 B】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-2-3-%E3%80%90%E5%AE%9A%E7%90%86-B%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.2.3. 【定理 B】的证明</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#4-3-3-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-C%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.3. 【构造式 C】的证明</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-3-1-%E4%B8%A4%E6%9D%A1%E3%80%90%E5%BC%95%E7%90%86%E3%80%91"><span class="toc-text">4.3.3.1. 两条【引理】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-3-2-%E3%80%90%E5%AE%9A%E7%90%86-C%E3%80%91"><span class="toc-text">4.3.3.2. 【定理 C】</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#4-3-3-3-%E3%80%90%E5%AE%9A%E7%90%86-C%E3%80%91%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.3.3.3. 【定理 C】的证明</span></a></li></ol></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E5%A4%A7%E5%89%8D%E6%8F%90%E6%9D%A1%E4%BB%B6-m%E2%89%A54-%E7%9A%84%E8%AF%81%E6%98%8E"><span class="toc-text">4.4. 大前提条件 m≥4 的证明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%AF%91%E8%80%85%E5%90%8E%E8%AE%B0%EF%BC%9A%E9%80%9A%E8%A7%A3%E8%BD%AC%E6%8D%A2%E5%BC%8F%EF%BC%88%E7%BC%96%E7%A8%8B%E7%94%A8%EF%BC%89"><span class="toc-text">5. 译者后记：通解转换式（编程用）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-A%E3%80%91%E7%9A%84%E8%BD%AC%E6%8D%A2%E5%BC%8F"><span class="toc-text">5.1. 【构造式 A】的转换式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E3%80%90%E6%9E%84%E9%80%A0%E5%BC%8F-B%E3%80%91%E7%9A%84%E8%BD%AC%E6%8D%A2%E5%BC%8F"><span class="toc-text">5.2. 【构造式 B】的转换式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E5%B0%8F%E7%BB%93%EF%BC%9A%E9%80%9A%E8%A7%A3%E8%BD%AC%E6%8D%A2%E5%BC%8F%E5%BD%92%E6%95%B4"><span class="toc-text">5.3. 小结：通解转换式归整</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

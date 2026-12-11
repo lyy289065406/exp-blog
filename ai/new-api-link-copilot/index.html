@@ -1,0 +1,599 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>new-api 对接 Copilot 笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">new-api 对接 Copilot 笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/new-api-link-copilot/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>new-api 对接 Copilot 笔记</h1>
+    <p class="meta">EXP · 2026-05-31</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>书接上文，在《<a href="../ai/ai-env/">从零开始搭建 AI 环境</a>》中，我们介绍了大模型网关 new-api：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/01.jpg"></p>
+<p>另一个容易被忽略的大模型入口，是 <a target="_blank" rel="noopener" href="https://github.com/settings/copilot/features">GitHub Copilot</a>。它每月都会给订阅用户或开源贡献者提供一定额度，可以使用 Claude、GPT、Gemini 等大模型。</p>
+<p>问题在于，GitHub Copilot 默认只能通过微软生态里的 IDE 或插件使用，例如 VSCode、Visual Studio 等，不能像普通 API 一样直接配置到 OpenCode。</p>
+<p>那么，有没有办法让 OpenCode 也能使用 GitHub Copilot 里的模型额度？</p>
+<h2 id="0x10-网关代理"><a href="#0x10-网关代理" class="headerlink" title="0x10 网关代理"></a>0x10 网关代理</h2><p>其实 GitHub Copilot 之所以不能被 OpenCode 等 Agent 直接调用，本质原因是它没有对外暴露常见的大模型兼容接口：</p>
+<table>
+<thead>
+<tr>
+<th align="center">接口格式</th>
+<th align="center">API 端点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">OpenAI Compatible</td>
+<td align="center"><code>/chat/completions</code></td>
+</tr>
+<tr>
+<td align="center">OpenAI Responses</td>
+<td align="center"><code>/responses</code></td>
+</tr>
+<tr>
+<td align="center">Anthropic</td>
+<td align="center"><code>/messages</code></td>
+</tr>
+</tbody></table>
+<p>因此解法也很简单：<strong>协议转换</strong>。</p>
+<p>GitHub 上有一个开源网关代理 <a target="_blank" rel="noopener" href="https://github.com/ericc-ch/copilot-api">copilot-api</a>，可以把 Copilot 转为 OpenAI/Anthropic 兼容接口。这样一来，它就可以作为 new-api 的一个上游渠道，间接接入 OpenCode：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/02.jpg"></p>
+<h3 id="0x11-部署"><a href="#0x11-部署" class="headerlink" title="0x11 部署"></a>0x11 部署</h3><p>在《<a href="../ai/ai-env/">从零开始搭建 AI 环境</a>》中，我们使用 Docker 部署了 <a target="_blank" rel="noopener" href="https://github.com/Calcium-Ion/new-api">new-api</a>。在它的 <code>docker-compose.yml</code> 中，可以看到容器网络配置如下：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">networks:
+  new-api-network:
+    driver: bridge<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>为了把 copilot-api 配置成 new-api 的渠道，也建议把 copilot-api 放到 Docker 中运行，并且让它和 new-api 处于同一个容器网络。这样 new-api 才能直接访问 copilot-api 提供的代理服务。</p>
+<p>本文让 AI 修改了 <a target="_blank" rel="noopener" href="https://github.com/Visuals-AI/copilot-api">copilot-api</a> 的启动方式，补充了一个 <code>docker-compose.yml</code>：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">services:
+  copilot-api:
+    build:
+      context: .
+    container_name: copilot-api
+    ports:
+      - "4141:4141"
+    volumes:
+      - ./copilot-data:/root/.local/share/copilot-api
+    networks:
+      - new-api-network
+    restart: unless-stopped
+
+networks:
+  new-api-network:
+    external: true
+    name: new-api_new-api-network<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这份配置重点看 4 个地方：</p>
+<ul>
+<li>服务名：<code>copilot-api</code></li>
+<li>暴露端口：<code>4141</code></li>
+<li>容器网络：与 new-api 共用 <code>new-api-network</code></li>
+<li>存储卷：挂载到 <code>./copilot-data</code>，用于保存 GitHub 认证 Token</li>
+</ul>
+<p>这份配置定义了 copilot-api 在容器里暴露的服务地址就是 <code>http://copilot-api:4141</code> 。</p>
+<blockquote>
+<p>因为部署 new-api 时已经配置了 Docker Desktop 的出口代理，这里就不重复赘述了，代理是必须的，否则无法连接到 Github ：</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/04.jpg"></p>
+<h3 id="0x12-认证"><a href="#0x12-认证" class="headerlink" title="0x12 认证"></a>0x12 认证</h3><p>此时执行 <code>docker-compose up</code> 命令即可启动 <code>copilot-api</code>。</p>
+<p>首次启动时，终端会打印类似下面的设备认证提示：</p>
+<pre class="line-numbers language-text"><code class="language-text">Please enter the code "3543-168F" in https://github.com/login/device<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/03.jpg"></p>
+<p>访问 <a target="_blank" rel="noopener" href="https://github.com/login/device%EF%BC%8C%E9%80%89%E6%8B%A9%E8%A6%81%E6%8E%88%E6%9D%83%E7%9A%84">https://github.com/login/device，选择要授权的</a> GitHub 账号（该账号需要提前开通 GitHub Copilot）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/05.jpg"></p>
+<p>输入终端打印的认证码，例如 <code>3543-168F</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/06.jpg"></p>
+<p>最后点击 <code>Authorize</code> 完成授权：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/07.jpg"><br><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/08.jpg"></p>
+<p>授权成功后，认证 Token 会自动保存到 <code>copilot-data/github_token</code>。</p>
+<p>回到终端，可以看到当前 Copilot 支持的<strong>模型列表</strong> （实际上并非全都可用的）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/09.jpg"></p>
+<p>到这里，copilot-api 已经成功对接到你的 GitHub Copilot 了。</p>
+<h3 id="0x13-获得可用模型"><a href="#0x13-获得可用模型" class="headerlink" title="0x13 获得可用模型"></a>0x13 获得可用模型</h3><p>既然 copilot-api 返回的模型列表并非全都可用，那要怎么得到真正可用的模型列表呢？</p>
+<p>其实很简单，在 <a target="_blank" rel="noopener" href="https://code.visualstudio.com/">VSCode</a> 登录 Github 账号（左下角），然后点击顶部的 Copilot 入口就会打开 Copilot 侧栏，从右下方的模型选单就能看到当前 Github 账号能使用的模型列表：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/18.jpg"></p>
+<blockquote>
+<p>由于 Anthropic 对国内 IP 有访问限制，VSCode 需要设置代理才能看到 Copilot 境外模型，代理配置入口在 File <code>-&gt;</code> Preferences <code>-&gt;</code> Settings <code>-&gt;</code> 检索 <code>Proxy</code></p>
+</blockquote>
+<p>如图所示，VSCode 显示<strong>当前可用的模型</strong>有：</p>
+<ul>
+<li>claude-haiku-4.5</li>
+<li>claude-sonnet-4.5</li>
+<li>claude-sonnet-4.6</li>
+<li>gemini-2.5-pro</li>
+<li>gemini-3-flash-preview</li>
+<li>gemini-3.1-pro-preview</li>
+<li>gpt-5-mini</li>
+<li>gpt-4o</li>
+<li>gpt-4.1</li>
+</ul>
+<blockquote>
+<p>上述模型是我实测可用的，由于 Copilot 本身错误设置了模型参数，社区提交了 issue 尚未解决，这里就不理会了：</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/19.jpg"></p>
+<h2 id="0x20-对接-new-api"><a href="#0x20-对接-new-api" class="headerlink" title="0x20 对接 new-api"></a>0x20 对接 new-api</h2><p>参考《<a href="../ai/ai-env/">从零开始搭建 AI 环境</a>》中的 new-api 配置方式，先在「模型管理」和「价格设置」里添加同名模型：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/11.jpg"></p>
+<p>随后在「渠道管理」中新建两个自定义渠道：</p>
+<table>
+<thead>
+<tr>
+<th align="center">渠道参数</th>
+<th align="left">OpenAI 渠道</th>
+<th align="left">Anthropic 渠道</th>
+<th align="left">备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>类型</strong></td>
+<td align="left"><code>OpenAI</code></td>
+<td align="left"><code>Anthropic Claude</code></td>
+<td align="left">copilot-api 支持两种协议</td>
+</tr>
+<tr>
+<td align="center"><strong>名称</strong></td>
+<td align="left"><code>Copilot-OpenAI</code></td>
+<td align="left"><code>Copilot-Anthropic</code></td>
+<td align="left">自己能理解的任意名称即可</td>
+</tr>
+<tr>
+<td align="center"><strong>密钥</strong></td>
+<td align="left"><code>dummy</code></td>
+<td align="left"><code>dummy</code></td>
+<td align="left">不需要，填任意非空值均可</td>
+</tr>
+<tr>
+<td align="center"><strong>API地址</strong></td>
+<td align="left"><code>http://copilot-api:4141</code></td>
+<td align="left"><code>http://copilot-api:4141</code></td>
+<td align="left">copilot-api 在容器里暴露的服务地址</td>
+</tr>
+<tr>
+<td align="center"><strong>模型</strong></td>
+<td align="left"><code>gemini-2.5-pro</code>, <code>gemini-3-flash-preview</code>, <code>gemini-3.1-pro-preview</code>, <code>gpt-5-mini</code>, <code>gpt-4o</code>, <code>gpt-4.1</code></td>
+<td align="left"><code>claude-haiku-4.5</code>, <code>claude-sonnet-4.5</code>, <code>claude-sonnet-4.6</code></td>
+<td align="left">Claude 模型会检测是不是从 Claude Agent 发出的请求，因此渠道最好分开配置，以便对请求做一些特异化处理</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/13.jpg"></p>
+<p>测试一下，能连通就说明渠道已经打通：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/14.jpg"></p>
+<h2 id="0x30-对接-OpenCode"><a href="#0x30-对接-OpenCode" class="headerlink" title="0x30 对接 OpenCode"></a>0x30 对接 OpenCode</h2><p>最后通过 cc-switch 把 copilot 渠道的新模型配置到 OpenCode 即可。</p>
+<blockquote>
+<p>注意：Claude 模型的接口协议选择 <code>Anthropic</code>，其他模型选择 <code>OpenAI Compatible</code>。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/15.jpg"></p>
+<p>保存配置后，重启 OpenCode 即可生效：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/16.jpg"></p>
+<h2 id="0x40-查看用量"><a href="#0x40-查看用量" class="headerlink" title="0x40 查看用量"></a>0x40 查看用量</h2><p>GitHub Copilot 的模型额度不是无限的，需要定期关注用量。</p>
+<p>可以通过 GitHub Copilot 面板查看：</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/settings/copilot/features">https://github.com/settings/copilot/features</a></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/17.jpg"></p>
+<p>另外，也可以访问 copilot-api 提供的用量查询页面：</p>
+<p><a target="_blank" rel="noopener" href="https://visuals-ai.github.io/copilot-api/?endpoint=http://localhost:4141/usage">https://visuals-ai.github.io/copilot-api/?endpoint=http://localhost:4141/usage</a></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/12.jpg"></p>
+<h2 id="0xF0-后记"><a href="#0xF0-后记" class="headerlink" title="0xF0 后记"></a>0xF0 后记</h2><p>Github 有另一个使用 Go 语言、仿照 <a target="_blank" rel="noopener" href="https://github.com/ericc-ch/copilot-api">copilot-api</a> 重写的代理 <a target="_blank" rel="noopener" href="https://github.com/Visuals-AI/copilot2api-go">copilot2api-go</a>，它也可以用本文同样的方式部署和配置。</p>
+<p>两款代理功能区别不大，后者因为支持 Github 的账号池，会更倾向团队或企业使用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/new-api-link-copilot/20.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/new-api-link-copilot/">https://exp-blog.com/ai/new-api-link-copilot/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/new-api-link-copilot/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fnew-api-link-copilot%2F&amp;body=new-api%20%E5%AF%B9%E6%8E%A5%20Copilot%20%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fnew-api-link-copilot%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fnew-api-link-copilot%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%BD%91%E5%85%B3%E4%BB%A3%E7%90%86"><span class="toc-text">0x10 网关代理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E9%83%A8%E7%BD%B2"><span class="toc-text">0x11 部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E8%AE%A4%E8%AF%81"><span class="toc-text">0x12 认证</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E8%8E%B7%E5%BE%97%E5%8F%AF%E7%94%A8%E6%A8%A1%E5%9E%8B"><span class="toc-text">0x13 获得可用模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AF%B9%E6%8E%A5-new-api"><span class="toc-text">0x20 对接 new-api</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%AF%B9%E6%8E%A5-OpenCode"><span class="toc-text">0x30 对接 OpenCode</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%9F%A5%E7%9C%8B%E7%94%A8%E9%87%8F"><span class="toc-text">0x40 查看用量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%90%8E%E8%AE%B0"><span class="toc-text">0xF0 后记</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

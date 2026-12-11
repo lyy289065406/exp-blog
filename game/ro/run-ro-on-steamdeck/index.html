@@ -1,0 +1,606 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！ | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/run-ro-on-steamdeck/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！</h1>
+    <p class="meta">EXP · 2024-08-10</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>最近入手了一台 SteamDeck 掌机，初衷就是想躺在床上消耗我的库存。</p>
+<p>但是玩着玩着，就恨不得把所有电脑游戏都搬到掌机上，于是就萌生了一个念头：「是不是可以把 RO 也搬到掌机上 ？」</p>
+<p>首先声明两点：</p>
+<ol>
+<li>因为之前打折囤的游戏很多，所以我<strong>没有安装双系统、也没有使用学习版</strong></li>
+<li>我<strong>不喜欢串流</strong>，不然掌机开游戏还要打开电脑，就失去掌机的意义了</li>
+</ol>
+<p>所以我的目的就是让 RO 直接运行在 SteamDeck 的原生系统上。</p>
+<p>先看看最终的实现效果，再来讲解应该怎么做：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1acYJeSEx7" width="100%" height="460" title="掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/bYDOXwV2HDw" width="100%" height="460" title="掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+
+<h2 id="0x10-准备工作"><a href="#0x10-准备工作" class="headerlink" title="0x10 准备工作"></a>0x10 准备工作</h2><p>因为 RO 不属于 steam 官方游戏，因此在安装 RO 之前，需要做一些准备工作：</p>
+<ol>
+<li>SteamDeck 切换到桌面模式：<ul>
+<li>设置管理员密码</li>
+<li>启用 SSH 服务</li>
+<li>安装插件商城 Decky Loader</li>
+<li>安装兼容层管理插件 Wine Cellar</li>
+</ul>
+</li>
+<li>PC 电脑安装 FTP 客户端 FileZilla</li>
+<li>把 wifi 路由器分配给 PC 电脑和 SteamDeck 的 IP 分别固定（绑定 MAC）</li>
+</ol>
+<blockquote>
+<p>这些准备工作在网上可以搜到不少，我只说明关键步骤。特别说明一下是，在 SteamDeck 桌面模式时，建议使用蓝牙接入一套键鼠操作，不然会疯的 …</p>
+</blockquote>
+<h3 id="0x11-设置管理员密码"><a href="#0x11-设置管理员密码" class="headerlink" title="0x11 设置管理员密码"></a>0x11 设置管理员密码</h3><p>新机第一次切换到桌面模式时，可以参考《<a target="_blank" rel="noopener" href="https://www.bilibili.com/read/cv19624277/">SteamDeck OS 设置管理员密码</a>》先设置 deck 用户的密码，这个密码在后面 SSH 连接会用到的，<strong>必须保管好</strong>。</p>
+<p>但除了 deck 的密码，还要把 root 的密码也改掉：</p>
+<p>在 konsole 输入命令：</p>
+<ol>
+<li><code>sudo su</code> 提权到 root 用户</li>
+<li><code>passwd</code> 修改 root 用户密码，也是<strong>必须保管好</strong>，后面安装插件商城要用</li>
+</ol>
+<h2 id="0x12-启用-SSH-服务"><a href="#0x12-启用-SSH-服务" class="headerlink" title="0x12 启用 SSH 服务"></a>0x12 启用 SSH 服务</h2><p>这步对于熟悉 Linux 系统的同学应该很简单了。</p>
+<p>不会的可以参考这篇文章《<a target="_blank" rel="noopener" href="https://shendrick.net/Gaming/2022/05/30/sshonsteamdeck.html">Enabling SSH Server on a Steam Deck</a>》，一步步跟着做就好。</p>
+<p>主要步骤就是在 konsole 输入命令：</p>
+<ol>
+<li><code>sudo systemctl start sshd</code> 启动 SSH 服务</li>
+<li><code>sudo systemctl enable sshd</code> 设置开机自启动</li>
+</ol>
+<p>此时 SSH 服务就是使用了默认配置监听 22 端口。</p>
+<p>假如 SteamDeck 被路由分配的 IP 是 192.168.0.104，那么用 PC 电脑在终端执行命令 <code>ssh deck@192.168.0.104</code>，然后输入前面设置 deck 用户的密码，就能通过 PC 终端登入 SteamDeck。</p>
+<h2 id="0x13-安装插件"><a href="#0x13-安装插件" class="headerlink" title="0x13 安装插件"></a>0x13 安装插件</h2><p>安装插件商城 Decky Loader 和插件 Wine Cellar，都可以参考这篇文章《<a target="_blank" rel="noopener" href="https://sspai.com/post/85809">Decky Loader：让你的 SteamDeck 更好用</a>》。</p>
+<p>这里主要目的是安装 Wine Cellar 插件，便于管理兼容层的安装。</p>
+<p>安装好备用即可，现在不需要安装，</p>
+<blockquote>
+<p>兼容层是按需安装的，非必要不要全部下载，很占存储空间</p>
+</blockquote>
+<h3 id="0x14-安装-FileZilla"><a href="#0x14-安装-FileZilla" class="headerlink" title="0x14 安装 FileZilla"></a>0x14 安装 FileZilla</h3><p>现在切回到 PC 电脑：只需要安装 FTP 客户端 <a target="_blank" rel="noopener" href="https://filezilla-project.org/">FileZilla</a> 即可。</p>
+<p>安装 FileZilla 的主要目的是因为 FileZilla 可以免费支持 SFTP 协议传输文件。</p>
+<p>SFTP 是使用 SSH 封装的加密的 FTP 协议，前面在 SteamDeck 中开启的 SSH 服务，也就是为了此时可以利用 SFTP 进行 PC 和 SteamDeck 之间的文件传输。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/01.jpg"></p>
+<blockquote>
+<p>SteamDeck 的文件系统格式有别于 PC 的文件系统格式，通过读卡器把 TF 插到 PC 上是无法识别的，而且频繁地拆除 TF 卡不但麻烦，还会导致 TF 卡损伤</p>
+</blockquote>
+<h3 id="0x15-绑定-IP"><a href="#0x15-绑定-IP" class="headerlink" title="0x15 绑定 IP"></a>0x15 绑定 IP</h3><p>至此 SteamDeck 和 PC 电脑的准备工作都做完了。</p>
+<p>但不管是现在的 <code>PC FileZilla -&gt; SteamDeck SSH</code>，还是稍后的 <code>SteamDeck RO Client -&gt; PC RO Server</code>，作为服务端的 SteamDeck 或 PC 都不应该随便变更 IP，避免导致要重新配置。</p>
+<p>因此这里建议在路由器中进行「静态 IP 分配」，例如我这里：</p>
+<ol>
+<li>SteamDeck 固定为 192.168.0.104</li>
+<li>PC 固定为 192.168.0.105</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/02.jpg"></p>
+<h2 id="0x20-安装-RO-客户端"><a href="#0x20-安装-RO-客户端" class="headerlink" title="0x20 安装 RO 客户端"></a>0x20 安装 RO 客户端</h2><p>这里我们不要安装在 SteamDeck 的硬盘，而是安装在 TF 卡。</p>
+<p>在 SteamDeck 中， TF 卡的位置是在 <code>/run/media/deck</code> 下，例如我的是 SD256 卡，那么这张卡的根目录就是在 <code>/run/media/deck/SD256</code>，于是游戏的安装目录就在： <code>/run/media/deck/SD256/steamapps/common/</code>。</p>
+<p>现在可以通过 FileZilla 把整个 RO 客户端上传到 <code>/run/media/deck/SD256/steamapps/common/</code> 目录下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/03.jpg"></p>
+<p>上传完成后，如果路径或 exe 启动文件的名称存在特殊字符或中文，需要将其改成英文。</p>
+<p>这里我把目录改名为 <code>RO</code>，启动器改名为 <code>_Ragexe.exe</code>，配置器改名为 <code>_Setup.exe</code> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/04.jpg"></p>
+<p>至此安装就完成了，但是现在还无法运行。</p>
+<blockquote>
+<p>注意上传前，需要把 <code>data/clientinfo.xml</code> 中指定 RO 服务端的 IP 修改为 PC 电脑的局域网 IP（如果服务端在云平台上运行，也可以设置为实际的公网 IP），具体配置方式可参考《<a href="https://exp-blog.com/game/ro/ro-bi-ji-rathena-lian-ji-jiao-cheng/">「RO 笔记」rAthena 联机教程</a>》</p>
+</blockquote>
+<h2 id="0x30-配置：通过-Steam-启动-Ragexe-exe"><a href="#0x30-配置：通过-Steam-启动-Ragexe-exe" class="headerlink" title="0x30 配置：通过 Steam 启动 Ragexe.exe"></a>0x30 配置：通过 Steam 启动 Ragexe.exe</h2><p>回到 SteamDeck 桌面模式，启动桌面上的 Steam :</p>
+<ol>
+<li>在游戏库中，点击左下角的 <code>添加游戏 -&gt; 添加非 Steam 游戏</code></li>
+<li>点击 <code>浏览</code>，切到刚刚上传 RO 的目录 <code>/run/media/deck/SD256/steamapps/common/RO</code></li>
+<li>选中 <code>_Ragexe.exe</code>，点击 <code>Open</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/09.jpg"></p>
+<p>此时 <code>_Ragexe.exe</code> 会出现在游戏库的「未分类」中：</p>
+<ol>
+<li>右击 <code>_Ragexe.exe -&gt; 属性</code></li>
+<li>在「快捷方式」中可以修改 缩略图标 和 显示名称，这里改为 <code>仙境RO传说</code> </li>
+<li>检查下方的启动路径就是我们前面选择的路径，无需改动</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/10.jpg"></p>
+<p>返回到游戏库列表中，可以发现入口已经变成 <code>仙境RO传说</code>。</p>
+<p>这里顺便改一下游戏图片（图片可以通过 FileZilla 预先上传到 SteamDeck）：</p>
+<ol>
+<li>设置封面图：点击 <code>仙境RO传说</code>，然后在封面位置右击，选择 <code>设置自定义背景</code></li>
+<li>设置专辑图：点击「未分类」专辑目录，右击 <code>仙境RO传说 -&gt; 管理 -&gt; 设置自定义艺术作品</code></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/11.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/12.jpg"></p>
+<h2 id="0x40-配置：通过-Steam-启动-Setup-exe"><a href="#0x40-配置：通过-Steam-启动-Setup-exe" class="headerlink" title="0x40 配置：通过 Steam 启动 Setup.exe"></a>0x40 配置：通过 Steam 启动 Setup.exe</h2><p>除了添加 RO 启动器 <code>_Ragexe.exe</code> 之外，还要添加RO 配置器 <code>_Setup.exe</code>。</p>
+<p>主要是因为我们第一次启动 RO 前，需要先执行 <code>_Setup.exe</code> 指定当前系统的显卡和分辨率，否则 RO 有可能无法启动的。</p>
+<p>添加方式和 <code>_Ragexe.exe</code> 一样，这里就不再赘述了。</p>
+<blockquote>
+<p>我这里把 <code>_Setup.exe</code> 的显示名称更改为 <code>仙境RO传说-配置</code></p>
+</blockquote>
+<h2 id="0x50-设置兼容层"><a href="#0x50-设置兼容层" class="headerlink" title="0x50 设置兼容层"></a>0x50 设置兼容层</h2><p>至此我们已经完成 SteamDeck 在桌面模式下的全部配置了，现在重启 SteamDeck 回到大屏模式。</p>
+<p>找到 <code>仙境RO传说</code> 和 <code>仙境RO传说-配置</code> ，都一样点开后设置：</p>
+<ol>
+<li>先不要点击 <code>开始游戏</code>，因为还不能运行</li>
+<li>点击左侧的齿轮 <code>设置 -&gt; 属性</code></li>
+<li>「兼容层」勾选 <code>强制使用特定 Steam Play 兼容性工具</code></li>
+<li>下拉中选择兼容层版本为 <code>Proton 8.0-5</code>，如果尚未安装会自动安装</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/13.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/17.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/15.jpg"></p>
+<h2 id="0x60-设置显卡和分辨率"><a href="#0x60-设置显卡和分辨率" class="headerlink" title="0x60 设置显卡和分辨率"></a>0x60 设置显卡和分辨率</h2><p>安装完兼容层后，首先运行 <code>仙境RO传说-配置</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/18.jpg"></p>
+<p>和 PC 一样会打开一个配置界面：</p>
+<ol>
+<li>在 <code>Graphics Device</code> 中选择 SteamDeck 的显卡 <code>AMD radeon VANGOGH</code></li>
+<li>在 <code>Resolution</code> 中选择 SteamDeck 的分辨率 <code>1280 x 720 x 32</code></li>
+<li>点击 <code>OK</code></li>
+</ol>
+<blockquote>
+<p>这个界面只能用触摸屏，而且鼠标位置有点问题，比较难选中，耐心一些</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/20.jpg"></p>
+<p>做完这步后，会自动生成配置文件在 RO 客户端的根目录，此后才能真正运行 RO。</p>
+<h2 id="0x70-设置-RO-控制器按键布局"><a href="#0x70-设置-RO-控制器按键布局" class="headerlink" title="0x70 设置 RO 控制器按键布局"></a>0x70 设置 RO 控制器按键布局</h2><p>在启动 RO 前，先设置控制器按键布局。</p>
+<p>点开 <code>仙境RO传说</code>，选择手柄图标，默认情况下我觉得最合适的布局应该是 <code>网页浏览器</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/23.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/run-ro-on-steamdeck/22.jpg"></p>
+<p>在这个按键布局的情况下，基本操作是：</p>
+<ol>
+<li>右触摸块： 鼠标移动（人物移动）</li>
+<li>左触摸块： 鼠标滚轮（画面缩放）</li>
+<li>A： 回车键（NPC 交互、切换聊天模式）</li>
+<li>X： 唤出键盘（输入账密、指令、聊天）</li>
+<li>LT： 鼠标精准右击</li>
+<li>RT： 鼠标精准左击</li>
+</ol>
+<p>我还设置了 4 个 背键为 F1 ~ F4，主要为了方便释放常用技能。</p>
+<blockquote>
+<p>按键布局根据自己需求随时调整即可，这里不再展开。但需要说明的是，手柄肯定没办法模拟键盘的全部键位的，而 RO 的快捷键又很多，所以也有一点遗憾就是了</p>
+</blockquote>
+<h2 id="0x80-RO，启动！"><a href="#0x80-RO，启动！" class="headerlink" title="0x80 RO，启动！"></a>0x80 RO，启动！</h2><p>至此已经可以在 SteamDeck 上面玩 RO 咯 ~ </p>
+<p>PC 启动 RO 服务端，打开 <code>仙境RO传说</code>，点击 <code>开始游戏</code> 冲吧！</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1acYJeSEx7" width="100%" height="460" title="掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/bYDOXwV2HDw" width="100%" height="460" title="掌上仙境？教你如何在 SteamDeck 原生系统上运行 RO ！" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/run-ro-on-steamdeck/">https://exp-blog.com/game/ro/run-ro-on-steamdeck/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/run-ro-on-steamdeck/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Frun-ro-on-steamdeck%2F&amp;body=%E6%8E%8C%E4%B8%8A%E4%BB%99%E5%A2%83%EF%BC%9F%E6%95%99%E4%BD%A0%E5%A6%82%E4%BD%95%E5%9C%A8%20SteamDeck%20%E5%8E%9F%E7%94%9F%E7%B3%BB%E7%BB%9F%E4%B8%8A%E8%BF%90%E8%A1%8C%20RO%20%EF%BC%81%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Frun-ro-on-steamdeck%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Frun-ro-on-steamdeck%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">0x10 准备工作</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E8%AE%BE%E7%BD%AE%E7%AE%A1%E7%90%86%E5%91%98%E5%AF%86%E7%A0%81"><span class="toc-text">0x11 设置管理员密码</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x12-%E5%90%AF%E7%94%A8-SSH-%E6%9C%8D%E5%8A%A1"><span class="toc-text">0x12 启用 SSH 服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x13-%E5%AE%89%E8%A3%85%E6%8F%92%E4%BB%B6"><span class="toc-text">0x13 安装插件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x14-%E5%AE%89%E8%A3%85-FileZilla"><span class="toc-text">0x14 安装 FileZilla</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x15-%E7%BB%91%E5%AE%9A-IP"><span class="toc-text">0x15 绑定 IP</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AE%89%E8%A3%85-RO-%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">0x20 安装 RO 客户端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E9%85%8D%E7%BD%AE%EF%BC%9A%E9%80%9A%E8%BF%87-Steam-%E5%90%AF%E5%8A%A8-Ragexe-exe"><span class="toc-text">0x30 配置：通过 Steam 启动 Ragexe.exe</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E9%85%8D%E7%BD%AE%EF%BC%9A%E9%80%9A%E8%BF%87-Steam-%E5%90%AF%E5%8A%A8-Setup-exe"><span class="toc-text">0x40 配置：通过 Steam 启动 Setup.exe</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E8%AE%BE%E7%BD%AE%E5%85%BC%E5%AE%B9%E5%B1%82"><span class="toc-text">0x50 设置兼容层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E8%AE%BE%E7%BD%AE%E6%98%BE%E5%8D%A1%E5%92%8C%E5%88%86%E8%BE%A8%E7%8E%87"><span class="toc-text">0x60 设置显卡和分辨率</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E8%AE%BE%E7%BD%AE-RO-%E6%8E%A7%E5%88%B6%E5%99%A8%E6%8C%89%E9%94%AE%E5%B8%83%E5%B1%80"><span class="toc-text">0x70 设置 RO 控制器按键布局</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-RO%EF%BC%8C%E5%90%AF%E5%8A%A8%EF%BC%81"><span class="toc-text">0x80 RO，启动！</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

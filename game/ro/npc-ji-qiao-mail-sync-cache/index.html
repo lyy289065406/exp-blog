@@ -1,0 +1,585 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「NPC 技巧」利用邮件触发客户端缓存同步数据库 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「NPC 技巧」利用邮件触发客户端缓存同步数据库</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/npc-ji-qiao-mail-sync-cache/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「NPC 技巧」利用邮件触发客户端缓存同步数据库</h1>
+    <p class="meta">EXP · 2024-07-03</p>
+    
+      <div class="prose" id="article-body"><h2 id="RO-双端的数据读写机制"><a href="#RO-双端的数据读写机制" class="headerlink" title="RO 双端的数据读写机制"></a>RO 双端的数据读写机制</h2><p>在 rAthena 中，数据库的读写操作有特定的时间节点：</p>
+<p>对于客户端：</p>
+<ul>
+<li>读取数据库固定是人物登录时的第一个动作</li>
+<li>写入数据库固定是人物登出时的最后一个动作</li>
+<li><code>conf/map_athena.conf</code> 中的 <code>autosave_time</code>： 可以控制客户端缓存数据与数据库同步的定时间隔</li>
+</ul>
+<p>对于服务端：</p>
+<ul>
+<li>NPC 脚本的 <code>query_sql</code>： 没有缓存，总是实时读写数据库</li>
+<li>NPC 脚本的 <code>query_sql_async</code>： 纯粹开子线程异步读写数据库，效果和 <code>query_sql</code> 一样</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/npc-ji-qiao-mail-sync-cache/01.jpg"></p>
+<p>由于上述机制，像背包表 <code>inventory</code> 和仓库表 <code>storage</code> 等数据，在玩家游戏过程中只是实时写入到客户端缓存，不会直接同步到数据库。</p>
+<blockquote>
+<p>GF 每次维护的时候，GM 总是要求玩家主动提前下线，避免回档，究其原因就是让玩家通过登出行为触发缓存同步到数据库。</p>
+</blockquote>
+<p>故而，当 NPC 脚本在玩家在线期间、直接修改了玩家的背包表 <code>inventory</code> 或仓库表 <code>storage</code> 时，若不同时修改客户端的缓存数据，那么当玩家登出时，缓存数据会覆写数据库，导致数据库的变更无效。</p>
+<p>因此，大部分情况下，不建议 NPC 脚本直接与数据库交互：</p>
+<ul>
+<li>数据库读取可能会得到过期数据</li>
+<li>数据库写入的数据最终会被客户端缓存数据覆盖</li>
+</ul>
+<h2 id="在服务端触发客户端缓存同步"><a href="#在服务端触发客户端缓存同步" class="headerlink" title="在服务端触发客户端缓存同步"></a>在服务端触发客户端缓存同步</h2><p>然而，某些 NPC 脚本命令，可以实时触发客户端实时同步缓存到数据库。</p>
+<p>其中最简单的命令就是内部邮件 <code>mail</code>，它有两个触发同步的时机：</p>
+<ul>
+<li>发送邮件时，会实时写入邮件表 <code>mail</code> 和附件表 <code>mail_attachments</code></li>
+<li>收取邮件附件时，会实时读取附件表 <code>mail_attachments</code> 到缓存，然后写入背包表 <code>inventory</code></li>
+</ul>
+<p>因此，如果想在 NPC 脚本篡改物品数据，可以通过以下方式实现：</p>
+<ol>
+<li>使用 NPC 脚本发送邮件</li>
+<li>立即修改邮件附件表 <code>mail_attachments</code> 中的物品数据</li>
+<li>玩家接收邮件附件时，读取篡改后的物品数据到缓存，最终写入背包表 <code>inventory</code></li>
+</ol>
+<p>当 rAthena 没有提供接口修改物品某些参数时，可以使用这种方法直接修改数据库。</p>
+<p>例如，在早期的 rAthena 版本中，不存在 NPC 命令 <code>getitem4</code>，此时便可利用 <code>mail</code> 机制把包含 “评价等级” <code>enchantgrade</code> 的道具送入玩家背包。</p>
+<h2 id="示例代码"><a href="#示例代码" class="headerlink" title="示例代码"></a>示例代码</h2><pre class="line-numbers language-c++"><code class="language-c++">// 通过邮件发送装备给当前玩家
+//============================================================ 
+// - param: .@equip_id 装备 ID
+// - param: .@email_sender$ 邮件发送人名称（后台无校验，任意即可）
+// - param: .@email_revcer 邮件接收角色 ID（默认当前玩家）
+// - param: .@email_title$ 邮件标题
+// - param: .@email_body$ 邮件正文
+// - param: .@refine_lv 精炼等级，范围 [0, 20]
+// - param: .@grade_lv 评价等级，范围 [0, 4]
+// - param: .@card_id_0 卡槽 0 的卡片 ID
+// - param: .@card_id_1 卡槽 1 的卡片 ID
+// - param: .@card_id_2 卡槽 2 的卡片 ID
+// - param: .@card_id_3 卡槽 3 的卡片 ID
+// - param: .@roa_idx_0 词条 0 的索引值
+// - param: .@roa_val_0 词条 0 的效果值
+// - param: .@roa_idx_1 词条 1 的索引值
+// - param: .@roa_val_1 词条 1 的效果值
+// - param: .@roa_idx_2 词条 2 的索引值
+// - param: .@roa_val_2 词条 2 的效果值
+// - param: .@roa_idx_3 词条 3 的索引值
+// - param: .@roa_val_3 词条 3 的效果值
+// - param: .@roa_idx_4 词条 4 的索引值
+// - param: .@roa_val_4 词条 4 的效果值
+// - return: .@is_ok 是否成功
+function    script    F_SEND_EQUIP_TO_EMAIL    {
+    .@equip_id = getarg(0);
+    .@email_sender$ = getarg(1, "System");
+    .@email_revcer = getarg(2, callfunc("F_CHAR_ID"));
+    .@email_title$ = getarg(3, "系统邮件");
+    .@email_body$ = getarg(4, "");
+    .@refine_lv = getarg(5, 0);
+    .@grade_lv = getarg(6, 0);
+    .@card_id_0 = getarg(7, 0);
+    .@card_id_1 = getarg(8, 0);
+    .@card_id_2 = getarg(9, 0);
+    .@card_id_3 = getarg(10, 0);
+    .@roa_idx_0 = getarg(11, 0);
+    .@roa_val_0 = getarg(12, 0);
+    .@roa_idx_1 = getarg(13, 0);
+    .@roa_val_1 = getarg(14, 0);
+    .@roa_idx_2 = getarg(15, 0);
+    .@roa_val_2 = getarg(16, 0);
+    .@roa_idx_3 = getarg(17, 0);
+    .@roa_val_3 = getarg(18, 0);
+    .@roa_idx_4 = getarg(19, 0);
+    .@roa_val_4 = getarg(20, 0);
+
+    .@is_ok = false;
+    .@refine_lv = callfunc("F_IN_RANGE", 0, .@refine_lv, 20);
+    .@grade_lv = callfunc("F_IN_RANGE", 0, .@grade_lv, 4);
+
+    // 发送邮件（含有附件装备 .@equip_id）
+    .@zeny = 0;
+    setarray .@mail_item[0], .@equip_id;     // 附件物品清单
+    setarray .@mail_amount[0], 1;            // 附件物品数量
+    mail .@email_revcer, .@email_sender$, .@email_title$, .@email_body$, .@zeny, .@mail_item, .@mail_amount;
+
+    .@interval = 200;    // ms
+    .@cnt = 0;
+    .@MAX_RETRY = 50;
+    while (.@cnt < .@MAX_RETRY) {
+        sleep2 .@interval;    // 等待邮件数据入库
+        .@cnt += 1;
+
+        // 获取最后一封邮件的 ID（含有附件装备 .@equip_id）
+        .@sql$ = "SELECT a.`id`, b.`index` FROM `mail` AS a, `mail_attachments` AS b WHERE " + 
+                    " a.`send_id` = 0 AND " + 
+                    " a.`dest_id` = " + .@email_revcer + " AND " + 
+                    " a.`id` = b.`id` AND " + 
+                    " b.`nameid` = " + .@equip_id + 
+                    " ORDER BY a.`id` DESC LIMIT 1";
+        .@line_num = query_sql(.@sql$, .@ids, .@indexs);
+        if (.@line_num > 0) {
+            break;
+        }
+    }
+    if (.@cnt >= .@MAX_RETRY) {
+        return .@is_ok;
+    }
+
+    // 篡改附件的装备数据
+    .@sql$ = "UPDATE `mail_attachments` SET " + 
+                "  `refine` = " + .@refine_lv + 
+                ", `enchantgrade` = " + .@grade_lv + 
+                ", `card0` = " + .@card_id_0 + ", `card1` = " + .@card_id_1 + 
+                ", `card2` = " + .@card_id_2 + ", `card3` = " + .@card_id_3 + 
+                ", `option_id0` = " + .@roa_idx_0 + ", `option_val0` = " + .@roa_val_0 + 
+                ", `option_id1` = " + .@roa_idx_1 + ", `option_val1` = " + .@roa_val_1 + 
+                ", `option_id2` = " + .@roa_idx_2 + ", `option_val2` = " + .@roa_val_2 + 
+                ", `option_id3` = " + .@roa_idx_3 + ", `option_val3` = " + .@roa_val_3 + 
+                ", `option_id4` = " + .@roa_idx_4 + ", `option_val4` = " + .@roa_val_4 + 
+            " WHERE " + 
+                "`id` = " + .@ids[0] + " AND " + 
+                "`index` = " + .@indexs[0]
+            ;
+    .@rst = query_sql(.@sql$);
+    .@is_ok = (.@rst == 0 ? true : false);
+    return .@is_ok;
+}<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/npc-ji-qiao-mail-sync-cache/02.jpg"></p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1FE421w7jG" width="100%" height="460" title="RO 邮件评级演示" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/W8Tf4sWqY2o" width="100%" height="460" title="RO 邮件评级演示" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/npc-ji-qiao-mail-sync-cache/">https://exp-blog.com/game/ro/npc-ji-qiao-mail-sync-cache/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/npc-ji-qiao-mail-sync-cache/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fnpc-ji-qiao-mail-sync-cache%2F&amp;body=%E3%80%8CNPC%20%E6%8A%80%E5%B7%A7%E3%80%8D%E5%88%A9%E7%94%A8%E9%82%AE%E4%BB%B6%E8%A7%A6%E5%8F%91%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BC%93%E5%AD%98%E5%90%8C%E6%AD%A5%E6%95%B0%E6%8D%AE%E5%BA%93%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fnpc-ji-qiao-mail-sync-cache%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fnpc-ji-qiao-mail-sync-cache%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#RO-%E5%8F%8C%E7%AB%AF%E7%9A%84%E6%95%B0%E6%8D%AE%E8%AF%BB%E5%86%99%E6%9C%BA%E5%88%B6"><span class="toc-text">RO 双端的数据读写机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E6%9C%8D%E5%8A%A1%E7%AB%AF%E8%A7%A6%E5%8F%91%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BC%93%E5%AD%98%E5%90%8C%E6%AD%A5"><span class="toc-text">在服务端触发客户端缓存同步</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A4%BA%E4%BE%8B%E4%BB%A3%E7%A0%81"><span class="toc-text">示例代码</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

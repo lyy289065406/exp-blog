@@ -1,0 +1,809 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>LAMP + WordPress 部署笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">LAMP + WordPress 部署笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/website/wordpress-bu-shu-bi-ji/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+      
+    </div>
+    <h1>LAMP + WordPress 部署笔记</h1>
+    <p class="meta">EXP · 2018-06-28</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-前言"><a href="#1-前言" class="headerlink" title="1. 前言"></a>1. 前言</h2><p>现在网上虽然有大量WAMP、LAMP、LNMP环境部署的文章，但是不少都过期了或者没有完整的体系、或者没有说明环境版本、再不然就是太罗嗦找不到部署重点。因为环境和版本的各种问题，我在云服务器上面部署的时候碰了不少壁。</p>
+<p>这篇笔记是我在全新安装的、干净的Centos7.4系统的基础下，重复部署了5次<font color="red">LAMP</font>环境之后总结出来的，尽量只罗列出安装环境所用到的每个命令步骤以及说明，不含多余的东西，<font color="red">安装目录也基本使用了默认目录，没有去改动，便于大家复制部署</font>。</p>
+<p>至于WAMP与LNMP不在本文讨论范围内，主要因为WAMP比较简单。而就个人而已，相比于Nginx更习惯Apache，所以最终选了LAMP。</p>
+<h2 id="2-安装软件说明"><a href="#2-安装软件说明" class="headerlink" title="2. 安装软件说明"></a>2. 安装软件说明</h2><table>
+<thead>
+<tr>
+<th align="center">英文缩写</th>
+<th align="center">释义</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">适用平台</td>
+<td align="center">本地物理机/本地虚拟机/云服务器</td>
+<td align="center">本文使用的是 <a target="_blank" rel="noopener" href="https://cloud.tencent.com/product/cvm">腾讯云CVM服务器</a></td>
+</tr>
+<tr>
+<td align="center"><del>WAMP</del></td>
+<td align="center"><del>Windows + Apache + Mysql + PHP</del></td>
+<td align="center"><del>Web应用软件集成环境（Window系统）</del></td>
+</tr>
+<tr>
+<td align="center"><del>LNMP</del></td>
+<td align="center"><del>Linux + Nginx + Mysql + PHP</del></td>
+<td align="center"><del>Web应用软件集成环境（Linux系统）</del></td>
+</tr>
+<tr>
+<td align="center">LAMP</td>
+<td align="center">Linux + Apache + Mysql + PHP</td>
+<td align="center">Web应用软件集成环境（Linux系统）</td>
+</tr>
+<tr>
+<td align="center">L</td>
+<td align="center">Linux系统</td>
+<td align="center">本文使用的版本号是Centos 7.4.1708</td>
+</tr>
+<tr>
+<td align="center">A</td>
+<td align="center">Apache</td>
+<td align="center">本文使用的版本号是2.4.6</td>
+</tr>
+<tr>
+<td align="center">M</td>
+<td align="center">MariaDB / Mysql</td>
+<td align="center">本文使用的是MariaDB 5.5.56</td>
+</tr>
+<tr>
+<td align="center">P</td>
+<td align="center">PHP</td>
+<td align="center">本文使用的版本号是5.6.36</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-关于MariaDB数据库"><a href="#2-1-关于MariaDB数据库" class="headerlink" title="2.1. 关于MariaDB数据库"></a>2.1. 关于MariaDB数据库</h3><p>MariaDB 是 Mysql 的分支版本，完全兼容 Mysql。</p>
+<p>本文的操作系统是基于 Centos 的，Centos 默认使用的就是 MarriDB。之所以不使用 Mysql，是因为 Mysql 被 Oracle 收购后存在闭源风险，因此建议使用 MariaDB。</p>
+<h3 id="2-2-关于PHP版本"><a href="#2-2-关于PHP版本" class="headerlink" title="2.2. 关于PHP版本"></a>2.2. 关于PHP版本</h3><p>另外，出于系统安全起见，这里特别提及一下PHP的版本号问题：</p>
+<p>2018年01月22日公布了一个 <strong>CVE-2018-5711: PHP GD库拒绝服务漏洞</strong>：</p>
+<p><a target="_blank" rel="noopener" href="https://help.aliyun.com/noticelist/articleid/20788282.html">https://help.aliyun.com/noticelist/articleid/20788282.html</a></p>
+<p>大概意思就是若PHP开启了GD库模块，那么就有可能被一张恶意GIF搞到CPU满荷死机（现在WordPress普遍都会使用timthumb.php对缩略图进行缓存优化以加速网站访问，这个功能会用到GD库）。</p>
+<p><strong>受这个BUG影响的PHP版本</strong>：</p>
+<ul>
+<li>PHP 5 &lt; 5.6.33版本</li>
+<li>PHP 7.0 &lt; 7.0.27版本</li>
+<li>PHP 7.1 &lt; 7.1.13版本</li>
+<li>PHP 7.2 &lt; 7.2.1版本</li>
+</ul>
+<p>这篇文章我使用的是5.6.36版本。之所以没有选择最新的PHP 7.x版本，是因为LAMP环境下，PHP还要安装与之配套版本的phpMyAdmin让PHP访问数据库。而我没有刻意去找与 7.x配套的phpMyAdmin，所以用了5.6.36。其实5.x还是没什么所谓，只要注意不要安装有问题的版本就好。</p>
+<p>顺便一提，<strong>windows环境</strong>还要区分<strong>线程安全版本</strong>和<strong>非线程安全版本</strong>，至于为什么自行百度。但本文说的是<strong>Linux环境，就无需考虑了</strong>。</p>
+<h2 id="3-LAMP环境安装"><a href="#3-LAMP环境安装" class="headerlink" title="3. LAMP环境安装"></a>3. LAMP环境安装</h2><h3 id="3-1-安装操作系统：Linux-CentOS-Linux-release-7-4-1708-Core"><a href="#3-1-安装操作系统：Linux-CentOS-Linux-release-7-4-1708-Core" class="headerlink" title="3.1. 安装操作系统：Linux - CentOS Linux release 7.4.1708 (Core)"></a>3.1. 安装操作系统：Linux - CentOS Linux release 7.4.1708 (Core)</h3><p>操作系统安装过程略，因为无论是在本地物理机、虚拟机，还是在云服务器，都是可以傻瓜式安装，此处就不多言了。</p>
+<p>查看系统版本号:</p>
+<blockquote>
+<p>cat /etc/redhat-release</p>
+</blockquote>
+<p>更新操作系统（可选，建议）：</p>
+<blockquote>
+<p>yum clean all<br>yum -y update</p>
+</blockquote>
+<h3 id="3-2-安装Apache-2-4-6-CentOS"><a href="#3-2-安装Apache-2-4-6-CentOS" class="headerlink" title="3.2. 安装Apache/2.4.6 (CentOS)"></a>3.2. 安装Apache/2.4.6 (CentOS)</h3><p>安装默认Apache：</p>
+<blockquote>
+<p>yum -y install httpd</p>
+</blockquote>
+<p>查看Apache版本号：</p>
+<blockquote>
+<p>apachectl -v</p>
+</blockquote>
+<p>启动Apache：</p>
+<blockquote>
+<p>systemctl start httpd</p>
+</blockquote>
+<p>使得Apache开机启动：</p>
+<blockquote>
+<p>systemctl enable httpd</p>
+</blockquote>
+<p>测试Apache是否安装成功，浏览器打开网址：</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="http://127.0.0.1/">http://127.0.0.1</a></p>
+</blockquote>
+<p>注意，若打不开，检查下：</p>
+<ul>
+<li>① 防火墙要开放80端口入网规则</li>
+<li>② 若是云服务器IP要改成公网地址</li>
+<li>③ 若是云服务器要配置安全组策略开放80端口</li>
+</ul>
+<p>为WordPress开启mod_rewrite模块功能（用于支持“固定链接”和“站点网络”功能），使用vi打开Apache配置文件：</p>
+<blockquote>
+<p>vi /etc/httpd/conf/httpd.conf</p>
+</blockquote>
+<p>定位到&lt;directory&gt;段修改下列语句，其他部分不用修改。</p>
+<blockquote>
+<p>AllowOverride <strong>None</strong>   修改为  AllowOverride <strong>All</strong></p>
+</blockquote>
+<p>定位到&lt;directory “/var/www”&gt;段修改下列语句，其他部分不用修改。</p>
+<blockquote>
+<p>AllowOverride <strong>None</strong>   修改为  AllowOverride <strong>All</strong></p>
+</blockquote>
+<p>定位到&lt;directory “/var/www/html”&gt;段修改下列语句，其他部分不用修改。</p>
+<blockquote>
+<p>AllowOverride <strong>None</strong>   修改为  AllowOverride <strong>All</strong></p>
+</blockquote>
+<p><strong>至此Apache安装完成</strong>。</p>
+<p><strong>注意</strong>（这些先记下来，不用动，后面有用）：</p>
+<ul>
+<li>① 此时Centos会多了一个<font color="red">用户apache，用户组为apache</font>。</li>
+<li>② Apache的<font color="red">html项目默认路径</font>为：</li>
+</ul>
+<blockquote>
+<p>/var/www/html</p>
+</blockquote>
+<h3 id="3-3-安装MariaDB-5-5-56"><a href="#3-3-安装MariaDB-5-5-56" class="headerlink" title="3.3. 安装MariaDB-5.5.56"></a>3.3. 安装MariaDB-5.5.56</h3><p>安装默认MariaDB：</p>
+<blockquote>
+<p>yum install mariadb-server mariadb</p>
+</blockquote>
+<p>启动MariaDB：</p>
+<blockquote>
+<p>systemctl start mariadb</p>
+</blockquote>
+<p>因首次安装，配置MariaDB：</p>
+<blockquote>
+<p>mysql_secure_installation</p>
+</blockquote>
+<p>此时会问你几个问题：</p>
+<blockquote>
+<p><strong>Enter current password for root (enter for none):</strong><br>　　要求输入root用户当前密码，<strong>由于没有，直接回车不要输入任何东西</strong>，不然不能往下<br><strong>Set root password? [Y/n]</strong><br>　　是否设置root用户密码，<strong>选Y</strong>， 然后自己设置密码<br><strong>Remove anonymous users? [Y/n]</strong><br>　　是否移除anonymous 用户，<strong>选Y</strong>，这个用户仅用于测试，在服务器上可能有提权隐患<br><strong>Disallow root login remotely? [Y/n]</strong><br>　　是否禁止root用户远程登录，<strong>选Y</strong>， 为了安全起见，等下再建一个用户用于远程访问。<br>　　一般情况下服务器也不应该开放3306端口（除非要迁移数据），容易被攻击。<br><strong>Remove test database and access to it? [Y/n]</strong><br>　　是否移除测试数据库，<strong>选Y</strong>， 没什么用<br><strong>Reload privilege tables now? [Y/n]</strong><br>　　是否重载权限表使所有设置生效，<strong>选Y</strong></p>
+</blockquote>
+<p>使得MariaDB开机启动：</p>
+<blockquote>
+<p>systemctl enable mariadb</p>
+</blockquote>
+<p>连接MariaDB数据库，输入刚才设置的密码：</p>
+<blockquote>
+<p>mysql -u root -p</p>
+</blockquote>
+<p>创建wordpress数据库（后面部署WordPress要用到，记住<font color="red">数据库名wordpress</font>）：</p>
+<blockquote>
+<p>create database <font color="red">wordpress</font>;</p>
+</blockquote>
+<p>建议创建一个WordPress专用的<font color="red">数据库用户wpUser</font> ，而不要用root用户：</p>
+<blockquote>
+<p>create user <font color="red">wpUser</font> identified by '<font color="red">wpPasswd</font>';</p>
+</blockquote>
+<p>授予其wordpress数据库所有权限并可用于远程登陆（但<strong>平时不要开放远程登陆端口</strong>，可通过防火墙或云服务的安全组策略对3306端口进行拦截）：</p>
+<blockquote>
+<p>grant all privileges on <font color="red">wordpress.</font> to '<font color="red">wpUser</font>'@'<font color="red">%</font>' identified by '<font color="red">wpPasswd</font>' with grant option;</p>
+</blockquote>
+<p>刷新权限表使前面设置生效：</p>
+<blockquote>
+<p>flush privileges;</p>
+</blockquote>
+<p>断开数据库连接：</p>
+<blockquote>
+<p>exit;</p>
+</blockquote>
+<p><strong>至此MariaDB安装完成</strong>。</p>
+<h3 id="3-4-安装PHP-5-6-36"><a href="#3-4-安装PHP-5-6-36" class="headerlink" title="3.4. 安装PHP 5.6.36"></a>3.4. 安装PHP 5.6.36</h3><p>由于PHP官网的源可能比较旧（默认是5.4），这里换一个安装源：</p>
+<blockquote>
+<p>rpm -Uvh <a target="_blank" rel="noopener" href="https://mirror.webtatic.com/yum/el7/webtatic-release.rpm">https://mirror.webtatic.com/yum/el7/webtatic-release.rpm</a></p>
+</blockquote>
+<p>若报错：<em>epel-release &gt;= 7 is needed by webtatic-release-7-3.noarch</em> , 先安装这个工具（<strong>安装完后重新跑前一个命令</strong>）：</p>
+<blockquote>
+<p>yum -y install epel-release</p>
+</blockquote>
+<p>然后看一下有没有我们要装的PHP版本（所列印表单的第二列就是版本号，若看到PHP 5.6相关组件都是大于5.6.33 版本的，则可以安装）：</p>
+<blockquote>
+<p>yum list php*</p>
+</blockquote>
+<p>安装PHP 5.6的组件（这些模块就是从列表中选的，注意不用加后缀）：</p>
+<blockquote>
+<p>yum install php56w php56w-mysql php56w-gd libjpeg* php56w-ldap php56w-odbc php56w-pear php56w-xml php56w-xmlrpc php56w-mbstring php56w-bcmath </p>
+</blockquote>
+<p>PHP 5.6还要额外安装一个加密组件：</p>
+<blockquote>
+<p>yum groupinstall “development tools”<br>yum -y install mhash mhash-devel mcrypt</p>
+</blockquote>
+<p>另外PHP的配置文件在这里（暂时<strong>不需要动</strong>）：</p>
+<blockquote>
+<p>/etc/php.ini</p>
+</blockquote>
+<p>查看PHP版本号：</p>
+<blockquote>
+<p>php -v</p>
+</blockquote>
+<p><strong>至此PHP安装完成</strong>。</p>
+<h3 id="3-5-安装phpMyAdmin"><a href="#3-5-安装phpMyAdmin" class="headerlink" title="3.5. 安装phpMyAdmin"></a>3.5. 安装phpMyAdmin</h3><p>这个工具是通过web界面管理数据库的（Web版本的数据库客户端工具），依赖于PHP，所以版本要与PHP配套。Centos7自带的phpmyadmin可用于PHP5.x，直接安装就可以了：</p>
+<blockquote>
+<p>yum -y install phpmyadmin</p>
+</blockquote>
+<p>安装完后重启下Apache服务：</p>
+<blockquote>
+<p>systemctl restart httpd.service</p>
+</blockquote>
+<p>测试phpMyAdmin是否安装成功，浏览器打开网址：</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="http://127.0.0.1/phpMyAdmin/index.php">http://127.0.0.1/phpMyAdmin/index.php</a></p>
+</blockquote>
+<p>注意，若打不开，检查下：</p>
+<ul>
+<li>① 防火墙要开放80、3306端口入网规则</li>
+<li>② 若是云服务器IP要改成公网地址</li>
+<li>③ 若是云服务器要配置安全组策略开放80、3306端口</li>
+<li>④ 若部署在云服务器，不建议放权打开这个地址</li>
+</ul>
+<p>使用vi命令修改phpMyAdmin的配置文件用于连接数据库：</p>
+<blockquote>
+<p>vi /etc/phpMyAdmin config.inc.php</p>
+</blockquote>
+<p>由于使用MariaDB / Mysql数据库，很多选项保持默认值即可，只要把刚才设置的数据库帐密设置进去即可：</p>
+<blockquote>
+<p>$cfg['Servers'][$i]['user'] = '<font color="red">wpUser</font>';<br>cfg['Servers'][$i]['password'] = '<font color="red">wpPasswd</font>';</p>
+</blockquote>
+<p>最后重启下Apache服务：</p>
+<blockquote>
+<p>systemctl restart httpd.service</p>
+</blockquote>
+<p><strong>至此phpMyAdmin安装完成，LAMP环境安装完成</strong>。</p>
+<h3 id="3-6-安装WordPress-4-9-4中文版"><a href="#3-6-安装WordPress-4-9-4中文版" class="headerlink" title="3.6. 安装WordPress 4.9.4中文版"></a>3.6. 安装WordPress 4.9.4中文版</h3><p>由于Centos7的官方源都是英文版，可以去WordPress的官网下载中文版：</p>
+<blockquote>
+<p><a target="_blank" rel="noopener" href="https://cn.wordpress.org/txt-download/">https://cn.wordpress.org/txt-download/</a></p>
+</blockquote>
+<p>下载回来后，上传并解压到Apache的html项目目录下：</p>
+<blockquote>
+<p>/var/www/html</p>
+</blockquote>
+<p>上传可使用FTP（后面再说安装步骤），也可使用rz工具（<strong>推荐，更方便</strong>），rz安装命令如下：</p>
+<blockquote>
+<p>yum install lrzsz</p>
+</blockquote>
+<p>上传wordpress压缩包：</p>
+<blockquote>
+<p>rz</p>
+</blockquote>
+<p><strong>上传后，这里有两种处理方式</strong>：</p>
+<ul>
+<li>① 直接解压 wordpress根目录到/var/www/html目录下，以后用于访问wordpress站点的URL为：<a target="_blank" rel="noopener" href="http://127.0.0.1/wordpress">http://127.0.0.1/wordpress</a></li>
+<li>② 不要wordpress根目录，只把里面的内容解压到/var/www/html目录下，以后用于访问wordpress站点的URL为：<a target="_blank" rel="noopener" href="http://127.0.0.1/">http://127.0.0.1</a></li>
+</ul>
+<p>本文选择的是第 ② 种，因为我只需要部署wordpress一个web项目，而且注册了域名。如果所有URL地址都加了wordpress目录，别人访问麻烦而且丑。</p>
+<p>解压wordpress，并删除wordpress根目录：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">unzip wordpress.zip
+<span class="token function">mv</span> -r ./wordpress/* <span class="token keyword">.</span>
+<span class="token function">rm</span> -rf wordpress/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>如下图所示，此时我的wordpress部署位置是这样的（<strong>直接在/var/www/html目录下，且没有wordpress目录</strong>）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/website/wordpress-bu-shu-bi-ji/01.jpg" alt="WordPress安装位置"></p>
+<p>通过确认Apache配置文件/etc/httpd/conf/httpd.conf，可以发现这两个配置项：</p>
+<blockquote>
+<p>user apache<br>group apache</p>
+</blockquote>
+<p>说明WordPress以后会以apache用户在/var/www目录下进行读写操作，因此为了避免因为权限问题导致读写失败，需修改目录权限。</p>
+<p>设置http根目录/var/www的所有组为apache：</p>
+<blockquote>
+<p>chown -R :apache /var/www</p>
+</blockquote>
+<p>设置http根目录/var/www的所有者为apache：</p>
+<blockquote>
+<p>chown -R apache /var/www</p>
+</blockquote>
+<p>设置http根目录/var/www的所有组下所有用户具有读写权限：</p>
+<blockquote>
+<p>chmod -R 775 /var/www</p>
+</blockquote>
+<h3 id="3-7-安装FTP"><a href="#3-7-安装FTP" class="headerlink" title="3.7. 安装FTP"></a>3.7. 安装FTP</h3><p>一般情况下，到这里为止WordPress就不会因为权限问题、因为无法读写/var/www目录，导致无法升级安装主题、插件。</p>
+<p>但如果WordPress还是提示需要FTP进行安装升级，可以继续加一个FTP用户。</p>
+<p>安装FTP服务：</p>
+<blockquote>
+<p>yum install -y vsftpd</p>
+</blockquote>
+<p>启动FTP：</p>
+<blockquote>
+<p>systemctl start vsftpd.service</p>
+</blockquote>
+<p>使得FTP开机启动：</p>
+<blockquote>
+<p>systemctl enable vsftpd.service</p>
+</blockquote>
+<p>为了安全起见，取消FTP匿名登录：</p>
+<blockquote>
+<p>vi /etc/vsftpd/vsftpd.conf<br><em>把第一行的 anonymous_enable=YES ，修改为NO</em></p>
+</blockquote>
+<p>如果这里图方便，可以为root用户开放FTP权限，<strong>编辑这两个文件，用#注释root</strong>即可（<font color="red">但是如果是在云服务器，不建议这么做</font>）：</p>
+<blockquote>
+<p>vi /etc/vsftpd ftpusers<br>vi /etc/vsftpd user_list</p>
+</blockquote>
+<p>添加一个Apache专用的FTP<font color="red">用户apacheftp</font>：</p>
+<blockquote>
+<p>adduser -d /var/www -g apache -s /sbin/nologin <font color="red">apacheftp</font><br><em>命令解析：使用命令(adduser)添加apacheftp用户，不能登录系统(-s /sbin/nologin)，用户文件夹在(-d /var/www)，属于组apache(-g apache)</em></p>
+</blockquote>
+<p>若出现这个提示，不用管：</p>
+<blockquote>
+<p>adduser: warning: the home directory already exists.<br>ot copying any file from skel directory into it.</p>
+</blockquote>
+<p>设置<font color="red">apacheftp</font>用户密码：</p>
+<blockquote>
+<p>passwd <font color="red">apacheftp</font></p>
+</blockquote>
+<p>添加用户<font color="red">apacheftp</font>到ftp用户组， 这样apacheftp就同时属于ftp和apache两个组：</p>
+<blockquote>
+<p>usermod -a -G ftp <font color="red">apacheftp</font></p>
+</blockquote>
+<p>重启FTP服务：</p>
+<blockquote>
+<p>systemctl restart vsftpd.service</p>
+</blockquote>
+<p>最后打开浏览器：<a target="_blank" rel="noopener" href="http://127.0.0.1/">http://127.0.0.1</a> ，就可以开始配置Wordpress了。</p>
+<p>初始安装会在页面要求设置数据库的库名、帐密，设置为前文设置的值即可。</p>
+<p>若以后需要更改数据库配置，可在 <strong>/var/www/html/wp-config.php</strong>　中进行修改。</p>
+<p><strong>至此WordPress安装完成</strong>。</p>
+<h3 id="3-8-可选：安装防火墙firewalld"><a href="#3-8-可选：安装防火墙firewalld" class="headerlink" title="3.8. 可选：安装防火墙firewalld"></a>3.8. 可选：安装防火墙firewalld</h3><p>服务器上为了安全起见，建议打开防火墙，Centos默认已安装好firewalld，但处于关闭状态。</p>
+<p>查看防火墙状态：</p>
+<blockquote>
+<p>firewall-cmd --state</p>
+</blockquote>
+<p>开启防火墙：</p>
+<blockquote>
+<p>systemctl start firewalld</p>
+</blockquote>
+<p>永久放开HTTP 80端口、FTP服务（含20/21端口）、远程登录 22端口、Telnet 23端口：</p>
+<blockquote>
+<p>firewall-cmd --add-port=80/tcp --permanent<br>firewall-cmd --add-service=ftp --permanent<br>firewall-cmd --add-port=22/tcp --permanent<br>firewall-cmd --add-port=23/tcp --permanent</p>
+</blockquote>
+<p>重载防火墙规则：</p>
+<blockquote>
+<p>firewall-cmd --reload</p>
+</blockquote>
+<p>查看当前的防火墙规则：</p>
+<blockquote>
+<p>iptables -L -n</p>
+</blockquote>
+<p>设置防火墙为开机启动：</p>
+<blockquote>
+<p>systemctl enable firewalld</p>
+</blockquote>
+<p><font color="red">至此LAMP + WordPress的基本环境全部部署完成</font>。</p>
+<h2 id="4-后话：几个重要的配置文件"><a href="#4-后话：几个重要的配置文件" class="headerlink" title="4. 后话：几个重要的配置文件"></a>4. 后话：几个重要的配置文件</h2><p>① Apache-httpd服务的配置文件，主要用于配置Apache的rewrite模块功能：</p>
+<blockquote>
+<p>/etc/httpd/conf/httpd.conf</p>
+</blockquote>
+<p>② PHP的配置文件（若在win环境用于打开关闭php的扩展模块； 若在linux环境没什么用，要用哪些模块需要直接安装即可）：</p>
+<blockquote>
+<p>/etc/php.ini</p>
+</blockquote>
+<p>③ phpMyAdmin配置文件，其利用PHP在网页连接数据库，若数据库配置变更需要修改此配置文件：</p>
+<blockquote>
+<p>/etc/phpMyAdmin/config.inc.php</p>
+</blockquote>
+<p>④ Wordpress配置文件，若数据库配置变更需要修改此配置文件，另外wordpress的某些自定义配置也需要用到此配置文件：</p>
+<blockquote>
+<p>/var/www/html/wp-config.php</p>
+</blockquote>
+<p>⑤ Mariadb配置文件，后续需要优化数据库时要修改这些配置文件：</p>
+<blockquote>
+<p>/etc/my.cnf　# 此配置文件引用了 /etc/my.cnf.d 目录下的配置，不建议改动，避免Mariadb升级时覆盖掉<br>/etc/my.cnf.d/server.cnf　　# 一般情况下修改这个配置文件即可<br>/etc/my.cnf.d/client.cnf<br>/etc/my.cnf.d/mysql-clients.cnf</p>
+</blockquote>
+<h2 id="5-资源下载"><a href="#5-资源下载" class="headerlink" title="5. 资源下载"></a>5. 资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10484861">本文全文下载</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/website/wordpress-bu-shu-bi-ji/">https://exp-blog.com/website/wordpress-bu-shu-bi-ji/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/website/wordpress-bu-shu-bi-ji/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fwebsite%2Fwordpress-bu-shu-bi-ji%2F&amp;body=LAMP%20%2B%20WordPress%20%E9%83%A8%E7%BD%B2%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fwebsite%2Fwordpress-bu-shu-bi-ji%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fwebsite%2Fwordpress-bu-shu-bi-ji%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E8%A8%80"><span class="toc-text">1. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85%E8%BD%AF%E4%BB%B6%E8%AF%B4%E6%98%8E"><span class="toc-text">2. 安装软件说明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%85%B3%E4%BA%8EMariaDB%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">2.1. 关于MariaDB数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E5%85%B3%E4%BA%8EPHP%E7%89%88%E6%9C%AC"><span class="toc-text">2.2. 关于PHP版本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-LAMP%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">3. LAMP环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%AE%89%E8%A3%85%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%EF%BC%9ALinux-CentOS-Linux-release-7-4-1708-Core"><span class="toc-text">3.1. 安装操作系统：Linux - CentOS Linux release 7.4.1708 (Core)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%AE%89%E8%A3%85Apache-2-4-6-CentOS"><span class="toc-text">3.2. 安装Apache&#x2F;2.4.6 (CentOS)</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E5%AE%89%E8%A3%85MariaDB-5-5-56"><span class="toc-text">3.3. 安装MariaDB-5.5.56</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E5%AE%89%E8%A3%85PHP-5-6-36"><span class="toc-text">3.4. 安装PHP 5.6.36</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E5%AE%89%E8%A3%85phpMyAdmin"><span class="toc-text">3.5. 安装phpMyAdmin</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-6-%E5%AE%89%E8%A3%85WordPress-4-9-4%E4%B8%AD%E6%96%87%E7%89%88"><span class="toc-text">3.6. 安装WordPress 4.9.4中文版</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-7-%E5%AE%89%E8%A3%85FTP"><span class="toc-text">3.7. 安装FTP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-8-%E5%8F%AF%E9%80%89%EF%BC%9A%E5%AE%89%E8%A3%85%E9%98%B2%E7%81%AB%E5%A2%99firewalld"><span class="toc-text">3.8. 可选：安装防火墙firewalld</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%90%8E%E8%AF%9D%EF%BC%9A%E5%87%A0%E4%B8%AA%E9%87%8D%E8%A6%81%E7%9A%84%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">4. 后话：几个重要的配置文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">5. 资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

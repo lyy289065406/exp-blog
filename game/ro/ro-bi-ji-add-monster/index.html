@@ -1,0 +1,584 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」添加自定义魔物 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」添加自定义魔物</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-add-monster/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」添加自定义魔物</h1>
+    <p class="meta">EXP · 2024-01-30</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>最近在 <a target="_blank" rel="noopener" href="https://board.herc.ws/">hercules</a> 入手了一个二次元的魔物图档包，里面有口袋妖怪、火影忍者、进击巨人、合金弹头、洛克人、拳皇等一堆乱七八糟的次元魔物：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/13.jpg"></p>
+<p>现在就这个图档包讲解下怎么往 RO 中添加自定义魔物。</p>
+<h2 id="0x10-在服务端添加魔物设定"><a href="#0x10-在服务端添加魔物设定" class="headerlink" title="0x10 在服务端添加魔物设定"></a>0x10 在服务端添加魔物设定</h2><h3 id="0x11-添加魔物设定"><a href="#0x11-添加魔物设定" class="headerlink" title="0x11 添加魔物设定"></a>0x11 添加魔物设定</h3><p>例如我希望添加口袋妖怪中的「皮卡丘」，首先要在魔物库 <code>db/re/mob_db.yml</code> 添加其设定：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">  - Id: 20172
+    AegisName: PIKACHU
+    Name: 皮卡丘
+    JapaneseName: 皮卡丘
+    Level: 5
+    Hp: 1000
+    Sp: 1000
+    BaseExp: 100
+    JobExp: 100
+    Attack: 10
+    Attack2: 30
+    Defense: 20
+    MagicDefense: 20
+    Str: 10
+    Agi: 20
+    Vit: 10
+    Int: 10
+    Dex: 10
+    Luk: 10
+    AttackRange: 2
+    SkillRange: 10
+    ChaseRange: 10
+    Size: Small
+    Race: Brute
+    Element: Neutral
+    ElementLevel: 1
+    WalkSpeed: 200
+    AttackDelay: 1564
+    AttackMotion: 864
+    DamageMotion: 576
+    Ai: 19
+    Modes:
+      Detector: true
+    Drops:
+      - Item: Glass_Bead
+        Rate: 5000<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>魔物的设定比较复杂，建议通过 <a href="../ro-bi-ji-sde-zhi-yin/">SDE</a> 去配置魔物参数会更有效率：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/01.jpg"></p>
+<p>关于魔物的属性、掉落物等，根据自己喜好设定即可；唯独需要注意的只有两个地方：</p>
+<ol>
+<li><code>AegisName</code>: 必须和魔物的图档名一致</li>
+<li><code>Id</code>: 必须在某个范围内，否则加载魔物数据时会报错：<ul>
+<li>复兴前范围: <code>(1000, 3999)</code> (不包括两端)</li>
+<li>复兴后范围: <code>(20020, 31999)</code> (不包括两端)</li>
+</ul>
+</li>
+</ol>
+<p>这两个范围在 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/blob/e965e2794b96dc2fdd4364e457ef85ea5be6557e/src/map/mob.cpp#L63">src/map/mob.cpp</a> 中定义了：</p>
+<pre class="line-numbers language-c++"><code class="language-c++">#define MIN_MOB_DB 1000
+#define MAX_MOB_DB 3999
+#define MIN_MOB_DB2 20020
+#define MAX_MOB_DB2 31999<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<p>官方都没有用完这两个范围，挑一些保留 ID 出来分配给自定义魔物就可以了。</p>
+<p>当然如果你要加的魔物数量特别多，也可以扩展出一个范围，但是需要重新编译服务端：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/02.jpg"></p>
+<h3 id="0x12-添加魔物技能（可选）"><a href="#0x12-添加魔物技能（可选）" class="headerlink" title="0x12 添加魔物技能（可选）"></a>0x12 添加魔物技能（可选）</h3><p>在添加魔物基本设定后，可以在 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/blob/master/db/re/mob_skill_db.txt">db/re/mob_skill_db.txt</a> 技能库为其添加技能：</p>
+<pre class="line-numbers language-text"><code class="language-text">20172,皮卡丘@十万伏特,chase,20,10,2000,0,0,yes,target,always,0,,,,,,,
+20172,皮卡丘@电球,chase,84,10,2000,0,0,no,target,always,0,,,,,,,
+20172,皮卡丘@百万伏特,angry,85,10,3000,0,0,no,target,always,0,,,,,,,<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>魔物技能库 mob_skill_db.txt 是目前少有的几个尚未 yml 格式化的数据库，因此配置起来比较晦涩，上述配置具体的含义在 mob_skill_db.txt 里面能查到，这里就不解读了。</p>
+<p>为了高效配置魔物技能，建议使用 <a href="../ro-bi-ji-sde-zhi-yin/">SDE</a> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/03.jpg"></p>
+<h3 id="0x13-在地图召唤自定义魔物"><a href="#0x13-在地图召唤自定义魔物" class="headerlink" title="0x13 在地图召唤自定义魔物"></a>0x13 在地图召唤自定义魔物</h3><p>召唤魔物需要写 NPC 脚本，具体语法查 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/blob/master/doc/script_commands.txt">doc/script_commands.txt</a> 即可。</p>
+<p>这里提供一个最简单的 NPC 脚本，它表示在首都南门外任意坐标召唤我们添加的「皮卡丘」，这张地图最多召唤 50 只：</p>
+<pre class="line-numbers language-text"><code class="language-text">prt_fild08,0,0    monster    皮卡丘    20172,50<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>这样当我们进入游戏时，就能去首都南门外去找「皮卡丘」了。</p>
+<h2 id="0x20-在客户端添加魔物设定"><a href="#0x20-在客户端添加魔物设定" class="headerlink" title="0x20 在客户端添加魔物设定"></a>0x20 在客户端添加魔物设定</h2><p>参考《<a href="../ro-bi-ji-client-struct/">客户端目录结构及功能说明（2024 修订）</a>》，魔物图档目录为 <code>data/sprite/阁胶磐</code>，在其中找到服务端 <code>AegisName</code> 设置的图档名 <code>PIKACHU</code>，确认是「皮卡丘」：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/04.jpg"></p>
+<h3 id="0x21-添加到魔物外观池"><a href="#0x21-添加到魔物外观池" class="headerlink" title="0x21 添加到魔物外观池"></a>0x21 添加到魔物外观池</h3><p>和《<a href="../ro-bi-ji-armor-view-id/">防具外观 ID 解读 - 头饰篇</a>》类似，魔物也有外观池：</p>
+<ul>
+<li>定义「魔物唯一代码」和「魔物 ID」的关系: <code>data/luafiles514/lua files/datainfo/npcidentity.lub</code></li>
+<li>定义「魔物唯一代码」和「魔物图档名称」的关系: <code>data/luafiles514/lua files/datainfo/jobname.lub</code></li>
+</ul>
+<p>现在在 <code>npcidentity.lub</code> 添加一行 <code>JT_POKEMON_PIKACHU = 20172</code>，其中：</p>
+<ul>
+<li><code>JT_POKEMON_PIKACHU</code>: 就是「魔物唯一代码」，唯一的任意字符串</li>
+<li><code>20172</code>: 就是前面服务端为魔物分配的 ID</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/05.jpg"></p>
+<p>然后在 <code>jobname.lub</code> 添加一行 <code>[jobtbl.JT_POKEMON_PIKACHU] = "PIKACHU"</code>，其中：</p>
+<ul>
+<li><code>JT_POKEMON_PIKACHU</code>: 和 <code>npcidentity.lub</code> 定义的字符串保持一致</li>
+<li><code>PIKACHU</code>: 就是在 GRF 中魔物的图档名称</li>
+</ul>
+<blockquote>
+<p>注意，NPC 人物和 魔物 是共用一套外观池的。早期的时候， <code>npcidentity.lub</code> 把小于 1000 的图档 ID 预留给 NPC，大于 1000 的都是魔物。现在已经没有这个限制了。</p>
+</blockquote>
+<h3 id="0x22-为魔物某些动作添加效果音（可选）"><a href="#0x22-为魔物某些动作添加效果音（可选）" class="headerlink" title="0x22 为魔物某些动作添加效果音（可选）"></a>0x22 为魔物某些动作添加效果音（可选）</h3><p>例如我们希望「皮卡丘」被攻击时，会发出像老鼠一样的「吱」一声，应该怎么做呢？</p>
+<p>首先，音效文件你需要自己准备，或者到 GRF 里面的 <code>data/wav</code> 下挑选也可以。</p>
+<p>其次需要把「皮卡丘」的图档文件 <code>PIKACHU.act</code> 和 <code>PIKACHU.spr</code> 提取出来：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/06.jpg"></p>
+<p>然后使用 <a href="./ActEditor-v1.1.7.7z">Act Editor</a> 等工具编辑 <code>PIKACHU.act</code>，选择状态 <code>3 - Receiving Damage</code>（受到伤害时）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/07.jpg"></p>
+<p>接着选择这个状态中间的某一帧，譬如 <code>2/4 frames</code>，为这一帧添加声音： <code>Frame sound -&gt; Add new ...</code> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/08.jpg"></p>
+<p>输入的音效名称 <code>pikachuscream.wav</code> ，确保这个文件在 <code>data/wav</code> 下存在即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/09.jpg"></p>
+<h2 id="0x30-验证效果"><a href="#0x30-验证效果" class="headerlink" title="0x30 验证效果"></a>0x30 验证效果</h2><p>此时进入游戏，去首都南门外，就能遇见我们添加的「皮卡丘」了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/10.jpg"></p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1W64y137s6" width="100%" height="460" title="仙境传说-皮卡丘" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/9MjhGGeOORQ" width="100%" height="460" title="仙境传说-皮卡丘" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+
+
+<h2 id="0x40-魔物图档映射"><a href="#0x40-魔物图档映射" class="headerlink" title="0x40 魔物图档映射"></a>0x40 魔物图档映射</h2><p>有时候我们没有魔物图档，但是又想添加自定义魔物，应该怎么做呢？</p>
+<p>譬如我想添加「雷丘」，但是没有「雷丘」的图档。</p>
+<p>首先还是要在魔物库 <code>db/re/mob_db.yml</code> 添加其设定：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">  - Id: 20173
+    AegisName: RAICHU
+    Name: 雷丘
+    JapaneseName: 雷丘
+    ... ...<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>对魔物 ID 的范围要求还是一样的，但是因为不存在图档，<code>AegisName</code> 可以随意使用一个任意的唯一字符串。</p>
+<p>随后直接编辑魔物外观的映射表 <code>db/import/mob_avail.yml</code> （如果文件不存在，新建即可），内容如下：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">Header:
+  Type: MOB_AVAIL_DB
+  Version: 1
+
+Body:
+  - Mob: RAICHU
+    Sprite: BONE_DETALE
+  - Mob: ...
+    Sprite: ...<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中 <code>RAICHU</code> 是「雷丘」的 <code>AegisName</code>， <code>BONE_DETALE</code> 是官方存在的图档的一只魔物，意为把 <code>RAICHU</code> 映射到 <code>BONE_DETALE</code> 图档：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/11.jpg"></p>
+<p>此时配置就完成了，进入游戏使用命令 <code>@monster 20173</code> 召唤「雷丘」看一下效果：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-add-monster/12.jpg"></p>
+<p>魔物掉落、魔物技能等和正常魔物一样配置即可，<strong>客户端不用做任何配置</strong>。</p>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://rathena.org/board/topic/112098-how-to-add-custom-mob/">How to add custom mob</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://rathena.org/board/topic/107008-how-add-sound-mob-for-custom-monster/">How add sound mob for custom monster?</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://board.herc.ws/files/category/3-sprites-amp-palettes/?ct=1706457852">更多魔物图档</a>》</li>
+</ul>
+<p>最后提醒一下，如果检查任何地方的设定都没问题，但就是无法用 <code>@monster</code> 等命令把魔物召唤出来，有可能就是 ID 范围不对，换个 ID 可能就没问题了。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-add-monster/">https://exp-blog.com/game/ro/ro-bi-ji-add-monster/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-add-monster/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-add-monster%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E6%B7%BB%E5%8A%A0%E8%87%AA%E5%AE%9A%E4%B9%89%E9%AD%94%E7%89%A9%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-add-monster%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-add-monster%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%9C%A8%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%B7%BB%E5%8A%A0%E9%AD%94%E7%89%A9%E8%AE%BE%E5%AE%9A"><span class="toc-text">0x10 在服务端添加魔物设定</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E6%B7%BB%E5%8A%A0%E9%AD%94%E7%89%A9%E8%AE%BE%E5%AE%9A"><span class="toc-text">0x11 添加魔物设定</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E6%B7%BB%E5%8A%A0%E9%AD%94%E7%89%A9%E6%8A%80%E8%83%BD%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x12 添加魔物技能（可选）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-%E5%9C%A8%E5%9C%B0%E5%9B%BE%E5%8F%AC%E5%94%A4%E8%87%AA%E5%AE%9A%E4%B9%89%E9%AD%94%E7%89%A9"><span class="toc-text">0x13 在地图召唤自定义魔物</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%9C%A8%E5%AE%A2%E6%88%B7%E7%AB%AF%E6%B7%BB%E5%8A%A0%E9%AD%94%E7%89%A9%E8%AE%BE%E5%AE%9A"><span class="toc-text">0x20 在客户端添加魔物设定</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E6%B7%BB%E5%8A%A0%E5%88%B0%E9%AD%94%E7%89%A9%E5%A4%96%E8%A7%82%E6%B1%A0"><span class="toc-text">0x21 添加到魔物外观池</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E4%B8%BA%E9%AD%94%E7%89%A9%E6%9F%90%E4%BA%9B%E5%8A%A8%E4%BD%9C%E6%B7%BB%E5%8A%A0%E6%95%88%E6%9E%9C%E9%9F%B3%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x22 为魔物某些动作添加效果音（可选）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E9%AA%8C%E8%AF%81%E6%95%88%E6%9E%9C"><span class="toc-text">0x30 验证效果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E9%AD%94%E7%89%A9%E5%9B%BE%E6%A1%A3%E6%98%A0%E5%B0%84"><span class="toc-text">0x40 魔物图档映射</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

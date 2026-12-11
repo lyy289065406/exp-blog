@@ -1,0 +1,675 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>POJ 1094 - Sorting It All Out | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">POJ 1094 - Sorting It All Out</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/poj/poj1094-sorting-it-all-out/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>POJ 1094 - Sorting It All Out</h1>
+    <p class="meta">EXP · 2011-03-09</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li><a target="_blank" rel="noopener" href="http://poj.org/problem?id=1094">POJ 1094 - Sorting It All Out</a></li>
+<li>Time: 1000MS</li>
+<li>Memory: 10000K</li>
+<li>难度: 初级</li>
+<li>分类: 拓扑排序</li>
+</ul>
+<h2 id="问题描述"><a href="#问题描述" class="headerlink" title="问题描述"></a>问题描述</h2><p>详见 <a target="_blank" rel="noopener" href="http://poj.org/problem?id=1094">http://poj.org/problem?id=1094</a></p>
+<h2 id="解题思路"><a href="#解题思路" class="headerlink" title="解题思路"></a>解题思路</h2><p><strong>提示：</strong> 拓扑排序</p>
+<p>这道题有隐含这一信息，每输入一对关系，如果判定有结果，则可以忽略后面输入数据，即使后面输入数据能改变结果，也不用管。所以应该每输入一个关系就去更新当前的图，然后进行一趟拓扑排序。一旦产生结果，再对后面的数据处理下，就可以输出结果。</p>
+<hr>
+<p>下面罗列所有可能的情况（类似于<strong>状态机</strong>）:</p>
+<h3 id="当输入的字母全部都在前-n-个大写字母范围内时"><a href="#当输入的字母全部都在前-n-个大写字母范围内时" class="headerlink" title="当输入的字母全部都在前 n 个大写字母范围内时"></a>当输入的字母全部都在前 n 个大写字母范围内时</h3><ol>
+<li>最终的图 可以排序：<ul>
+<li>在输入结束前如果能得到最终的图（就是用这 n 个字母作为顶点，一个都不能少）；</li>
+<li>而且最终得到的图 无环；</li>
+<li>只有唯一一个 无前驱（即入度为 0）的节点，但允许其子图有多个无前驱的节点。</li>
+<li>在这步输出排序后，不再对后续输入进行操作</li>
+</ul>
+</li>
+<li>输出矛盾<ul>
+<li>在输入结束前如果最终图的子图有环</li>
+<li>在这步输出矛盾后，不再对后续输入进行操作</li>
+</ul>
+</li>
+<li>输出无法确认排序<ul>
+<li>这种情况必须全部关系输入后才能确定，其中又有 2 种可能</li>
+<li>① 最终图的字母一个不缺，但是有多个  无前驱节点</li>
+<li>② 输入结束了，但最终的图仍然字母不全，与 无前驱节点 的多少无关</li>
+</ul>
+</li>
+</ol>
+<h3 id="当输入的字母含有-非前-n-个大写字母-的字母时（超出界限）"><a href="#当输入的字母含有-非前-n-个大写字母-的字母时（超出界限）" class="headerlink" title="当输入的字母含有 非前 n 个大写字母 的字母时（超出界限）"></a>当输入的字母含有 非前 n 个大写字母 的字母时（超出界限）</h3><ol>
+<li>输出矛盾<ul>
+<li>输入过程中检查输入的字母（节点），若前 n 个大写字母全部出现，则在最后一个大写字母出现的那一步 输出矛盾</li>
+</ul>
+</li>
+<li>输出无法确认排序<ul>
+<li>最后一步输入后，前 n 个大写字母仍然未全部出现，则输出 无法确认排序</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p><strong>注意：</strong></p>
+<p>在使用“无前驱节点”算法时必须要注意，在“矛盾优先”的规律下，必须考虑一种特殊情况，就是多个无前驱节点与环共存时的情况，即输入过程中子图都是有 多个无前驱节点，最后一步输入后出现了环，根据算法的特征，很容易输出“不能确认排序”，这是错的，必须适当修改算法，输出“矛盾”。</p>
+<p>例如：</p>
+<pre><code>6 6
+A&lt;F
+B&lt;D
+C&lt;E
+F&lt;D
+D&lt;E
+E&lt;F</code></pre>
+<p>输出矛盾</p>
+<h2 id="AC-源码"><a href="#AC-源码" class="headerlink" title="AC 源码"></a>AC 源码</h2><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">//Memory Time </span>
+<span class="token comment" spellcheck="true">//276K   0MS </span>
+
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> n<span class="token punctuation">,</span>m<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//n节点下限，m关系对</span>
+<span class="token keyword">char</span> top_out<span class="token punctuation">[</span><span class="token number">26</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//排序输出列表</span>
+<span class="token keyword">int</span> po<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//输出列表的指针</span>
+
+<span class="token keyword">typedef</span> <span class="token keyword">class</span> <span class="token class-name">degree</span>
+<span class="token punctuation">{</span>
+<span class="token keyword">public</span><span class="token operator">:</span>
+    <span class="token keyword">int</span> in<span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">//入度</span>
+    <span class="token keyword">char</span> to<span class="token punctuation">[</span><span class="token number">26</span><span class="token punctuation">]</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//记录指向的所有顶点，以便删除出度的操作</span>
+    <span class="token keyword">int</span> pt<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//数组to的指针</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">top_sort</span><span class="token punctuation">(</span>degree alph<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token keyword">bool</span> mark<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token keyword">int</span> num<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">/*假设图G的当前子图为F*/</span>
+
+    <span class="token function">memset</span><span class="token punctuation">(</span>top_out<span class="token punctuation">,</span><span class="token string">'\0'</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>top_out<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    po<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> del_n<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> zero<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//记录图F中入度为0的节点个数</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token string">'A'</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>mark<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>alph<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token punctuation">)</span>
+            zero<span class="token operator">++</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">bool</span> flag<span class="token operator">=</span><span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>zero<span class="token operator">></span><span class="token number">0</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>zero<span class="token operator">></span><span class="token number">1</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//图F的无前驱节点的个数不唯一，排序无法确定</span>
+            flag<span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//考虑到"矛盾"的优先性，避免在多个0入度节点情况下，最后一步输入刚好出现环（此时为矛盾）</span>
+                        <span class="token comment" spellcheck="true">//所以这里先不返回值，而是先标记，执行拓扑，根据情况决定返回值</span>
+
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> k<span class="token operator">=</span><span class="token string">'A'</span><span class="token punctuation">;</span>k<span class="token operator">&lt;=</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">;</span>k<span class="token operator">++</span><span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//寻找图F的唯一的前驱节点</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>mark<span class="token punctuation">[</span>k<span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                mark<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token operator">=</span><span class="token boolean">false</span><span class="token punctuation">;</span>       <span class="token comment" spellcheck="true">//删除图F的唯一无前驱节点k</span>
+                del_n<span class="token operator">++</span><span class="token punctuation">;</span>            <span class="token comment" spellcheck="true">//记录删除的节点数</span>
+                top_out<span class="token punctuation">[</span>po<span class="token operator">++</span><span class="token punctuation">]</span><span class="token operator">=</span>k<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//k记录到排序输出列表</span>
+                <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span>alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>pt<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//删除节点k的所有出度边</span>
+                    alph<span class="token punctuation">[</span> alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">--</span><span class="token punctuation">;</span>
+                <span class="token keyword">break</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+
+        zero<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token string">'A'</span><span class="token punctuation">;</span>j<span class="token operator">&lt;=</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>mark<span class="token punctuation">[</span>j<span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>alph<span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token punctuation">)</span>
+                zero<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>flag <span class="token operator">&amp;&amp;</span> del_n<span class="token operator">==</span>num<span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token number">3</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>del_n<span class="token operator">&lt;</span>num<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//说明图F存在有向环,矛盾，与0入度节点的多少无关。因为矛盾优先</span>
+        <span class="token keyword">return</span> <span class="token number">2</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>flag <span class="token operator">&amp;&amp;</span> del_n<span class="token operator">==</span>num <span class="token operator">&amp;&amp;</span> del_n<span class="token operator">&lt;</span>n<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//图F能排序，但不能确定图G是否能排序，还需继续输入观察</span>
+        <span class="token keyword">return</span> <span class="token number">3</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>flag <span class="token operator">&amp;&amp;</span> del_n<span class="token operator">==</span>n<span class="token punctuation">)</span>    <span class="token comment" spellcheck="true">//图G能排序</span>
+        <span class="token keyword">return</span> <span class="token number">1</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> num<span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">//标记前n个字母出现个数,用于最终检查是否前n个字母均已被读入</span>
+         <span class="token operator">/</span><span class="token comment" spellcheck="true">/*_t[]是用于备份的额外数组
+    bool mark['Z'+1],mark_t['Z'+1];  //标记当前图G所使用的字母（节点）
+    degree alph['Z'+1],alph_t['Z'+1];   
+
+    while(true)
+    {
+        /*Input*/</span>
+
+        cin<span class="token operator">>></span>n<span class="token operator">>></span>m<span class="token punctuation">;</span>
+
+        <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>n<span class="token operator">||</span><span class="token operator">!</span>m<span class="token punctuation">)</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+
+        <span class="token comment" spellcheck="true">/*Initial*/</span>
+
+        <span class="token function">memset</span><span class="token punctuation">(</span>mark<span class="token punctuation">,</span><span class="token boolean">false</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>mark<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token function">memset</span><span class="token punctuation">(</span>mark_t<span class="token punctuation">,</span><span class="token boolean">false</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>mark_t<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        num<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> k<span class="token operator">=</span><span class="token string">'A'</span><span class="token punctuation">;</span>k<span class="token operator">&lt;</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">;</span>k<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">=</span>alph_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+            alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>pt<span class="token operator">=</span>alph_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>pt<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+            <span class="token function">memset</span><span class="token punctuation">(</span>alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">,</span><span class="token string">'\0'</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token function">memset</span><span class="token punctuation">(</span>alph_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">,</span><span class="token string">'\0'</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>alph_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment" spellcheck="true">/*Structure Maps*/</span>
+
+        <span class="token keyword">char</span> x<span class="token punctuation">,</span>symbol<span class="token punctuation">,</span>y<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//临时变量</span>
+        <span class="token keyword">bool</span> flag<span class="token operator">=</span><span class="token boolean">false</span><span class="token punctuation">;</span>
+        <span class="token keyword">bool</span> sign<span class="token operator">=</span><span class="token boolean">false</span><span class="token punctuation">;</span>
+        <span class="token keyword">int</span> value<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//记录拓扑返回的值</span>
+        <span class="token keyword">int</span> step<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//记录当前情况发生的步骤</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> pair<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>pair<span class="token operator">&lt;=</span>m<span class="token punctuation">;</span>pair<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            cin<span class="token operator">>></span>x<span class="token operator">>></span>symbol<span class="token operator">>></span>y<span class="token punctuation">;</span>
+
+            <span class="token keyword">if</span><span class="token punctuation">(</span>x<span class="token operator">>=</span><span class="token string">'A'</span><span class="token operator">+</span>n <span class="token operator">||</span> y<span class="token operator">>=</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//当输入的节点不在前n个字母范围内时</span>
+                sign<span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>       <span class="token comment" spellcheck="true">//不再进行拓扑,单纯检查后续输入是否把前n个字母都输入了</span>
+                                 <span class="token comment" spellcheck="true">//为了区分非前n个字母的字母的输入时间，是在确认了排序或矛盾之前还是之后</span>
+                                 <span class="token comment" spellcheck="true">//在确认 排序或矛盾之前:flag=false,sign=true</span>
+                                 <span class="token comment" spellcheck="true">//在确认 排序或矛盾之后:flag=true,sign=true</span>
+
+            <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>mark<span class="token punctuation">[</span>x<span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> x<span class="token operator">&lt;</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">)</span>
+                num<span class="token operator">++</span><span class="token punctuation">;</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>mark<span class="token punctuation">[</span>y<span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> y<span class="token operator">&lt;</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">)</span>
+                num<span class="token operator">++</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>flag <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>sign<span class="token punctuation">)</span>
+            <span class="token punctuation">{</span>
+                value<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+
+                mark<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token operator">=</span>mark<span class="token punctuation">[</span>y<span class="token punctuation">]</span><span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">//顶点标记</span>
+                mark_t<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token operator">=</span>mark_t<span class="token punctuation">[</span>y<span class="token punctuation">]</span><span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>
+
+                alph<span class="token punctuation">[</span>y<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">++</span><span class="token punctuation">;</span>                <span class="token comment" spellcheck="true">//入度标记</span>
+                alph_t<span class="token punctuation">[</span>y<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">++</span><span class="token punctuation">;</span>
+
+                alph<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">[</span> alph<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">.</span>pt<span class="token operator">++</span> <span class="token punctuation">]</span><span class="token operator">=</span>y<span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">//指向标记 &amp; 指针移动</span>
+                alph_t<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">.</span>to<span class="token punctuation">[</span> alph_t<span class="token punctuation">[</span>x<span class="token punctuation">]</span><span class="token punctuation">.</span>pt<span class="token operator">++</span> <span class="token punctuation">]</span><span class="token operator">=</span>y<span class="token punctuation">;</span>
+
+            <span class="token comment" spellcheck="true">/*Top-Sort &amp; Sign*/</span>
+
+                value<span class="token operator">=</span><span class="token function">top_sort</span><span class="token punctuation">(</span>alph_t<span class="token punctuation">,</span>mark_t<span class="token punctuation">,</span>num<span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//每次输入后图都被更新，要重新拓扑</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">1</span><span class="token punctuation">)</span>       <span class="token comment" spellcheck="true">//排序确认</span>
+                <span class="token punctuation">{</span>
+                     step<span class="token operator">=</span>pair<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//记录确认排序的位置</span>
+                    flag<span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//不再对后续输入处理</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">2</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//矛盾</span>
+                <span class="token punctuation">{</span>
+                    step<span class="token operator">=</span>pair<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//记录矛盾发生的位置</span>
+                    flag<span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//不再对后续输入处理</span>
+                <span class="token punctuation">}</span>
+                <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">3</span> <span class="token operator">&amp;&amp;</span> pair<span class="token operator">&lt;</span>m<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//排序（暂时）无法确认，需继续处理后续输入 </span>
+                    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> k<span class="token operator">=</span><span class="token string">'A'</span><span class="token punctuation">;</span>k<span class="token operator">&lt;</span><span class="token string">'A'</span><span class="token operator">+</span>n<span class="token punctuation">;</span>k<span class="token operator">++</span><span class="token punctuation">)</span>        <span class="token comment" spellcheck="true">//数据还原</span>
+                    <span class="token punctuation">{</span>
+                        mark_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token operator">=</span>mark<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">;</span>
+                        alph_t<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token operator">=</span>alph<span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">.</span>in<span class="token punctuation">;</span>
+                    <span class="token punctuation">}</span>
+
+                <span class="token keyword">if</span><span class="token punctuation">(</span>pair<span class="token operator">==</span>m <span class="token operator">&amp;&amp;</span> value<span class="token operator">==</span><span class="token number">0</span><span class="token punctuation">)</span>
+                    value<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+
+            <span class="token keyword">if</span><span class="token punctuation">(</span>sign <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>flag <span class="token operator">&amp;&amp;</span> num<span class="token operator">==</span>n<span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//在确认 排序或矛盾之前,当存在有非前n个字母的节点时的"矛盾"</span>
+            <span class="token punctuation">{</span>
+                step<span class="token operator">=</span>pair<span class="token punctuation">;</span>
+                value<span class="token operator">=</span><span class="token number">2</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+            <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>sign <span class="token operator">&amp;&amp;</span> <span class="token operator">!</span>flag <span class="token operator">&amp;&amp;</span> pair<span class="token operator">==</span>m <span class="token operator">&amp;&amp;</span> num<span class="token operator">&lt;</span>n<span class="token punctuation">)</span> <span class="token comment" spellcheck="true">//在确认 排序或矛盾之前,当存在有非前n个字母的节点时的"无法确认排序"</span>
+                value<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">1</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            cout<span class="token operator">&lt;&lt;</span><span class="token string">"Sorted sequence determined after "</span><span class="token operator">&lt;&lt;</span>step<span class="token operator">&lt;&lt;</span><span class="token string">" relations: "</span><span class="token punctuation">;</span>
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span>po<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+                cout<span class="token operator">&lt;&lt;</span>top_out<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span>
+            cout<span class="token operator">&lt;&lt;</span><span class="token string">'.'</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">2</span><span class="token punctuation">)</span>
+            cout<span class="token operator">&lt;&lt;</span><span class="token string">"Inconsistency found after "</span><span class="token operator">&lt;&lt;</span>step<span class="token operator">&lt;&lt;</span><span class="token string">" relations."</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+        <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>value<span class="token operator">==</span><span class="token number">3</span><span class="token punctuation">)</span>
+            cout<span class="token operator">&lt;&lt;</span><span class="token string">"Sorted sequence cannot be determined."</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<hr>
+<h2 id="相关资料"><a href="#相关资料" class="headerlink" title="相关资料"></a>相关资料</h2><ul>
+<li><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">北大 ACM - POJ 试题分类</a></li>
+<li><a target="_blank" rel="noopener" href="http://poj.org/">北大 POJ 题库（官网在线）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/POJ%E7%A6%BB%E7%BA%BF%E7%89%88%E9%A2%98%E7%9B%AE.chm">北大 POJ 题库（离线版）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AF%BC%E5%BC%95%E5%8F%8A%E5%9C%A8%E7%BA%BF%E5%AE%9E%E8%B7%B5.pdf">POJ封面书《程序设计导引及在线实践》</a></li>
+<li><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/articles/tags/ACM/">ACM 资料</a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/poj/poj1094-sorting-it-all-out/">https://exp-blog.com/algorithm/poj/poj1094-sorting-it-all-out/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/poj/poj1094-sorting-it-all-out/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fpoj%2Fpoj1094-sorting-it-all-out%2F&amp;body=POJ%201094%20-%20Sorting%20It%20All%20Out%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fpoj%2Fpoj1094-sorting-it-all-out%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fpoj%2Fpoj1094-sorting-it-all-out%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0"><span class="toc-text">问题描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">解题思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%93%E8%BE%93%E5%85%A5%E7%9A%84%E5%AD%97%E6%AF%8D%E5%85%A8%E9%83%A8%E9%83%BD%E5%9C%A8%E5%89%8D-n-%E4%B8%AA%E5%A4%A7%E5%86%99%E5%AD%97%E6%AF%8D%E8%8C%83%E5%9B%B4%E5%86%85%E6%97%B6"><span class="toc-text">当输入的字母全部都在前 n 个大写字母范围内时</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%93%E8%BE%93%E5%85%A5%E7%9A%84%E5%AD%97%E6%AF%8D%E5%90%AB%E6%9C%89-%E9%9D%9E%E5%89%8D-n-%E4%B8%AA%E5%A4%A7%E5%86%99%E5%AD%97%E6%AF%8D-%E7%9A%84%E5%AD%97%E6%AF%8D%E6%97%B6%EF%BC%88%E8%B6%85%E5%87%BA%E7%95%8C%E9%99%90%EF%BC%89"><span class="toc-text">当输入的字母含有 非前 n 个大写字母 的字母时（超出界限）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#AC-%E6%BA%90%E7%A0%81"><span class="toc-text">AC 源码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%96%99"><span class="toc-text">相关资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,516 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「SD 零基础入门 07」提示词进阶：渐变|交替|混合 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「SD 零基础入门 07」提示词进阶：渐变|交替|混合</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「SD 零基础入门 07」提示词进阶：渐变|交替|混合</h1>
+    <p class="meta">EXP · 2023-06-08</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-导航"><a href="#0x00-导航" class="headerlink" title="0x00 导航"></a>0x00 导航</h2><p>鉴于 AI 绘画的知识点较多，限于篇幅及便于分类组织，我会以一个系列文章的形式记录：</p>
+<ul>
+<li>系列 01：《<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">AI 绘画原理与工具</a>》</li>
+<li>系列 02：《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">AI 绘画模型扫盲</a>》</li>
+<li>系列 03：《<a href="https://exp-blog.com/ai/sd-ru-men-03-ai-hui-hua-mo-xing-tui-jian/">AI 绘画模型推荐</a>》</li>
+<li>系列 04：《<a href="https://exp-blog.com/ai/sd-ru-men-04-wen-sheng-tu/">文生图：不会念咒的炼丹师不是一个好画家</a>》</li>
+<li>系列 05：《<a href="https://exp-blog.com/ai/sd-ru-men-05-tu-sheng-tu/">图生图：突破次元圈限制</a>》</li>
+<li>系列 06：《<a href="https://exp-blog.com/ai/sd-ru-men-06-gao-qing-xiu-fu/">高清修复：轻松拥有 24K 钛合金画质</a>》</li>
+<li><strong>系列 07</strong>：《<a href="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/">提示词进阶：渐变|交替|混合</a>》</li>
+<li>系列 08：《<a href="https://exp-blog.com/ai/sd-ru-men-08-lora/">LoRA 专题：五大应用场景</a>》</li>
+<li>系列 09：《<a href="https://exp-blog.com/ai/sd-ru-men-09-lora-train/">LoRA 训练：不会炼丹的魔法师不是一个好画家</a>》</li>
+<li>系列 10：《<a href="https://exp-blog.com/ai/sd-ru-men-10-controlnet/">ControlNet: 姿态控制</a>》</li>
+<li>系列 11：《<a href="https://exp-blog.com/ai/sd-ru-men-11-qrcode-logo/">ControlNet 进阶：打造炫酷的艺术字和二维码</a>》</li>
+<li>系列 12：《<a href="https://exp-blog.com/ai/sd-ru-men-12-ai-dong-hua/">AI 动画初探：整个宇宙为你而闪烁</a>》</li>
+</ul>
+<blockquote>
+<p>你当前正在阅读的是<strong>系列 07</strong>《<a href="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/">提示词进阶：渐变|交替|混合</a>》</p>
+</blockquote>
+<h2 id="0x10-前言"><a href="#0x10-前言" class="headerlink" title="0x10 前言"></a>0x10 前言</h2><p>在系列的《<a href="https://exp-blog.com/ai/sd-ru-men-04-wen-sheng-tu/">文生图</a>》中提到了提示词除了基础用法之外，还有以下几种高阶的使用方法：</p>
+<ul>
+<li>渐变，亦称为 分步，语法为： <code>[from:to:when]</code></li>
+<li>交替，亦称为 循环，语法为： <code>[tag1|tag2|tag3|...]</code></li>
+<li>混合，亦称为 组合，语法为： <code>tag1 AND tag2 AND tag3 AND ...</code></li>
+</ul>
+<p>本节就来一一讲解其用法和效果，方便在日后选择适用的应用场景。</p>
+<h2 id="0x20-渐变-分步"><a href="#0x20-渐变-分步" class="headerlink" title="0x20 渐变/分步"></a>0x20 渐变/分步</h2><p><strong>渐变</strong>的基本语法为 <code>[from:to:when]</code>，其中：</p>
+<ul>
+<li><code>when</code> 有两种计算方式，最终意义都是控制「<code>step</code> 步」，其中：<ul>
+<li>若 <code>0 &lt; when &lt; 1</code>，假设采样迭代步数为 <code>k</code>，则 <code>step = when * k</code></li>
+<li>若 <code>when &gt;= 1</code>，则 <code>step = when</code></li>
+</ul>
+</li>
+<li><code>from</code> 是一个 prompt，它表示「在 <code>when</code> 步之前使用 <code>from</code>」</li>
+<li><code>to</code> 是一个 prompt，它表示「在 <code>when</code> 步之后使用 <code>to</code>」</li>
+</ul>
+<blockquote>
+<p>特别地，若 <code>when = 0</code>，则 <code>[from:to:when]</code> 等价于 <code>to</code>。同时，进阶语法的 <code>[]</code> 并不会导致降权重。</p>
+</blockquote>
+<p>例如 <code>[black:red:0.4] hair</code>，采样迭代步数为 40，则表示「在前 16 步使用 <code>black hair</code>，之后使用 <code>red hair</code> 绘制」。<code>[black:red:16] hair</code> 和它是等价的。</p>
+<p>举个实例（我这里没有刻意控制发型，主要看发色）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/01.jpg"></p>
+<p>其实大概在超过 10 步之后，<code>from</code> 的影响要比 <code>to</code> 的影响要大，这和<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">第一节</a>提到的扩散原理有关，越早出现的提示词能分配到越多噪点，所以 <code>to</code> 在迭代后期基本不怎么能染上发色。</p>
+<p><strong>渐变</strong>有两个变体的语法：</p>
+<ul>
+<li><code>to</code> 留空： <code>[from::when]</code>（<code>from</code> 用很少的步数定下基调，可以减少后续内容对核心内容的影响）</li>
+<li><code>from</code> 留空： <code>[:to:when]</code>（将更多的绘画空间让给了其他提示词，仅仅通过 <code>to</code> 调味）</li>
+</ul>
+<p>留空就是让 AI 自由发挥的意思：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/02.jpg"></p>
+<blockquote>
+<p>其实为了保持人物姿势，我这里是使用图生图的局部重绘画的头发，所以即使是让 AI 自由发挥，很大程度上是受到了原图颜色 <code>sliver</code> 的影响，所以这两个变体一般建议在文生图的时候用。</p>
+</blockquote>
+<p>除了颜色渐变，其实很多需要体现动态变化效果都可以应用到这个语法，例如自然景观、类人动物等。</p>
+<h2 id="0x30-交替-循环"><a href="#0x30-交替-循环" class="headerlink" title="0x30 交替/循环"></a>0x30 交替/循环</h2><p><strong>交替</strong>的基本语法为 <code>[tag1|tag2|tag3|...]</code>，意为：第一步画 <code>tag1</code>，第二步画 <code>tag2</code>，第三步画 <code>tag3</code>，…，第一轮循环结束后又从 <code>tag1</code> 重新开始画。</p>
+<p>同样用发色做演示：</p>
+<ol>
+<li>使用 <code>[red|yellow|black|blue] hair</code>，采样步数 <code>30+</code> ：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/03.jpg"></p>
+<ol start="2">
+<li>使用 <code>[blue|yellow|black|red] hair</code>，采样步数 <code>20+</code> ：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/04.jpg"></p>
+<p>其实它和<strong>渐变</strong>的语法类似，越靠前的 tag 会优先下基调，对画面的影响最大，越靠后的 tag 的影响几乎可以忽略不计。</p>
+<p>利用这个语法可以画出一些幻想动物，例如天马 <code>a white [(horse:1.2)|(swan:0.8)]</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/05.jpg"></p>
+<h2 id="0x40-混合-组合"><a href="#0x40-混合-组合" class="headerlink" title="0x40 混合/组合"></a>0x40 混合/组合</h2><p><strong>混合</strong>的基本语法为 <code>tag1 AND tag2 AND tag3 AND ...</code>，其中：</p>
+<ul>
+<li><code>AND</code> 必须大写，而且 <code>AND</code> 的提示词越多，需要越高的迭代步数</li>
+<li>如果需要设置权重，可以写为 <code>tag1:w1 AND tag2:w2 AND tag3:w3 AND ...</code>， 不需要加 <code>()</code>，但是这个权重单纯只是指 <code>AND</code> 中的权重，并非全局权重</li>
+</ul>
+<p>同样用发色做演示，<code>blue hair  AND red hair AND yellow hair</code> 就真的只是把颜色混在一起而已（不遵守三原色混合规则）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/06.jpg"></p>
+<p>再画一次天马 <code>white , horse AND swan</code>:</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-07-ti-shi-ci-jin-jie/07.jpg"></p>
+<p>怎么说呢，相较之下，少了一点仙气、多了几分魔性（这可能才是 “有翼幻兽帕加索斯” 的真正形态吧）。</p>
+<p>说真的，除了头发之外没想到特别有用的应用场景，因为混合的样子实在很难控制。有时间可以试试画龙、麒麟、四不像等幻想动物，也许会抽到惊喜吧。</p>
+<h2 id="0xF0-参考资料"><a href="#0xF0-参考资料" class="headerlink" title="0xF0 参考资料"></a>0xF0 参考资料</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://www.bilibili.com/read/cv22954470">提示词的进阶使用</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/">https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/sd-ru-men-07-ti-shi-ci-jin-jie/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fsd-ru-men-07-ti-shi-ci-jin-jie%2F&amp;body=%E3%80%8CSD%20%E9%9B%B6%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8%2007%E3%80%8D%E6%8F%90%E7%A4%BA%E8%AF%8D%E8%BF%9B%E9%98%B6%EF%BC%9A%E6%B8%90%E5%8F%98%7C%E4%BA%A4%E6%9B%BF%7C%E6%B7%B7%E5%90%88%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fsd-ru-men-07-ti-shi-ci-jin-jie%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fsd-ru-men-07-ti-shi-ci-jin-jie%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%AF%BC%E8%88%AA"><span class="toc-text">0x00 导航</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%89%8D%E8%A8%80"><span class="toc-text">0x10 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E6%B8%90%E5%8F%98-%E5%88%86%E6%AD%A5"><span class="toc-text">0x20 渐变&#x2F;分步</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E4%BA%A4%E6%9B%BF-%E5%BE%AA%E7%8E%AF"><span class="toc-text">0x30 交替&#x2F;循环</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%B7%B7%E5%90%88-%E7%BB%84%E5%90%88"><span class="toc-text">0x40 混合&#x2F;组合</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">0xF0 参考资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

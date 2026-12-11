@@ -1,0 +1,669 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」Thor 登陆器配置指南 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」Thor 登陆器配置指南</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-thor-patcher/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」Thor 登陆器配置指南</h1>
+    <p class="meta">EXP · 2023-12-30</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>相信很多人在运行游戏时，都接触到类似这样的一个界面：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/00.jpg"></p>
+<p>这种界面叫 launcher，翻译过来就是「登陆器」。</p>
+<p>登陆器一般集成了自动更新游戏版本、新用户注册、最新动态、充值入口等多种功能，还能在里面注入广告增加隐形收益。</p>
+<p>但是在 RO 中，这种登陆器要怎么做呢 ？</p>
+<blockquote>
+<p><code>launcher.exe</code> 的译名很多，为了不混淆，本文统一叫「登陆器」；而 <code>Ragnarok.exe</code> 这种直接启动游戏的，本文统一叫「启动器」</p>
+</blockquote>
+<h2 id="0x10-Thor-Patcher-简介"><a href="#0x10-Thor-Patcher-简介" class="headerlink" title="0x10 Thor Patcher 简介"></a>0x10 Thor Patcher 简介</h2><p>其实这种登陆器核心的作用是自动升级，实现原理很简单，会编程的同学可以自己实现，例如我在 2018 年就写过一款通用的 <a target="_blank" rel="noopener" href="https://github.com/EXP-Codes/auto-upgrader">Auto-Upgrader</a> ，可以参考一下代码的实现思路。</p>
+<p>至于没有编程基础的同学，可以用一些公开登陆器，只需修改配置即可。例如 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/Thor-Patcher">Thor Patcher</a> 是 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/">rAthena</a> 曾经推荐用的一款免费登陆器（不开源），最后更新的版本是在 2018 年发布的 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/2259-thor-patcher/">2.6.4.8B</a> 版本。</p>
+<h2 id="0x20-RO-Patch-的发布步骤"><a href="#0x20-RO-Patch-的发布步骤" class="headerlink" title="0x20 RO Patch 的发布步骤"></a>0x20 RO Patch 的发布步骤</h2><p>在讲解 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/Thor-Patcher">Thor Patcher</a> 之前，首先需要清楚 RO 客户端的 Patch 是如何发布的：</p>
+<ol>
+<li>生成 RO 启动器 <code>Ragnarok.exe</code>：<ul>
+<li><a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">使用 Nemo 进行 DIFF</a></li>
+<li><a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">修改启动器窗口标题</a></li>
+</ul>
+</li>
+<li>修改 system 目录下的文件</li>
+<li>把 data.grf 的部分图档资源解包到 data 目录中，进行新增/修改/删除操作</li>
+<li>对部分不想公开的图档资源，<a href="../ro-bi-ji-grf-encrypt/">加密压缩成单独的 GRF</a> <code>new_feature.grf</code></li>
+<li>重新<a href="../ro-bi-ji-grf-encrypt/">生成解密 GRF 的启动器和 dll 文件</a></li>
+<li>修改 data.ini 中 GRF 的加载顺序</li>
+<li>把上述所有修改涉及的文件，压缩成 <code>ro-patch-yyyyMMdd.zip</code> 发布给玩家覆盖</li>
+</ol>
+<p>而在引入 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/Thor-Patcher">Thor Patcher</a> 之后，第 1-6 步都是一样要做的，从第 7 步后开始有变化。</p>
+<p>我这里根据 1-6 步的操作、准备了一份实际的补丁备用，作为下面讲解的案例：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/01.jpg"></p>
+<p>该补丁名为 <code>随缘仙境-Patch-20231230</code>，其目录结构如下：</p>
+<pre class="line-numbers language-text"><code class="language-text">Mode      Length  Name
+----      ------  ----
+d-----            data
+d-----            Emblem
+d-----            savedata
+d-----            System
+-a----     73728  cps.dll
+-a----    100864  cro.dll
+-a----        97  data.ini
+-a----   8452725  data_JRO_head.grf
+-a----   1612800  Setup.exe
+-a----  12213248  _CasualRO.exe
+-a----    463816  _游戏设置.exe<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>其中 <code>_CasualRO.exe</code> 就是 RO 启动器，我把 <code>Ragnarok.exe</code> 的名字改了</p>
+</blockquote>
+<h2 id="0x30-Thor-Patcher-部署"><a href="#0x30-Thor-Patcher-部署" class="headerlink" title="0x30 Thor Patcher 部署"></a>0x30 Thor Patcher 部署</h2><blockquote>
+<p>Thor Patcher 登陆器部署涉及到服务端和客户端两部分，均只需要部署一次即可</p>
+</blockquote>
+<h3 id="0x31-结构说明"><a href="#0x31-结构说明" class="headerlink" title="0x31 结构说明"></a>0x31 结构说明</h3><p>Thor Patcher 登陆器每个版本的结构都不太一样，这里以最后一个版本 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/2259-thor-patcher/">2.6.4.8B</a> 进行说明。</p>
+<p>下载解压后可以看到 5 个目录，其作用分别如下：</p>
+<ul>
+<li>Additional Skins: 登陆器皮肤，先不用管（赠送的皮肤也不好看）</li>
+<li>Configuration: 登陆器配置，复制到客户端使用</li>
+<li>Patcher: 登陆器本体</li>
+<li>Tools: 用于生成 <code>*.thor</code> 格式补丁的工具</li>
+<li>Web: 登陆器配套的 html web 服务页面，复制到服务端使用</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/02.jpg"></p>
+<h3 id="0x32-Web-服务部署"><a href="#0x32-Web-服务部署" class="headerlink" title="0x32 Web 服务部署"></a>0x32 Web 服务部署</h3><p>首先你需要搭建一个简单的 web 服务器，可以选择 <a target="_blank" rel="noopener" href="https://www.nginx.com/">nginx</a>、 <a target="_blank" rel="noopener" href="https://httpd.apache.org/">httpd</a> 或 <a target="_blank" rel="noopener" href="https://tomcat.apache.org/">tomcat</a> 等框架搭建都可以。</p>
+<p>因为搭建 web 服务器比较简单，网上一搜一大把教程，我这里就不展开了，最低要求是你只需要任意框架搭建出一个 <code>Hello World</code> 页面即可（部分登陆器皮肤是 php 写的，如果你想一劳永逸，建议搭建服务器的时候顺便安装 php 插件，纯 html 支持的皮肤有限）。</p>
+<blockquote>
+<p>想白嫖的话可以使用 github 或 gitlab 的 <a target="_blank" rel="noopener" href="https://pages.github.com/">Pages</a> 服务，前提是你的补丁大小要拆分成小于 100M 的大小，否则无法上传</p>
+</blockquote>
+<p>因为我手上刚好有一个 RO 的 php 服务（是 docker httpd），于是就直接拿来用了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/03.jpg"></p>
+<p>这个服务在本地的主页地址是 <code>http://127.0.0.1:8096/ro</code>，其中：</p>
+<ul>
+<li><code>/ro</code> 是 web 服务的根目录</li>
+<li>映射到后端的文件目录为 <code>/var/www/html/ro</code></li>
+</ul>
+<p>Thor Patcher 默认提供的 <code>Web</code> 目录结构如下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/06.jpg"></p>
+<p>这里把 <code>Web</code> 目录重命名为 <code>patch</code>，然后把整个 <code>patch</code> 目录复制到 <code>/var/www/html/ro/patch</code> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/04.jpg"></p>
+<p>此时 <code>http://127.0.0.1:8096/ro/patch</code> 就是 Thor Patcher 服务页面的根目录，访问能看到这样的内容即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/05.jpg"></p>
+<blockquote>
+<p>这是渲染 notice.html 的页面，因为现在还没有设置任何东西，所以看到的是默认的内容</p>
+</blockquote>
+<p>最后编辑 <code>main.ini</code> 文件（其后端文件位置为 <code>/var/www/html/ro/patch/main.ini</code>），修改 <code>file_url</code> 为 <code>http://127.0.0.1:8096/ro/patch/data/</code>、保存即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/08.jpg"></p>
+<p>其实 <code>http://127.0.0.1:8096/ro/patch/data/</code> 就是未来所有补丁的发布目录，对应后端文件目录为 <code>/var/www/html/ro/patch/data</code>。</p>
+<p>这里为了安全起见，我把 web 服务的目录浏览权限关了，所以访问页面返回的是 <code>Forbidden</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/07.jpg"></p>
+<blockquote>
+<p>Thor Patcher 登陆器未来可以从 <code>http://127.0.0.1:8096/ro/patch/plist.txt</code> 拿到补丁名称，所以不影响补丁下载</p>
+</blockquote>
+<p>至此，服务端侧的 web 服务配置可以先告一段落，下面先配置客户端侧的登陆器（后面还需要回来 web 服务做其他配置）。</p>
+<h3 id="0x33-登陆器部署"><a href="#0x33-登陆器部署" class="headerlink" title="0x33 登陆器部署"></a>0x33 登陆器部署</h3><p>Thor Patcher 提供的 <code>Patcher</code> 目录下只有一个文件 <code>Thor.exe</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/09.jpg"></p>
+<p>该登陆器无法独立运行，需要将其复制到 Thor Patcher 的 <code>Configuration</code> 目录下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/10.jpg"></p>
+<p>为了方便找到登陆器，建议将其重命名为 <code>_开始游戏.exe</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/11.jpg"></p>
+<p>然后编辑 <code>config.ini</code> 文件：</p>
+<ul>
+<li>修改 <code>[Config:Main]</code> 配置段：<ul>
+<li><code>RootURL='http://127.0.0.1:8096/ro/patch/'</code>，即前面配置的 web 服务目录</li>
+<li><code>RemoteConfigFile='main.ini'</code>，指向 web 服务的配置文件，保持名称一致即可，非必要不要改</li>
+<li><code>StatusFile='upgrade.dat'</code>，随便命名即可，每次运行登录器时在本地生成的一份升级记录文件，避免重复升级</li>
+<li><code>DefaultGRF='data.grf'</code>，thor 补丁如果选择了「合并 GRF」模式、默认合并到的 GRF 文件名称（后续讲补丁生成的时候会提到）</li>
+<li><code>ClientEXE='_CasualRO.exe'</code>，RO 启动器名称，根据实际情况修改，一般官服默认是 Ragnarok.exe</li>
+</ul>
+</li>
+<li>修改 <code>[NoticeBox:Box0]</code> 配置段：<ul>
+<li><code>URL='http://127.0.0.1:8096/ro/patch/notice.html'</code>，即前面配置的 web 服务中 notice.html 的地址，主要为了当服务端发布新闻或活动通知时，登陆器可以马上得到消息</li>
+</ul>
+</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/12.jpg"></p>
+<p>其他配置暂时不需要改，但是因为 <code>config.ini</code> 里面还<strong>含有皮肤相关的配置</strong>，后续如果修改登陆器皮肤后、<code>config.ini</code> 文件被覆盖了，上述的<strong>配置需要迁移</strong>到新的配置文件中。</p>
+<p>配置完成后，可以直接运行登陆器，如果配置正确，你会看到：</p>
+<ul>
+<li><code>START GAME</code> 处于激活状态</li>
+<li>新闻页可以正常加载</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/13.jpg"></p>
+<p>反之如果配置失败，你会看到：</p>
+<ul>
+<li><code>START GAME</code> 处于禁用状态</li>
+<li>新闻页无法显示</li>
+<li>下方下载补丁进度条显示 “和服务器通讯失败”</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/14.jpg"></p>
+<p>在 Thor Patcher 的 <code>Configuration</code> 目录下，除了 <code>config.ini</code> 和 <code>_开始游戏.exe</code> 之外的其他文件/文件夹，其实都是和登陆器皮肤相关的文件，这里先记住就好，暂时不需要动。</p>
+<p>现在可以全选 <code>Configuration</code> 目录下所有的文件/文件夹，全部复制到 RO 客户端的根目录。</p>
+<blockquote>
+<p>注意不需要复制 <code>Configuration</code> 目录本身</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/15.jpg"></p>
+<h2 id="0x40-生成-thor-格式补丁"><a href="#0x40-生成-thor-格式补丁" class="headerlink" title="0x40 生成 thor 格式补丁"></a>0x40 生成 thor 格式补丁</h2><p>还记得我前面生成以备用的 <code>随缘仙境-Patch-20231230</code> 补丁吧？</p>
+<p>因为登陆器只能下载 <code>*.thor</code> 格式的补丁，其他格式会报错，所以把前面生成的补丁二次打包为 <code>*.thor</code> 格式的补丁，有两种生成方法：</p>
+<h3 id="0x41-使用-ThorGenerator-生成（不推荐）"><a href="#0x41-使用-ThorGenerator-生成（不推荐）" class="headerlink" title="0x41 使用 ThorGenerator 生成（不推荐）"></a>0x41 使用 ThorGenerator 生成（不推荐）</h3><p>在 Thor Patcher 的 <code>Tools</code> 目录下，提供了 <code>ThorGenerator.exe</code> 工具用于生成 thor 格式补丁，使用方法很简单：</p>
+<p>在 Output 设置期望生成的补丁位置和名称：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/16.jpg"></p>
+<p>在 Add File <code>-&gt;</code> Input 选择补丁中的目录/文件：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/17.jpg"></p>
+<p>这里注意的是，像这个例子中，补丁内含有多个子目录和文件，如果直接选择 <code>随缘仙境-Patch-20231230</code> 目录生成补丁是不对的，因为登陆器在释放补丁时，会以保留 <code>随缘仙境-Patch-20231230</code> 这个目录的方式、释放到 RO 客户端的根目录，<strong>这样安装补丁是错误的</strong>，因为补丁文件在独立的文件夹中、没有覆盖对应的文件。</p>
+<p>为了确保安装正确，必须逐个选中 <code>随缘仙境-Patch-20231230</code> 下的每个目录和文件，使用 Directory 或 Single File 的方式逐个生成 thor 补丁，在这里例子中要有 11 个目录和文件、就要重复生成 11 次补丁，这是非常繁琐的。</p>
+<p>所以官方 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/Thor-Patcher">wiki</a> 也宣布了 ThorGenerator 是严重过时的工具，推荐使用 GRF-Editor 生成 thor 补丁。</p>
+<h3 id="0x42-使用-GRF-Editor-生成"><a href="#0x42-使用-GRF-Editor-生成" class="headerlink" title="0x42 使用 GRF-Editor 生成"></a>0x42 使用 GRF-Editor 生成</h3><p>不了解 GRF-Editor 的同学可以先移步到我这篇文章学习一下《<a href="../ro-bi-ji-grf-encrypt/">「RO 笔记」GRF 加密指引</a>》。</p>
+<p>使用 GRF-Editor 生成 thor 补丁就非常快捷了。</p>
+<p>文件 <code>-&gt;</code> 新建 <code>-&gt;</code> 新建 Thor ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/18.jpg"></p>
+<p>新建的 Thor 自带了一些默认的目录，把 root 下的全部目录和文件先删除：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/19.jpg"></p>
+<p>随即把 <code>随缘仙境-Patch-20231230</code> 补丁目录下的所有目录和文件一次性拖拽进 root 目录下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/20.jpg"></p>
+<p>然后点击右侧的「容器选项」菜单，在「补丁模式」下选择安装方案：</p>
+<ol>
+<li>合并到 RO 目录： 即直接释放在 RO 客户端的根目录并覆盖对应文件</li>
+<li>合并进 GRF： 仅用于补丁内容只涉及 data 目录的情况，安装补丁时把图档合并到指定的 GRF 内；如果没有指定 GRF，就会取登陆器 <code>config.ini</code> 配置文件中 <code>DefaultGRF</code> 的配置值</li>
+</ol>
+<p>选择哪个方案看个人需求，这里选择「合并到 RO 目录」。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/21.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/22.jpg"></p>
+<p>最后 文件 <code>-&gt;</code> 另存为，保存为 <code>CRO-Patch-20231230.thor</code> 补丁即可。</p>
+<blockquote>
+<p>这里保存 thor 补丁的时候，我没有使用中文，避免服务端和客户端编码不一致时引起不必要的麻烦</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/23.jpg"></p>
+<h2 id="0x50-发布补丁"><a href="#0x50-发布补丁" class="headerlink" title="0x50 发布补丁"></a>0x50 发布补丁</h2><p>把生成的补丁上传到 web 服务后端的 <code>/var/www/html/ro/patch/data</code> 目录：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/24.jpg"></p>
+<p>修改 web 服务的 plist.txt 文件内容：</p>
+<ul>
+<li>文件路径在： <code>/var/www/html/ro/patch/plist.txt</code></li>
+<li>文件格式为：</li>
+</ul>
+<pre class="line-numbers language-text"><code class="language-text">// 序号 补丁名称
+0001 CRO-Patch-20231228.thor
+0002 CRO-Patch-20231230.thor<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>注意几点：</p>
+<ul>
+<li><code>//</code> 是行注释，该行不会读取</li>
+<li>序号可以随意，<code>1,2,3,...</code> 亦可， <code>01,02,03,...</code> 亦可</li>
+<li>序号和补丁名称之间必须有一个空格，换言之补丁名称不允许出现空格</li>
+<li>plist.txt 里面写的补丁必须存在于 <code>/var/www/html/ro/patch/data</code> 目录，否则登陆器在下载到这个不存在的补丁时、会报错并终止后续所有补丁的下载</li>
+<li>当有多个补丁时，登陆器会按顺序下载并安装补丁，已安装的补丁会记录在客户端本地的 <code>upgrade.dat</code> 文件（若被用户删掉会从第一个补丁开始下载）</li>
+</ul>
+<p>配置无误的话，访问 <code>http://127.0.0.1:8096/ro/patch/plist.txt</code> 可以看到补丁列表：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/25.jpg"></p>
+<h2 id="0x60-效果演示"><a href="#0x60-效果演示" class="headerlink" title="0x60 效果演示"></a>0x60 效果演示</h2><p>至此登陆器的基本配置全部完成，看一下效果：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1jQ4y1J7KY" width="100%" height="460" title="RO 登陆器演示（Thor Patcher）" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+
+<details>
+<summary><b>备用视频源：youtube</b></summary>
+<br>
+
+<iframe src="https://www.youtube.com/embed/OJ9VALSS7QE" width="100%" height="460" title="RO 登陆器演示（Thor Patcher）" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+</details>
+
+
+<h2 id="0x70-补丁校验码（可选）"><a href="#0x70-补丁校验码（可选）" class="headerlink" title="0x70 补丁校验码（可选）"></a>0x70 补丁校验码（可选）</h2><p>在前面配置 web 服务的时候，在 <code>main.ini</code> 中有两项关于校验码的配置当时留空的：</p>
+<pre class="line-numbers language-ini"><code class="language-ini"><span class="token selector">[Patch]</span>
+<span class="token constant">ClientSum</span><span class="token attr-value"><span class="token punctuation">=</span></span>
+<span class="token constant">PatcherSum</span><span class="token attr-value"><span class="token punctuation">=</span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>这两个值的作用其实是确保启动器 <code>_CasualRO.exe</code> 和补丁 <code>CRO-Patch-20231230.thor</code> 是最新的。</p>
+<p>它的生成方式也很简单，需要利用 Thor Patcher 的 <code>Tools</code> 目录下 <code>CheckSum.exe</code> 工具，把这两个文件分别拖拽进去即可生成校验码：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/26.jpg"></p>
+<ul>
+<li>ClientSum： 填写启动器 <code>_CasualRO.exe</code> 的校验码</li>
+<li>PatcherSum： 填写补丁 <code>CRO-Patch-20231230.thor</code> 的校验码</li>
+</ul>
+<p>每次发版需要按需修改，但是 实测下来，不配置、配置正确的值、配置错误的值，都没有任何区别，省得麻烦还是不配的好。</p>
+<blockquote>
+<p>应该是 Thor Patcher 这个版本的 BUG，理论上校验不通过，START GAME 按钮应该是禁用状态的</p>
+</blockquote>
+<h2 id="0x80-皮肤更换（可选）"><a href="#0x80-皮肤更换（可选）" class="headerlink" title="0x80 皮肤更换（可选）"></a>0x80 皮肤更换（可选）</h2><p>Thor Patcher 登陆器默认的皮肤实在太太太太太丑了。</p>
+<p>更换皮肤的方式其实很简单，其实前面的教程有跟着做的话，应该知道哪些文件应该放在服务端、哪些文件应该放在客户端。</p>
+<p>更换皮肤也涉及到这两部分文件的替换。</p>
+<p>Thor Patcher 送了一款默认皮肤 <code>Additional Skins</code>，我们以它为示例说明：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/27.jpg"></p>
+<p>从 Additional Skins 目录下不难看出：</p>
+<ul>
+<li>Web 目录： 属于 web 服务端的内容</li>
+<li>images 目录和 config.ini： 都是 Configuration 内的内容，属于客户端</li>
+</ul>
+<p>因此只需要把对应位置的文件替换即可更换皮肤：</p>
+<ul>
+<li>把 Web 目录下所有文件覆盖到 <code>/var/www/html/ro/patch</code> 中</li>
+<li>把 images 目录和 config.ini 覆盖到 RO 客户端的根目录下，同时记得参考上文的方法重新配置 <code>config.ini</code> 的关键配置项</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/28.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/29.jpg"></p>
+<p>在 rAthena 有不少<a target="_blank" rel="noopener" href="https://rathena.org/board/files/category/24-patcher-skins/">免费皮肤的资源</a>，这些资源的格式就规整多了，大部分都是按照 Thor Patcher 目录进行编排，一眼就能识别哪些文件应该替换到哪里：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/31.jpg"></p>
+<p>但是像 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/4227-free-skin-thor-patcher-2020-holidays-coded/">Free Thor 2020 Elfin</a> 这种皮肤，是需要在 web 服务端开发对应的子页面才会有内容效果的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/30.gif"></p>
+<p>如果你没有那么多精力，不妨试试这个极简皮肤 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/4016-simple-thor-patcher-theme/">Simple RO patcher</a>，没有 web 页面的开发，纯粹提供自动更新补丁的能力也挺不错的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-thor-patcher/32.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-thor-patcher/">https://exp-blog.com/game/ro/ro-bi-ji-thor-patcher/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-thor-patcher/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-thor-patcher%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8DThor%20%E7%99%BB%E9%99%86%E5%99%A8%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-thor-patcher%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-thor-patcher%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-Thor-Patcher-%E7%AE%80%E4%BB%8B"><span class="toc-text">0x10 Thor Patcher 简介</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-RO-Patch-%E7%9A%84%E5%8F%91%E5%B8%83%E6%AD%A5%E9%AA%A4"><span class="toc-text">0x20 RO Patch 的发布步骤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-Thor-Patcher-%E9%83%A8%E7%BD%B2"><span class="toc-text">0x30 Thor Patcher 部署</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E7%BB%93%E6%9E%84%E8%AF%B4%E6%98%8E"><span class="toc-text">0x31 结构说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-Web-%E6%9C%8D%E5%8A%A1%E9%83%A8%E7%BD%B2"><span class="toc-text">0x32 Web 服务部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x33-%E7%99%BB%E9%99%86%E5%99%A8%E9%83%A8%E7%BD%B2"><span class="toc-text">0x33 登陆器部署</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E7%94%9F%E6%88%90-thor-%E6%A0%BC%E5%BC%8F%E8%A1%A5%E4%B8%81"><span class="toc-text">0x40 生成 thor 格式补丁</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x41-%E4%BD%BF%E7%94%A8-ThorGenerator-%E7%94%9F%E6%88%90%EF%BC%88%E4%B8%8D%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">0x41 使用 ThorGenerator 生成（不推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x42-%E4%BD%BF%E7%94%A8-GRF-Editor-%E7%94%9F%E6%88%90"><span class="toc-text">0x42 使用 GRF-Editor 生成</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%8F%91%E5%B8%83%E8%A1%A5%E4%B8%81"><span class="toc-text">0x50 发布补丁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%95%88%E6%9E%9C%E6%BC%94%E7%A4%BA"><span class="toc-text">0x60 效果演示</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-%E8%A1%A5%E4%B8%81%E6%A0%A1%E9%AA%8C%E7%A0%81%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x70 补丁校验码（可选）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x80-%E7%9A%AE%E8%82%A4%E6%9B%B4%E6%8D%A2%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x80 皮肤更换（可选）</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

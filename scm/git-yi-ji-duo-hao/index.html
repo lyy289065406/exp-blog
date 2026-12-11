@@ -1,0 +1,540 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Github 一机多号配置 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Github 一机多号配置</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/scm/git-yi-ji-duo-hao/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+      
+    </div>
+    <h1>Github 一机多号配置</h1>
+    <p class="meta">EXP · 2023-01-23</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>当你有 2 个以上的 Github 账号、每个账号的仓库权限又不同时，就需要用到多账号管理。</p>
+<p>首先需要知道的是， Github 支持两种协议同步仓库： HTTPS 和 SSH ，但是只有 SSH 可以实现多账号管理。</p>
+<p>下面直接进入主题。</p>
+<h2 id="0x10-生成密钥对"><a href="#0x10-生成密钥对" class="headerlink" title="0x10 生成密钥对"></a>0x10 生成密钥对</h2><p>首先需要为你每个 Github 账号分别创建一对 SSH 密钥，这里以两个账号为例。</p>
+<p>有几个账号、就执行几次这个命令： <code>ssh-keygen -t rsa -b 2048</code></p>
+<blockquote>
+<p>linux 和 windows 的命令是一样的</p>
+</blockquote>
+<p>命令会问三个问题：</p>
+<ol>
+<li>Enter file in which to save the key</li>
+<li>Enter passphrase</li>
+<li>Enter same passphrase again</li>
+</ol>
+<p>第 2 和第 3 个问题是让你设置密钥密码，直接回车跳过就好。</p>
+<p>主要是第一个问题，你需要为两个账号的密钥分别指定一个唯一的路径，例如我这里分别设置为：</p>
+<pre class="line-numbers language-text"><code class="language-text">C:/Users/Administrator/.ssh/id_rsa_one
+C:/Users/Administrator/.ssh/id_rsa_two<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>这样两对密钥就会生成到当前系统用户的 <code>.ssh</code> 目录下：</p>
+<ul>
+<li>公钥文件后缀为 <code>.pub</code></li>
+<li>私钥无文件后缀</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-yi-ji-duo-hao/01.jpg"></p>
+<blockquote>
+<p>不要偷懒只生成一对密钥、然后多账号共用密钥，Github 不允许，两个账号没法配置相同的公钥。</p>
+</blockquote>
+<h2 id="0x10-配置-SSH-config"><a href="#0x10-配置-SSH-config" class="headerlink" title="0x10 配置 SSH config"></a>0x10 配置 SSH config</h2><p>在当前系统用户的 <code>.ssh</code> 目录下创建 config 文件，其中添加以下内容：</p>
+<pre class="line-numbers language-text"><code class="language-text">Host one.github.com
+    User ${Github.Account.one.email}
+    Hostname ssh.github.com
+    PreferredAuthentications publickey
+    IdentityFile ~/.ssh/id_rsa_one
+    Port 443
+
+Host two.github.com
+    User ${Github.Account.two.email}
+    Hostname ssh.github.com
+    PreferredAuthentications publickey
+    IdentityFile ~/.ssh/id_rsa_two
+    Port 443<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>解释一下各个配置项：</p>
+<ul>
+<li>Host： 自定义的名称，用于关联配置，以后 ssh 连接 Github 时会用到</li>
+<li>User： 修改为你的 Github 账号的登录邮箱</li>
+<li>HostName： 固定为 <code>ssh.github.com</code></li>
+<li>PreferredAuthentications： 固定为 <code>publickey</code></li>
+<li>IdentityFile： 修改为刚刚生成的密钥对的<strong>私钥</strong>路径</li>
+<li>Port： 固定为 443</li>
+</ul>
+<p>所以只需修改 Host、User、和 IdentityFile 就可以了。</p>
+<h2 id="0x20-配置-Github-SSH-公钥"><a href="#0x20-配置-Github-SSH-公钥" class="headerlink" title="0x20 配置 Github SSH 公钥"></a>0x20 配置 Github SSH 公钥</h2><p>登录 Github 每一个账号，分别设置每个账号对应的 SSH 公钥：</p>
+<ol>
+<li>点击右上角头像</li>
+<li>点击 ​Settings </li>
+<li>点击 SSH and GPG keys​</li>
+<li>点击 New SSH Key 按钮</li>
+<li>设置 Title 为前面在 config 文件配置的 Host 名称（不强制，自己能辨认即可）</li>
+<li>设置 Key 的内容为分配给对应账号的公钥 <code>~/.ssh/id_rsa_*.pub</code> 的内容</li>
+<li>点击 Add SSH Key 按钮提交</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-yi-ji-duo-hao/02.jpg"></p>
+<h2 id="0x30-测试-Github-SSH-连接"><a href="#0x30-测试-Github-SSH-连接" class="headerlink" title="0x30 测试 Github SSH 连接"></a>0x30 测试 Github SSH 连接</h2><p>所有账号都配置好后，在本地终端执行命令：</p>
+<pre class="line-numbers language-text"><code class="language-text">ssh -T git@one.github.com
+ssh -T git@two.github.com<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>其中 <code>one.github.com</code>、<code>two.github.com</code> 就是前面 config 中指定的 Host 名称。</p>
+<p>只要前面配置没问题，就会返回：</p>
+<pre class="line-numbers language-text"><code class="language-text">Hi xxxxxx! You've successfully authenticated, but GitHub does not provide shell access.<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-yi-ji-duo-hao/03.jpg"></p>
+<h2 id="0x40-更新-Git-仓库的远程-URL"><a href="#0x40-更新-Git-仓库的远程-URL" class="headerlink" title="0x40 更新 Git 仓库的远程 URL"></a>0x40 更新 Git 仓库的远程 URL</h2><p>在命令行终端中，切换到任意一个 Git 仓库的根目录，执行以下命令修改其远程 URL :</p>
+<pre class="line-numbers language-text"><code class="language-text">git remote set-url origin ${repo-ssh-url}<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>其中 <code>${repo-ssh-url}</code> 可以到该仓库的 Github 页面复制: <code>Code -&gt; SSH -&gt; Copy</code></p>
+<p>例如: <a href="mailto:git@github.com">git@github.com</a>:lyy289065406/exp-blog.git</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/git-yi-ji-duo-hao/04.jpg"></p>
+<p>复制 URL 后，如果这个仓库是账号 one 才有权限连接的，还需要把 <code>git@github.com</code> 修改为 <code>git@one.github.com</code>，其中 <code>one.github.com</code> 就是前面 config 中设置的 Host 名称。</p>
+<p>最终命令为：</p>
+<pre class="line-numbers language-text"><code class="language-text">git remote set-url origin git@one.github.com:lyy289065406/exp-blog.git<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<ul>
+<li>执行 <code>git remote -v</code> 可以查看是否修改远程 URL 成功</li>
+<li>执行 <code>git pull</code> 可以测试同步远程仓库是否成功</li>
+</ul>
+<h2 id="0x50-更新局部用户"><a href="#0x50-更新局部用户" class="headerlink" title="0x50 更新局部用户"></a>0x50 更新局部用户</h2><p>首先取消全局用户配置，只需执行一次即可：</p>
+<pre class="line-numbers language-text"><code class="language-text">git config --global --unset user.name
+git config --global --unset user.email<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>然后切换到每一个 Git 仓库的根目录、单独为每个仓库设置有权限的 用户名/邮箱：</p>
+<pre class="line-numbers language-text"><code class="language-text">git config user.name "${Github.Account.name}"
+git config user.email "${Github.Account.email}"<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>须得注意的是，Git 的 user.name 和 user.email 不会影响与 Git 服务的认证是选择哪个用户的配置，它们仅用于记录每次提交是谁做的。</p>
+<h2 id="0x60-拉取新仓库"><a href="#0x60-拉取新仓库" class="headerlink" title="0x60 拉取新仓库"></a>0x60 拉取新仓库</h2><p>以后通过 SSH 拉取新仓库时，可以到该仓库的 Github 页面复制地址: <code>Code -&gt; SSH -&gt; Copy</code></p>
+<p>例如: <a href="mailto:git@github.com">git@github.com</a>:lyy289065406/exp-blog.git</p>
+<p>然后需要修改 SSH 地址: <a href="mailto:git@one.github.com">git@one.github.com</a>:lyy289065406/exp-blog.git</p>
+<p>最后才执行拉取命令: <code>git clone git@one.github.com:lyy289065406/exp-blog.git</code></p>
+<h2 id="0xF0-后记"><a href="#0xF0-后记" class="headerlink" title="0xF0 后记"></a>0xF0 后记</h2><p>Gihub 在国内的 DNS 经常会被污染，导致 <code>github.com</code> 和 <code>ssh.github.com</code> 没法找到 IP，就会导致上述的配置步骤全部无法进行。</p>
+<p>极端情况下，甚至配置了 Google 的 DNS 也无法解析：</p>
+<ul>
+<li>主： <code>8.8.8.8</code></li>
+<li>备： <code>8.8.4.4</code></li>
+</ul>
+<blockquote>
+<p>表现为 <code>ping github.com</code> 提示找不到主机解析</p>
+</blockquote>
+<p>此时可以到 <a target="_blank" rel="noopener" href="https://www.ipaddress.com/">https://www.ipaddress.com/</a> 查询 Gihub 域名的 A 解析 IP，然后配置到本地 hosts 文件中，例如目前最新解析为：</p>
+<pre class="line-numbers language-text"><code class="language-text">140.82.112.4   github.com
+140.82.112.36  ssh.github.com<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/scm/git-yi-ji-duo-hao/">https://exp-blog.com/scm/git-yi-ji-duo-hao/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/scm/git-yi-ji-duo-hao/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fscm%2Fgit-yi-ji-duo-hao%2F&amp;body=Github%20%E4%B8%80%E6%9C%BA%E5%A4%9A%E5%8F%B7%E9%85%8D%E7%BD%AE%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fscm%2Fgit-yi-ji-duo-hao%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fscm%2Fgit-yi-ji-duo-hao%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%94%9F%E6%88%90%E5%AF%86%E9%92%A5%E5%AF%B9"><span class="toc-text">0x10 生成密钥对</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%85%8D%E7%BD%AE-SSH-config"><span class="toc-text">0x10 配置 SSH config</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E9%85%8D%E7%BD%AE-Github-SSH-%E5%85%AC%E9%92%A5"><span class="toc-text">0x20 配置 Github SSH 公钥</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E6%B5%8B%E8%AF%95-Github-SSH-%E8%BF%9E%E6%8E%A5"><span class="toc-text">0x30 测试 Github SSH 连接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%9B%B4%E6%96%B0-Git-%E4%BB%93%E5%BA%93%E7%9A%84%E8%BF%9C%E7%A8%8B-URL"><span class="toc-text">0x40 更新 Git 仓库的远程 URL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E6%9B%B4%E6%96%B0%E5%B1%80%E9%83%A8%E7%94%A8%E6%88%B7"><span class="toc-text">0x50 更新局部用户</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%8B%89%E5%8F%96%E6%96%B0%E4%BB%93%E5%BA%93"><span class="toc-text">0x60 拉取新仓库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%90%8E%E8%AE%B0"><span class="toc-text">0xF0 后记</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

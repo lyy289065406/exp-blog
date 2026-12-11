@@ -1,0 +1,1008 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Oracle 学习笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Oracle 学习笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/db/oracle-xue-xi-bi-ji/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+      
+    </div>
+    <h1>Oracle 学习笔记</h1>
+    <p class="meta">EXP · 2017-03-06</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-前言"><a href="#1-前言" class="headerlink" title="1. 前言"></a>1. 前言</h2><p>本学习笔记仅涵盖了基本的 Oracle 入门知识，是我在学习时的随笔记录整理，其中部分内容可能存在错漏。若有疑问敬请提出或指正。</p>
+<h2 id="2-参考资料"><a href="#2-参考资料" class="headerlink" title="2. 参考资料"></a>2. 参考资料</h2><table>
+<thead>
+<tr>
+<th align="center">名称</th>
+<th align="center">来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Oracle新建用户、角色，授权，建表空间</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://www.2cto.com/database/201109/103010.html">红黑联盟</a></td>
+</tr>
+<tr>
+<td align="center">Oracle表空间的相关查询</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://wenku.baidu.com/view/611ed6cada38376baf1fae81.html">百度文库</a></td>
+</tr>
+<tr>
+<td align="center">查找Oracle数据文件、表空间的位置</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://blog.163.com/login.do?err=403">网易博客</a></td>
+</tr>
+<tr>
+<td align="center">Oracle创建表空间、给用户分配表空间</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://blog.csdn.net/btt2013/article/details/78007011">CSDN</a></td>
+</tr>
+<tr>
+<td align="center">Oracle新建数据库</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://zhidao.baidu.com/question/143948884.html">百度知道</a></td>
+</tr>
+<tr>
+<td align="center">Oracle数据库导入导出命令</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://www.cnblogs.com/fjfzhkb/archive/2007/09/03/879807.html">博客园</a></td>
+</tr>
+<tr>
+<td align="center">expdp 详解及实例</td>
+<td align="center"><a target="_blank" rel="noopener" href="https://wenku.baidu.com/view/83324be86294dd88d0d26be0.html">百度文库</a></td>
+</tr>
+<tr>
+<td align="center">expdp/impdp 及 exp/imp</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://www.cnblogs.com/lanzi/archive/2011/01/06/1927731.html">博客园</a></td>
+</tr>
+<tr>
+<td align="center">Oracle数据库impdb和expdb操作</td>
+<td align="center"><a target="_blank" rel="noopener" href="http://blog.sina.com.cn/s/blog_6d6d186901010z3b.html">新浪博客</a></td>
+</tr>
+</tbody></table>
+<h2 id="3-数据库体系结构"><a href="#3-数据库体系结构" class="headerlink" title="3. 数据库体系结构"></a>3. 数据库体系结构</h2><h3 id="3-1-逻辑与物理结构"><a href="#3-1-逻辑与物理结构" class="headerlink" title="3.1. 逻辑与物理结构"></a>3.1. 逻辑与物理结构</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/01.jpg"></p>
+<h4 id="3-1-1-数据库-Database"><a href="#3-1-1-数据库-Database" class="headerlink" title="3.1.1. 数据库 Database"></a>3.1.1. 数据库 Database</h4><p>数据库是磁盘上存储的数据的集合（包括数据文件、日志文件、配置文件和控制文件），但Oracle同时也是一种关系型数据库管理系统（RDBMS），它能够提供关系模式存储和访问数据的方法，因此“数据库”不纯粹指物理上的数据，也指在逻辑上的各种对象的组合。</p>
+<h4 id="3-1-2-表空间-TableSpace"><a href="#3-1-2-表空间-TableSpace" class="headerlink" title="3.1.2. 表空间 TableSpace"></a>3.1.2. 表空间 TableSpace</h4><p>表空间是数据库的逻辑划分，它是数据库中物理编组的数据仓库。</p>
+<p>一个数据库是由一个或多个表空间所组成的，每个数据库至少有一个表空间（叫系统表空间），而其他表空间则可供用户群及应用系统共同使用。</p>
+<p>一个表空间只能属于一个数据库。</p>
+<h4 id="3-1-3-段-Segment"><a href="#3-1-3-段-Segment" class="headerlink" title="3.1.3 段 Segment"></a>3.1.3 段 Segment</h4><p>段是表空间的逻辑划分，一个表空间包含许多段。</p>
+<p>段包括一个表空间内特定逻辑结构的所有数据，段不能跨表空间存放。</p>
+<h4 id="3-1-4-区-Extent"><a href="#3-1-4-区-Extent" class="headerlink" title="3.1.4. 区 Extent"></a>3.1.4. 区 Extent</h4><p>区是段的逻辑划分，一个段是一个或多个不连续的区的集合。</p>
+<p>一个区由一组连续的数据库块组成。</p>
+<h4 id="3-1-5-数据库块-DatabaseBlock"><a href="#3-1-5-数据库块-DatabaseBlock" class="headerlink" title="3.1.5. 数据库块 DatabaseBlock"></a>3.1.5. 数据库块 DatabaseBlock</h4><p>数据库块也称逻辑块或Oracle块，它是Oracle最小的存储单位。Oracle每次请求数据的时候，都是以块为单位。也就是说，Oracle每次请求的数据是块的整数倍。如果Oracle请求的数据量不到一块，Oracle也会读取整个块。</p>
+<p>数据库块对应磁盘上一个或多个物理块（不必连续）。</p>
+<h3 id="3-2-模式对象"><a href="#3-2-模式对象" class="headerlink" title="3.2. 模式对象"></a>3.2. 模式对象</h3><h4 id="3-2-1-实例-Instance"><a href="#3-2-1-实例-Instance" class="headerlink" title="3.2.1. 实例 Instance"></a>3.2.1. 实例 Instance</h4><p>数据库实例是运行在数据库文件上的一组Oracle后台进程/线程以及一个共享的内存区。即用于访问一个数据库文件集的一个存储结构及后台进程的集合。</p>
+<p>数据库可以由数据库实例装载和打开。一般一个数据库对应一个数据库实例，但多个不同的Oracle实例可以装在同一个Oracle数据库。</p>
+<h4 id="3-2-2-数据库链-DatabaseLink"><a href="#3-2-2-数据库链-DatabaseLink" class="headerlink" title="3.2.2. 数据库链 DatabaseLink"></a>3.2.2. 数据库链 DatabaseLink</h4><p>数据库链是与远程数据库连接的存储定义，它们用于查询分布数据库环境的远程者。由于存储在DBA_DB_LINKS数据字典中，所以可以把它们看作一种数据库对象类型。</p>
+<h4 id="3-2-3-表-Table"><a href="#3-2-3-表-Table" class="headerlink" title="3.2.3. 表 Table"></a>3.2.3. 表 Table</h4><p>表是数据库中用来存储数据的对象，是有结构的数据的集合。</p>
+<p>数据在表中式按行和列的格式组织排列，表中的每一列为称为“字段”（又称“属性”），每一行称为“元组”（又称“记录”）。表上有约束规则，用于确保数据的有效性。</p>
+<h4 id="3-2-4-视图-View"><a href="#3-2-4-视图-View" class="headerlink" title="3.2.4. 视图 View"></a>3.2.4. 视图 View</h4><p>视图是存储在数据库中的查询的SQL语句，它是一张虚拟表。</p>
+<p>使用它主要出于两种主要原因：安全原因，视图可以隐藏一些数据；另一原因是可使复杂的查询易于理解和使用。<br>其中物化视图是视图的一种特例，它类似于索引。</p>
+<p>物化视图是用于预先计算并保存表连接或聚集等耗时较多的操作的结果，这样在执行查询时，就可以避免进行这些耗时的操作，从而快速的得到结果，提高查询性能。</p>
+<p>增加和删除物化视图不会影响应用程序中SQL 语句的正确性和有效性。但物化视图需要占用存储空间；当基表发生变化时，物化视图也应当刷新。</p>
+<h4 id="3-2-5-同义词-Synonym"><a href="#3-2-5-同义词-Synonym" class="headerlink" title="3.2.5. 同义词 Synonym"></a>3.2.5. 同义词 Synonym</h4><p>同义词是指向其它数据库表的数据库指针。同义词有两种类型：私有（private）和公共（public）。</p>
+<p>私有的同义词是在指定的模式中创建并且只创建者使用的模式访问。</p>
+<p>公共同义词是由public 指定的模式访问，所有数据库模式（用户）都可以访问它。</p>
+<h4 id="3-2-6-索引-Index"><a href="#3-2-6-索引-Index" class="headerlink" title="3.2.6. 索引 Index"></a>3.2.6. 索引 Index</h4><p>当从表中访问数据时，Oracle提供了两个选择：从表中读取每一行（即全表扫描）；或者通过ROWID一次读取一行。</p>
+<p>索引不能滥用，当访问大型表的少量行时，使用索引可能效率更高。性能统计结果，当索引搜索的行数不多于总行数的4%时，性能比全表扫描快。</p>
+<h4 id="3-2-7-序列-Sequence"><a href="#3-2-7-序列-Sequence" class="headerlink" title="3.2.7. 序列 Sequence"></a>3.2.7. 序列 Sequence</h4><p>序列是用于产生唯一数码的数据库对象，序列创建时带有初始值、增量值、最大值等，最大可达38位整数。</p>
+<p>在Oracle由于没有类似于MySQL的auto_increment或SyBase的IDENTITY，因此主键自增基本都依赖于使用序列实现。</p>
+<h4 id="3-2-8-存储过程-StoredProcedure"><a href="#3-2-8-存储过程-StoredProcedure" class="headerlink" title="3.2.8. 存储过程 StoredProcedure"></a>3.2.8. 存储过程 StoredProcedure</h4><p>一组为了完成特定功能的SQL语句集，经编译后存储在数据库中，用户通过指定存储过程的名字并给出参数（如果该存储过程带有参数）来执行它。</p>
+<h4 id="3-2-9-触发器-Trigger"><a href="#3-2-9-触发器-Trigger" class="headerlink" title="3.2.9. 触发器 Trigger"></a>3.2.9. 触发器 Trigger</h4><p>触发器（trigger）是个特殊的存储过程，它的执行不是由程序调用，也不是手工启动，而是由个事件来触发，比如当对一个表进行操作（insert，delete， update）时就会激活它执行。触发器经常用于加强数据的完整性约束和业务规则等。</p>
+<h4 id="3-2-10-函数-Function"><a href="#3-2-10-函数-Function" class="headerlink" title="3.2.10. 函数 Function"></a>3.2.10. 函数 Function</h4><p>可以看作是一个简单的存储过程，但是使用限制比存储过程多，但是可以（且仅可以）返回单行值，可以在select语句中嵌套使用。</p>
+<h4 id="3-2-11-数据字典"><a href="#3-2-11-数据字典" class="headerlink" title="3.2.11. 数据字典"></a>3.2.11. 数据字典</h4><p>数据字典是Oracle存放有关数据库信息的地方，它是一组表和视图结构。存放在SYSTEM表空间中，其用途是用于描述数据。</p>
+<p>Oracle的系统进程会通过数据字典对数据库进行操作，用户也可以用SQL语句访问数据字典，数据字典内容包括：</p>
+<ul>
+<li>数据库中所有模式对象的信息，如表、视图、簇、及索引等。</li>
+<li>分配多少空间，当前使用了多少空间等。</li>
+<li>列的缺省值。</li>
+<li>约束信息的完整性。</li>
+<li>Oracle用户的名字。</li>
+<li>用户及角色被授予的权限。</li>
+<li>用户访问或使用的审计信息。</li>
+<li>其它产生的数据库信息。</li>
+</ul>
+<h3 id="3-3-Oracle进程与内存结构"><a href="#3-3-Oracle进程与内存结构" class="headerlink" title="3.3. Oracle进程与内存结构"></a>3.3. Oracle进程与内存结构</h3><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/02.jpg"></p>
+<p>当在计算机服务器上启动Oracle数据库后，称服务器上启动了一个Oracle实例（Instance）。</p>
+<p>Oracle实例（Instance）是存取和控制数据库的软件机制，它包括Oracle进程和系统全局区（System Global Area，SGA）两部分。</p>
+<h4 id="3-3-1-Oracle进程"><a href="#3-3-1-Oracle进程" class="headerlink" title="3.3.1. Oracle进程"></a>3.3.1. Oracle进程</h4><p>Oracle进程由用户进程、服务器进程和后台进程所组成。</p>
+<p>当用户运行一个应用程序时，系统就为它建立一个用户进程。服务器进程与用户进程连接并通讯，为相连的用户进程处理Oracle请求服务。</p>
+<p>为了提高系统性能，更好地实现多用户功能，ORACLE还在系统后台启动一些后台进程，用于数据库数据操作。</p>
+<p>后台进程主要包括：</p>
+<ul>
+<li>SMON 系统监控进程：（system monitor）负责完成自动实例恢复和回收分类（sort）表空间。 </li>
+<li>PMON 进程监控进程：（PRocess monitor）实现用户进程故障恢复、清理内存区和释放该进程所需资源等。 </li>
+<li>DBWR 数据库写进程：数据库缓冲区的治理进程。在它的治理下，数据库缓冲区中总保持有一定数量的自由缓冲块，以确保用户进程总能找到供其使用的自由缓冲块。 </li>
+<li>LGWR 日志文件写进程：是日志缓冲区的治理进程，负责把日志缓冲区中的日志项写入磁盘中的日志文件上。每个实例只有一个LGWR进程。</li>
+<li>CKPT 检查点进程：用于触发检查点事件，把数据缓冲区的数据写入磁盘，并更新控制文件的检查点位置。</li>
+</ul>
+<h4 id="3-3-2-内存结构"><a href="#3-3-2-内存结构" class="headerlink" title="3.3.2. 内存结构"></a>3.3.2. 内存结构</h4><p>SGA是系统为实例分配的一组共享内存缓冲区，用于存放数据库实例和控制信息，以实现对数据库中数据的治理和操作。</p>
+<p>SGA在实例启动时被自动分配，当实例关闭时被收回。数据库的所有数据操作都要通过SGA来进行。</p>
+<p>内存结构的主要组成有：</p>
+<ul>
+<li>数据缓冲区 Database Buffer Cache：存放数据库中数据库块的拷贝。它是由一组缓冲块所组成，这些缓冲块为所有与该实例相链接的用户进程所共享。</li>
+<li>日志缓冲区Redo Log Buffer：存放数据操作的更改信息。它们以日志项的形式存放在日志缓冲区中。当需要进行数据库恢复时，日志项用于重构或回滚对数据库所做的变更。</li>
+<li>共享池Shared Pool：包含用来处理的SQL语句信息。它包含共享SQL区和数据字典存储区。共享SQL区包含执行特定的SQL语句所用的信息。数据字典区用于存放数据字典，它为所有用户进程所共享。</li>
+</ul>
+<h3 id="3-4-Oracle的读写机制"><a href="#3-4-Oracle的读写机制" class="headerlink" title="3.4. Oracle的读写机制"></a>3.4. Oracle的读写机制</h3><h4 id="3-4-1-写操作与检查点"><a href="#3-4-1-写操作与检查点" class="headerlink" title="3.4.1. 写操作与检查点"></a>3.4.1. 写操作与检查点</h4><p>在数据库系统中，写日志和写数据文件是数据库中IO消耗最大的两种操作，在这两种操作中写数据文件属于分散写，写日志文件是顺序写。</p>
+<p>因此为了保证数据库的性能，通常数据库都是保证在提交（commit）完成之前，要先保证日志都被写入到日志文件中。而脏数据块则暂存在数据缓存（Database Buffer Cache）中，再不定期的分批写入到数据文件中。也就是说日志写入和提交操作是同步的，而数据写入和提交操作是不同步的。</p>
+<p>这样就存在一个问题，当一个数据库崩溃的时候并不能保证缓存里面的脏数据全部写入到数据文件中，这样在实例启动的时候就要使用日志文件进行恢复操作，将数据库恢复到崩溃之前的状态，保证数据的一致性。</p>
+<p>检查点（CheckPoint）是这个过程中的重要机制，Oracle通过它来确定在恢复数据时，应该扫描哪些重做日志应，并将其应用于恢复。</p>
+<p>一般所说的CheckPoint是一个数据库事件，CheckPoint事件由LGWR或CKPT进程发出。当CheckPoint事件发生时，DBWn（n表示可能有多个写进程，即并行写）会将脏块写入到磁盘中，同时数据文件和控制文件的文件头也会被更新，以记录最新的CheckPoint信息。</p>
+<h4 id="3-4-2-读操作"><a href="#3-4-2-读操作" class="headerlink" title="3.4.2. 读操作"></a>3.4.2. 读操作</h4><p>相对于写操作，读操作相对简单。</p>
+<p>当用户查询数据时，Oracle数据库首先从数据缓冲区查找。若所要查询的数据不在数据缓冲区中，则Oracle数据库会启动相应的后台进程从数据文件中读取数据，并保存到数据缓冲区中。</p>
+<h3 id="3-5-物理构成"><a href="#3-5-物理构成" class="headerlink" title="3.5. 物理构成"></a>3.5. 物理构成</h3><p>每一个Oracle数据库是主要由三种类型的文件组成：数据文件（.DBF）、日志文件（.LOG）和控制文件（.CTL），另外还包括一些配置文件（参数文件）。</p>
+<h4 id="3-5-1-数据文件"><a href="#3-5-1-数据文件" class="headerlink" title="3.5.1. 数据文件"></a>3.5.1. 数据文件</h4><p>数据文件（Data File）用于存储数据库数据的文件，如表中的记录，索引，数据字典等。</p>
+<p>由于Oracle数据库的表空间与数据文件是一对多的关系，因此当向某个表添加数据时，插入到表中的数据可能仅在一个数据文件中，也可能跨越在多个数据文件中。</p>
+<p>数据文件的读写方式前面已提过，此处不再详述。</p>
+<h4 id="3-5-2-日志文件"><a href="#3-5-2-日志文件" class="headerlink" title="3.5.2. 日志文件"></a>3.5.2. 日志文件</h4><p>在Oracle中，日志文件也叫做重做日志文件或重演日志文件（Redo Log Files）。日志文件用于记录对数据库的修改信息，这包括用户对数据的修改和管理员对数据结构结构的修改。但如果只是对数据库中的信息进行查询操作，则不会产生日志信息。</p>
+<p>在Oracle中，当用户对数据库的数据执行了修改操作，则修改信息首先被记录在日志缓冲区中。在用户commit（或日志缓冲区满1/3时、或超时3秒（可设置））后，由LGWR进程将日志信息从日志缓冲区中读出并写到日志文件中。这时，数据文件中保存的数据可能是修改前的数据，也可能是修改后的数据，但在日志文件中则记录了修改前和修改后两组数据。因此日志文件是保证数据库系统安全、进行备份与恢复的重要手段。日志文件的损坏造成的后果比损坏数据文件更严重，它可能会导致整个数据库系统不能正常使用。</p>
+<h4 id="3-5-3-日志文件组"><a href="#3-5-3-日志文件组" class="headerlink" title="3.5.3. 日志文件组"></a>3.5.3. 日志文件组</h4><p>在Oracle数据库中，日志文件是成组使用的。日志文件的组织单位叫日志文件组，日志文件组中的日志文件叫日志成员。每一个Oracle数据库系统都有多个日志文件组，每一组可以由一个或多个日志成员（即日志文件）组成，但同一组的日志成员所存储的信息完全相同，它们是镜像关系。</p>
+<p>为了防止日志文件被物理损坏，一般建议在每个日志文件组中设置多个日志成员进行镜像，并且镜像文件应该被存储在不同的物理磁盘中。</p>
+<p>在日志工作过程中，多个日志文件组之间是循环使用的。当一日志文件组被填满后，将会发生日起切换，系统自动转换到另一个日志文件组。如果所有的日志文件组都被填满后，则系统将日志信息写入到第一个日志文件组中，这时第一个日志文件组中的日志信息可能被覆盖掉（取决于数据库的工作模式）。</p>
+<p>在Oracle数据库中，数据库有两种运行模式：归档模式（ARCHIVELOG），和非归档模式（NOARCHIVELOG）。</p>
+<p>数据库运行在非归档模式时，如果发生日志切换且需要覆盖，则日志信息直接被覆盖。而当运行在归档模式时，如果发生日志切换且需要覆盖，则系统将启用ARCH进程将要被覆盖的日志信息保存到磁盘或磁带上形成归档日志（即历史日志文件）。在默认情况下，Oracle不采用归档模式。</p>
+<h4 id="3-5-4-控制文件"><a href="#3-5-4-控制文件" class="headerlink" title="3.5.4. 控制文件"></a>3.5.4. 控制文件</h4><p>Oracle的控制文件是一个很小的二进制文件，它用于描述数据库的物理结构。控制文件一般在安装Oracle系统时自动创建。</p>
+<p>由于控制文件存放有数据文件和日志文件等信息，因此Oracle数据库在启动时，数据库须访问控制文件。在数据库的使用过程中，Oracle将不断更新控制文件。如果由于某些原因导致控件文件被损坏，那么数据库也就不能正常工作了。</p>
+<p>由于控制文件的重要性，因此一个数据库至少应该包含一个以上的控制文件，Oracle 10g默认包含了3个控制文件，每个控制文件都包含了相同的信息。这样可确保在数据库运行时，如果某个控制文件损坏，Oracle会自动使用另一个控制文件，不致于因某个控制文件损坏而无法启动数据库。</p>
+<h4 id="3-5-5-配置文件"><a href="#3-5-5-配置文件" class="headerlink" title="3.5.5. 配置文件"></a>3.5.5. 配置文件</h4><p>构成Oracle数据库物理结构的还具有另外一种重要的文件：配置文件（也即参数文件）。配置文件记录了Oracle数据库的基本参数信息，主要包括数据库名、控制文件所在路径、进程等。</p>
+<p>配置文件在安装Oracle数据库系统时由系统自动创建，如果想要对数据库的某些参数进行设置，则尽可能过OEM或ALTER SYSTEM命令来修改，一般避免直接使用编辑器修改配置文件。</p>
+<h2 id="4-Oracle的安装与管理工具"><a href="#4-Oracle的安装与管理工具" class="headerlink" title="4. Oracle的安装与管理工具"></a>4. Oracle的安装与管理工具</h2><h3 id="4-1-Oracle的安装"><a href="#4-1-Oracle的安装" class="headerlink" title="4.1. Oracle的安装"></a>4.1. Oracle的安装</h3><p>略。请自行百度或Google查找Oracle在Linux下的安装方法。</p>
+<p>以下主要以Linux下的Oracle 10g作为背景。</p>
+<h3 id="4-2-Oracle的启动"><a href="#4-2-Oracle的启动" class="headerlink" title="4.2. Oracle的启动"></a>4.2. Oracle的启动</h3><table>
+<thead>
+<tr>
+<th align="center">阶段</th>
+<th align="center">阶段名称</th>
+<th align="left">描述</th>
+<th align="left">命令</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">第一阶段</td>
+<td align="center">nomount</td>
+<td align="left">读取参数文件，分配实例</td>
+<td align="left">startup nomount</td>
+</tr>
+<tr>
+<td align="center">第二阶段</td>
+<td align="center">mount</td>
+<td align="left">加载控制文件的信息到内存</td>
+<td align="left">startup mount 或<br>alter database mount</td>
+</tr>
+<tr>
+<td align="center">第三阶段</td>
+<td align="center">open</td>
+<td align="left">加载所有需要的数据文件和联机日志文件</td>
+<td align="left">Startup 或<br>alter atabase open</td>
+</tr>
+</tbody></table>
+<p>在启动Oracle时若启动失败，则可参照上表核查是在第几阶段失败，则对应再去检查对应文件的完整性即可发现启动失败的原因。</p>
+<h3 id="4-3-Oracle的关闭"><a href="#4-3-Oracle的关闭" class="headerlink" title="4.3. Oracle的关闭"></a>4.3. Oracle的关闭</h3><table>
+<thead>
+<tr>
+<th align="center">关闭方式</th>
+<th align="left">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">shutdown normal</td>
+<td align="left">不允许建立新的连接（普通用户）<br>等待查询结束<br>等待事务结束<br>产生检查点（完全检查点）<br>关闭数据文件<br>卸载控制文件</td>
+</tr>
+<tr>
+<td align="center">shutdown transactional</td>
+<td align="left">不允许建立新的连接（普通用户）<br>不等待查询结束（查询的会话被杀掉）<br>等待事务结束<br>产生检查点（完全检查点）<br>关闭数据文件，卸载控制文件<br>关闭实例</td>
+</tr>
+<tr>
+<td align="center">shutdown immediate</td>
+<td align="left">不允许建立新的连接（普通用户）<br>不等待查询结束（查询的会话被杀掉）<br>不等待事务结束（将事务rollback）<br>产生检查点（完全检查点）<br>关闭数据文件<br>卸载控制文件</td>
+</tr>
+<tr>
+<td align="center">shutdown abort</td>
+<td align="left">相当于拔电源的关闭方式，易造成脏库<br>重新启动数据库时需要实例的恢复</td>
+</tr>
+</tbody></table>
+<h3 id="4-4-Oracle的管理工具"><a href="#4-4-Oracle的管理工具" class="headerlink" title="4.4. Oracle的管理工具"></a>4.4. Oracle的管理工具</h3><table>
+<thead>
+<tr>
+<th align="center">关闭名称</th>
+<th align="left">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">datastudio</td>
+<td align="left">通用数据库客户端工具</td>
+</tr>
+<tr>
+<td align="center">PL/SQL</td>
+<td align="left">Oracle专用客户端工具</td>
+</tr>
+<tr>
+<td align="center">SQL loader</td>
+<td align="left">Oracle的数据加载工具，常用于Linux下的大数据迁移</td>
+</tr>
+</tbody></table>
+<h2 id="5-Oracle的实例管理"><a href="#5-Oracle的实例管理" class="headerlink" title="5. Oracle的实例管理"></a>5. Oracle的实例管理</h2><h3 id="5-2-创建数据库"><a href="#5-2-创建数据库" class="headerlink" title="5.2. 创建数据库"></a>5.2. 创建数据库</h3><p>对建库SQL不作要求，但从Oracle的建库SQL可以了解数据库的构成：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">CREATE</span> <span class="token keyword">DATABASE</span> mynewdb                        <span class="token comment" spellcheck="true">/* 创建数据库mynewdb */</span>
+   <span class="token keyword">USER</span> SYS IDENTIFIED <span class="token keyword">BY</span> pz6r58            <span class="token comment" spellcheck="true">/* 数据库用户SYS的密码为pz6r58 */</span>
+   <span class="token keyword">USER</span> SYSTEM IDENTIFIED <span class="token keyword">BY</span> y1tz5p            <span class="token comment" spellcheck="true">/* 数据库用户SYSTEM的密码为y1tz5p */</span>
+   LOGFILE                 <span class="token comment" spellcheck="true">/* 创建日志文件组GROUP1、GROUP2、GROUP3 */</span>
+      <span class="token keyword">GROUP</span> <span class="token number">1</span> <span class="token punctuation">(</span><span class="token string">'/u01/oracle/oradata/mynewdb/redo01.log'</span><span class="token punctuation">)</span> SIZE 100M<span class="token punctuation">,</span>
+      <span class="token keyword">GROUP</span> <span class="token number">2</span> <span class="token punctuation">(</span><span class="token string">'/u01/oracle/oradata/mynewdb/redo02.log'</span><span class="token punctuation">)</span> SIZE 100M<span class="token punctuation">,</span>
+      <span class="token keyword">GROUP</span> <span class="token number">3</span> <span class="token punctuation">(</span><span class="token string">'/u01/oracle/oradata/mynewdb/redo03.log'</span><span class="token punctuation">)</span> SIZE 100M
+   MAXLOGFILES <span class="token number">5</span>                <span class="token comment" spellcheck="true">/* 最多的日志文件组数量为5 */</span>
+   MAXLOGMEMBERS <span class="token number">5</span>                <span class="token comment" spellcheck="true">/* 每个日志文件组的最大成员数为5 */</span>
+   MAXLOGHISTORY <span class="token number">1</span>                <span class="token comment" spellcheck="true">/* 最多的历史日志个数为1 */</span>
+   MAXDATAFILES <span class="token number">100</span>                <span class="token comment" spellcheck="true">/* 最多可以打开的数据文件个数为100 */</span>
+   MAXINSTANCES <span class="token number">1</span>                <span class="token comment" spellcheck="true">/* 最多只允许有1个实例能够 mount 和 open 数据库 */</span>
+   <span class="token keyword">CHARACTER SET</span> US7ASCII        <span class="token comment" spellcheck="true">/* 数据库字符集为US7ASCII（对普通的字段属性有效，如CHAR、VARCHAR等） */</span>
+   <span class="token keyword">NATIONAL CHARACTER</span> <span class="token keyword">SET</span> AL16UTF16        <span class="token comment" spellcheck="true">/* 国家字符集为AL16UTF16（仅对带“N”前缀的字段属性有效，如NCHAR、NVARCHAR等） */</span>
+
+   <span class="token comment" spellcheck="true">/* 配置系统表空间的物理位置，若已存在则覆盖，并使用本地化管理方式 */</span>
+   DATAFILE <span class="token string">'/u01/oracle/oradata/mynewdb/system01.dbf'</span> SIZE 325M REUSE EXTENT MANAGEMENT <span class="token keyword">LOCAL</span>
+
+   <span class="token comment" spellcheck="true">/* 配置系统表的辅助表空间的物理位置，若已存在则覆盖 */</span>
+   SYSAUX DATAFILE <span class="token string">'/u01/oracle/oradata/mynewdb/sysaux01.dbf'</span> SIZE 325M REUSE
+
+   <span class="token comment" spellcheck="true">/* 配置系统表的辅助表空间的物理位置，若已存在则覆盖 */</span>
+   <span class="token keyword">DEFAULT</span> <span class="token keyword">TEMPORARY</span> <span class="token keyword">TABLESPACE</span> tempts1
+     TEMPFILE <span class="token string">'/u01/oracle/oradata/mynewdb/temp01.dbf'</span> SIZE 20M REUSE
+
+   <span class="token comment" spellcheck="true">/* 配置默认临时表空间的物理位置，若已存在则覆盖 */</span>
+   UNDO <span class="token keyword">TABLESPACE</span> undotbs DATAFILE
+     <span class="token string">'/u01/oracle/oradata/mynewdb/undotbs01.dbf'</span> SIZE 200M REUSE
+
+      <span class="token comment" spellcheck="true">/* 配置撤销表空间的物理位置，若已存在则覆盖，当空间不足时自动扩展，且不限制表空间的物理大小 */</span>
+      AUTOEXTEND <span class="token keyword">ON</span> MAXSIZE UNLIMITED<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-3-表空间的创建与管理"><a href="#5-3-表空间的创建与管理" class="headerlink" title="5.3. 表空间的创建与管理"></a>5.3. 表空间的创建与管理</h3><h4 id="5-3-1-创建表空间"><a href="#5-3-1-创建表空间" class="headerlink" title="5.3.1. 创建表空间"></a>5.3.1. 创建表空间</h4><p>（1）创建表空间example，其下有2个数据文件，大小分别为100M（若创建的是临时表空间，则要把第1行修改为CREATE TEMPORARY TABLESPACE example TEMPFILE）；</p>
+<p>（2）对于第2个数据文件，当空间不足时可以自动扩展，扩展上限为4G，同时使用本地化管理方式（另一种是字典管理方式extent management dictionary），指定区尺寸为1M（默认为64k），启动段空间自动管理。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">CREATE</span> <span class="token keyword">TABLESPACE</span> example DATAFILE 
+<span class="token string">'/oradata/orclnew/example_01.dbf'</span> SIZE 100M<span class="token punctuation">,</span> 
+<span class="token string">'/oradata/orclnew/example_02.dbf'</span> SIZE 100M autoextend <span class="token keyword">on</span> maxsize 4g extent management <span class="token keyword">local</span> uniform size 1m segment space management auto<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h4 id="5-3-2-管理表空间"><a href="#5-3-2-管理表空间" class="headerlink" title="5.3.2. 管理表空间"></a>5.3.2. 管理表空间</h4><pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 删除表空间 */</span>
+
+<span class="token keyword">DROP</span> <span class="token keyword">TABLESPACE</span> example INCLUDING CONTENTS<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 扩展表空间 */</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">TABLESPACE</span> example  <span class="token keyword">ADD</span> DATAFILE <span class="token string">'/DISK6/example_04.dbf'</span> SIZE 200M AUTOEXTEND <span class="token keyword">ON</span> <span class="token keyword">NEXT</span> 10M MAXSIZE 500M<span class="token punctuation">;</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">DATABASE</span> DATAFILE <span class="token string">'/DISK5/example_02.dbf'</span> RESIZE 200M<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 重命名表空间 */</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">TABLESPACE</span> example <span class="token keyword">RENAME</span> DATAFILE <span class="token string">'/DISK4/example_01.dbf'</span> <span class="token keyword">TO</span> <span class="token string">'/DISK5/example_01.dbf'</span><span class="token punctuation">;</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">DATABASE</span> <span class="token keyword">RENAME</span> <span class="token keyword">FILE</span> <span class="token string">'/DISK1/system_01.dbf'</span> <span class="token keyword">TO</span> <span class="token string">'/DISK2/system_01.dbf'</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 更改数据库的存储参数 */</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">TABLE</span> summit<span class="token punctuation">.</span>employee PCTFREE <span class="token number">30</span> PCTUSED <span class="token number">50</span> STORAGE<span class="token punctuation">(</span><span class="token keyword">NEXT</span> 500K MINEXTENTS <span class="token number">2</span> MAXEXTENTS <span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 表空间的数据迁移 */</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">TABLE</span> employee MOVE <span class="token keyword">TABLESPACE</span> data1<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 获取表空间的大小信息 */</span>
+
+<span class="token keyword">SELECT</span> TABLESPACE_NAME<span class="token punctuation">,</span> <span class="token function">SUM</span><span class="token punctuation">(</span>BYTES<span class="token punctuation">)</span> <span class="token keyword">FROM</span> DBA_DATA_FILES <span class="token keyword">GROUP</span> <span class="token keyword">BY</span> TABLESPACE_NAME<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 获取表空间的剩余大小信息 */</span>
+
+<span class="token keyword">SELECT</span> TABLESPACE_NAME<span class="token punctuation">,</span> <span class="token function">SUM</span><span class="token punctuation">(</span>BYTES<span class="token punctuation">)</span> <span class="token keyword">FROM</span> DBA_FREE_SPACE <span class="token keyword">GROUP</span> <span class="token keyword">BY</span> TABLESPACE_NAME<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-4-表的创建与管理"><a href="#5-4-表的创建与管理" class="headerlink" title="5.4. 表的创建与管理"></a>5.4. 表的创建与管理</h3><h4 id="5-4-1-创建表"><a href="#5-4-1-创建表" class="headerlink" title="5.4.1. 创建表"></a>5.4.1. 创建表</h4><pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> example<span class="token punctuation">(</span>
+    ID Number<span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span> <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span>
+    NAME <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">25</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    ………………
+    TOTAL_SCORE      NUMBER<span class="token punctuation">(</span><span class="token number">3</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>在数据库中，建表时一定要关注主键，即尽量都有主键，除非是一些流水表。</p>
+</blockquote>
+<h4 id="5-4-2-表约束"><a href="#5-4-2-表约束" class="headerlink" title="5.4.2. 表约束"></a>5.4.2. 表约束</h4><table>
+<thead>
+<tr>
+<th align="center">约束类型</th>
+<th align="left">描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">NOT NULL</td>
+<td align="left">非空约束，字段值不可以为空</td>
+</tr>
+<tr>
+<td align="center">UNIQUE</td>
+<td align="left">唯一约束，字段值不可以重复</td>
+</tr>
+<tr>
+<td align="center">PRIMARY</td>
+<td align="left">主键约束，包括了非空约束和唯一约束</td>
+</tr>
+<tr>
+<td align="center">FOREIGIN KEY</td>
+<td align="left">外键约束，要求字段的值必须和另外一个表某个字段的值相匹配</td>
+</tr>
+<tr>
+<td align="center">CHECK</td>
+<td align="left">检查约束，该字段里面的值必须符合一个静态的条件（范围、枚举等）</td>
+</tr>
+<tr>
+<td align="center">REF</td>
+<td align="left">关联约束。其中的一列或者是多列是其他的表中的值</td>
+</tr>
+</tbody></table>
+<p>除此之外，表约束还有一个延迟性设置（默认是非延迟的）。</p>
+<p>在非延迟（Initially Immediate）情况下，任何的修改都会马上进行约束校验。而在延迟（Intially Deferred）情况下，当所有修改都完成并commit的时候才会进行约束校验，此时可能会因约束问题引发回滚，因此一般都避免设置为延迟校验。</p>
+<h4 id="5-4-3-数据类型"><a href="#5-4-3-数据类型" class="headerlink" title="5.4.3. 数据类型"></a>5.4.3. 数据类型</h4><p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/03.jpg"></p>
+<h4 id="5-4-4-外部表"><a href="#5-4-4-外部表" class="headerlink" title="5.4.4. 外部表"></a>5.4.4. 外部表</h4><p>外部表是在数据库以外的文件系统上存储的只读表，它是按一定格式分割的文本文件或者其他类型的表，例如EXCEL、CSV等文件。外部表对于Oracle数据库来说，就好比是一张视图，在数据库中可以像视图一样进行查询等操作。这个视图允许用户在外部数据上运行任何的SQL语句，而不需要先将外部表中的数据装载进数据库中。</p>
+<p>建立一个在“/opt/directory/test”目录下并以“,”作为数据分隔的外部表的步骤如下：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 创建目录Directory */</span>
+<span class="token keyword">CREATE</span> DIRECTORY TestTable_dir <span class="token keyword">AS</span> <span class="token string">'/opt/directory/test'</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/* 创建外部表 */</span>
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> TestTable<span class="token punctuation">(</span>
+    ID VARCHAR2<span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    NAME VARCHAR2<span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">TYPE</span> VARCHAR2<span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    AGE VARCHAR2<span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span> ORGANIZATION EXTERNAL<span class="token punctuation">(</span>
+    TYPEORACLE_LOADER
+    <span class="token keyword">DEFAULT</span> DIRECTORY TestTable_dir
+    ACCESS PARAMETERS<span class="token punctuation">(</span><span class="token keyword">fields</span> <span class="token keyword">terminated by</span> <span class="token string">','</span><span class="token punctuation">)</span>
+    LOCATION<span class="token punctuation">(</span><span class="token string">'TestTable.csv'</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-5-索引管理"><a href="#5-5-索引管理" class="headerlink" title="5.5. 索引管理"></a>5.5. 索引管理</h3><h4 id="5-5-1-索引分类"><a href="#5-5-1-索引分类" class="headerlink" title="5.5.1. 索引分类"></a>5.5.1. 索引分类</h4><ul>
+<li><strong>逻辑划分</strong>：单行索引、复合索引、唯一索引、非唯一索引、函数索引</li>
+<li><strong>物理划分</strong>：反转索引、分区索引、全局索引、B-map索引、B-tree索引</li>
+</ul>
+<h4 id="5-5-2-索引管理"><a href="#5-5-2-索引管理" class="headerlink" title="5.5.2. 索引管理"></a>5.5.2. 索引管理</h4><pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 创建B-TREE索引（系统默认） */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">INDEX</span> orders_region_id_idx <span class="token keyword">ON</span> orders<span class="token punctuation">(</span>region_id<span class="token punctuation">)</span>
+PCTFREE <span class="token number">30</span> STORAGE<span class="token punctuation">(</span>INITIAL 200K <span class="token keyword">NEXT</span> 200K PCTINCREASE <span class="token number">0</span>     MAXEXTENTS <span class="token number">50</span><span class="token punctuation">)</span><span class="token keyword">TABLESPACE</span> indx<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 创建B-MAP索引 */</span>
+
+<span class="token keyword">CREATE</span> BITMAP <span class="token keyword">INDEX</span> orders_region_id_idx <span class="token keyword">ON</span> orders<span class="token punctuation">(</span>region_id<span class="token punctuation">)</span>
+PCTFREE <span class="token number">30</span> STORAGE<span class="token punctuation">(</span>INITIAL 200K <span class="token keyword">NEXT</span> 200K PCTINCREASE <span class="token number">0</span>     MAXEXTENTS <span class="token number">50</span><span class="token punctuation">)</span><span class="token keyword">TABLESPACE</span> indx<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 使用reverse函数创建反转索引 */</span>
+
+<span class="token keyword">CREATE</span> index_name <span class="token keyword">ON</span> tablename <span class="token punctuation">(</span>REVERSE<span class="token punctuation">(</span>ind_name<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 索引分析 */</span>
+
+<span class="token keyword">ANALYZE</span> <span class="token keyword">INDEX</span> acct_no_idx VALIDATE STRUCTURE<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 查看索引利用情况 */</span>
+
+<span class="token keyword">SELECT</span> <span class="token punctuation">(</span>DEL_LF_ROWS_LEN<span class="token operator">/</span>LF_ROWS_LEN<span class="token punctuation">)</span> <span class="token operator">*</span> <span class="token number">100</span> <span class="token keyword">AS</span> index_usage <span class="token keyword">FROM</span> index_stats<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 重建索引 */</span>
+
+<span class="token keyword">ALTER</span> <span class="token keyword">INDEX</span> acct_no_idx REBUILD<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 删除索引 */</span>
+
+<span class="token keyword">DROP</span> <span class="token keyword">INDEX</span> index_name<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-6-分区表管理"><a href="#5-6-分区表管理" class="headerlink" title="5.6. 分区表管理"></a>5.6. 分区表管理</h3><p>分区表：在逻辑上是一张整体表，但在物理上则是由多张离散的子表构成。</p>
+<h4 id="5-6-1-范围分区（Range）"><a href="#5-6-1-范围分区（Range）" class="headerlink" title="5.6.1. 范围分区（Range）"></a>5.6.1. 范围分区（Range）</h4><p>Range分区是较常用的表分区方式之一，它以列的值的范围作为分区的划分条件，将记录存放到列值所在的Range分区中。</p>
+<p>在建表的时候，需要指定用于分区的列，以及分区的范围值。如果某些记录暂无法预测范围，可以创建MAXVALUE分区，所有不在指定范围内的记录都会被存储到MAXVALUE所在分区中。</p>
+<p>范围分区适用于大批数据量清理。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 范围分区表SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> EXAMPLE <span class="token punctuation">(</span>
+    ID NUMBER<span class="token punctuation">,</span>
+    TIME <span class="token keyword">DATE</span>
+<span class="token punctuation">)</span> <span class="token keyword">PARTITION</span> <span class="token keyword">BY</span> RANGE <span class="token punctuation">(</span>TIME<span class="token punctuation">)</span> <span class="token punctuation">(</span>
+    <span class="token keyword">PARTITION</span> p1 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span>TO_DATE<span class="token punctuation">(</span><span class="token string">'2013-1-1'</span><span class="token punctuation">,</span><span class="token string">'YYYY-MM-DD'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p2 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span>TO_DATE<span class="token punctuation">(</span><span class="token string">'2013-2-1'</span><span class="token punctuation">,</span><span class="token string">'YYYY-MM-DD'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p3 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span>TO_DATE<span class="token punctuation">(</span><span class="token string">'2013-3-1'</span><span class="token punctuation">,</span><span class="token string">'YYYY-MM-DD'</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p4 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span>MAXVALUE<span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h4 id="5-6-2-哈希分区（Hash）"><a href="#5-6-2-哈希分区（Hash）" class="headerlink" title="5.6.2. 哈希分区（Hash）"></a>5.6.2. 哈希分区（Hash）</h4><p>对于那些无法有效划分范围的表，可以考虑使用Hash分区，Hash分区会将表中的数据平均分配到各个分区中，但由于列所在分区是依据列的Hash值自动分配，因此不能控制也不知道哪条记录会被放到哪个分区中，Hash分区也可以支持多个依赖列。</p>
+<p>Hash分区的数量一般为2的幂，不然可能会出现数据分布不均匀的情况。</p>
+<p>Hash分区的数据分散均匀，适合静态数据的表（如客户信息表），但不适合做数据清理。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 哈希分区SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> TEST <span class="token punctuation">(</span> 
+    TRANSACTION_ID NUMBER <span class="token keyword">PRIMARY</span> <span class="token keyword">KEY</span><span class="token punctuation">,</span> 
+    ITEM_ID NUMBER<span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span>
+<span class="token punctuation">)</span> <span class="token keyword">PARTITION</span> <span class="token keyword">BY</span> <span class="token keyword">HASH</span><span class="token punctuation">(</span>TRANSACTION_ID<span class="token punctuation">)</span> <span class="token punctuation">(</span> 
+    <span class="token keyword">PARTITION</span> part_01 <span class="token keyword">TABLESPACE</span> tablespace01<span class="token punctuation">,</span> 
+    <span class="token keyword">PARTITION</span> part_02 <span class="token keyword">TABLESPACE</span> tablespace02
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h4 id="5-6-3-列表分区（List）"><a href="#5-6-3-列表分区（List）" class="headerlink" title="5.6.3. 列表分区（List）"></a>5.6.3. 列表分区（List）</h4><p>List分区的分区列只能有一个，不能像Range或者Hash分区那样同时指定多个列做为分区依赖列，各个分区的列值必须明确指定。</p>
+<p>在List分区时应该尽可能确定分区的所有列值，因为一旦插入的列值不在分区范围内，则插入/更新就会失败。因此建议使用List分区时，创建一个default分区以存储那些不在指定范围内的记录，类似Range分区中的MAXVALUE分区。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 列表分区SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> CUSTADDR <span class="token punctuation">(</span>
+    ID VARCHAR2<span class="token punctuation">(</span><span class="token number">15</span> BYTE<span class="token punctuation">)</span> <span class="token operator">NOT</span> <span class="token boolean">NULL</span><span class="token punctuation">,</span>
+    AREACODE VARCHAR2<span class="token punctuation">(</span><span class="token number">4</span> BYTE<span class="token punctuation">)</span>
+<span class="token punctuation">)</span> <span class="token keyword">PARTITION</span> <span class="token keyword">BY</span> LIST <span class="token punctuation">(</span>AREACODE<span class="token punctuation">)</span> <span class="token punctuation">(</span> 
+    <span class="token keyword">PARTITION</span> t_list025 <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'025'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> t_list372 <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'372'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> t_list510 <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'510'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p_other <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token keyword">DEFAULT</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h4 id="5-6-4-组合分区"><a href="#5-6-4-组合分区" class="headerlink" title="5.6.4. 组合分区"></a>5.6.4. 组合分区</h4><p>在Oracle 10g中支持的组合分区只有两种类型：</p>
+<ul>
+<li>范围－哈希复合分区（Range-Hash）</li>
+<li>范围－列表复合分区（Range-List）</li>
+</ul>
+<p>两种组合分区的根分区只能是Range分区，子分区则可以是Hash分区或List分区中的一种。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 范围－哈希复合分区SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> emp_sub_template <span class="token punctuation">(</span>
+    DEPTNO NUMBER<span class="token punctuation">,</span>
+    EMPNAME <span class="token keyword">VARCHAR</span><span class="token punctuation">(</span><span class="token number">32</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    GRADE NUMBER
+<span class="token punctuation">)</span> 
+<span class="token keyword">PARTITION</span> <span class="token keyword">BY</span> RANGE<span class="token punctuation">(</span>DEPTNO<span class="token punctuation">)</span> 
+    SUBPARTITION <span class="token keyword">BY</span> <span class="token keyword">HASH</span><span class="token punctuation">(</span>EMPNAME<span class="token punctuation">)</span> SUBPARTITION template <span class="token punctuation">(</span>
+        SUBPARTITION <span class="token number">a</span> <span class="token keyword">TABLESPACE</span> ts1<span class="token punctuation">,</span>
+        SUBPARTITION <span class="token number">b</span> <span class="token keyword">TABLESPACE</span> ts2<span class="token punctuation">,</span>
+        SUBPARTITION <span class="token number">c</span> <span class="token keyword">TABLESPACE</span> ts3<span class="token punctuation">,</span>
+        SUBPARTITION <span class="token number">d</span> <span class="token keyword">TABLESPACE</span> ts4
+    <span class="token punctuation">)</span>
+<span class="token punctuation">(</span>
+    <span class="token keyword">PARTITION</span> p1 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p2 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span><span class="token number">2000</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token keyword">PARTITION</span> p3 <span class="token keyword">VALUES</span> LESS THAN <span class="token punctuation">(</span>MAXVALUE<span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 范围－列表复合分区SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> quarterly_regional_sales <span class="token punctuation">(</span>
+    DEPTNO NUMBER<span class="token punctuation">,</span>
+    ITEM_NO VARCHAR2<span class="token punctuation">(</span><span class="token number">20</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    TXN_DATE <span class="token keyword">DATE</span><span class="token punctuation">,</span>
+    TXN_AMOUNT NUMBER<span class="token punctuation">,</span>
+    STATE VARCHAR2<span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span>
+<span class="token keyword">TABLESPACE</span> TS4 <span class="token keyword">PARTITION</span> <span class="token keyword">BY</span> RANGE <span class="token punctuation">(</span>TXN_DATE<span class="token punctuation">)</span>
+    SUBPARTITION <span class="token keyword">BY</span> LIST <span class="token punctuation">(</span>STATE<span class="token punctuation">)</span> <span class="token punctuation">(</span>
+        <span class="token keyword">PARTITION</span> q1_1999 <span class="token keyword">VALUES</span> LESS THAN 
+                <span class="token punctuation">(</span>TO_DATE<span class="token punctuation">(</span><span class="token string">'1-APR-1999'</span><span class="token punctuation">,</span><span class="token string">'DD-MON-YYYY'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token punctuation">(</span>
+                SUBPARTITION q1_1999_northwest <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'OR'</span><span class="token punctuation">,</span> <span class="token string">'WA'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                SUBPARTITION q1_1999_southwest <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'AZ'</span><span class="token punctuation">,</span> <span class="token string">'UT'</span><span class="token punctuation">,</span> <span class="token string">'NM'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                SUBPARTITION q1_1999_northeast <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'NY'</span><span class="token punctuation">,</span> <span class="token string">'VM'</span><span class="token punctuation">,</span> <span class="token string">'NJ'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+                SUBPARTITION q1_1999_southeast <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'FL'</span><span class="token punctuation">,</span> <span class="token string">'GA'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+    <span class="token keyword">PARTITION</span> q3_2000 <span class="token keyword">VALUES</span> LESS THAN
+        <span class="token punctuation">(</span>TO_DATE<span class="token punctuation">(</span><span class="token string">'1-OCT-2000'</span><span class="token punctuation">,</span><span class="token string">'DD-MON-YYYY'</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">(</span>
+        SUBPARTITION q3_2000_northwest <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'OR'</span><span class="token punctuation">,</span> <span class="token string">'WA'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        SUBPARTITION q3_2000_southwest <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'AZ'</span><span class="token punctuation">,</span> <span class="token string">'UT'</span><span class="token punctuation">,</span> <span class="token string">'NM'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        SUBPARTITION q3_2000_northeast <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'NY'</span><span class="token punctuation">,</span> <span class="token string">'VM'</span><span class="token punctuation">,</span> <span class="token string">'NJ'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        SUBPARTITION q3_2000_southeast <span class="token keyword">VALUES</span> <span class="token punctuation">(</span><span class="token string">'FL'</span><span class="token punctuation">,</span> <span class="token string">'GA'</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-7-用户管理"><a href="#5-7-用户管理" class="headerlink" title="5.7. 用户管理"></a>5.7. 用户管理</h3><pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 创建用户SQL样例 */</span>
+
+<span class="token keyword">CREATE</span> <span class="token keyword">USER</span> user_name IDENTIFIED <span class="token punctuation">[</span> <span class="token keyword">BY</span> password <span class="token operator">|</span> EXTERNALLY <span class="token operator">|</span> GLOBALLY <span class="token keyword">AS</span> ‘external_name’ <span class="token punctuation">]</span>
+<span class="token punctuation">[</span> <span class="token keyword">DEFAULT</span> <span class="token keyword">TABLESPACE</span> tablespace_name <span class="token punctuation">]</span>
+<span class="token punctuation">[</span> <span class="token keyword">TEMPORARY</span> <span class="token keyword">TABLESPACE</span> temp_tablespace_name <span class="token punctuation">]</span>
+<span class="token punctuation">[</span> QUOTA n K<span class="token operator">|</span>M<span class="token operator">|</span>UNLIMITED <span class="token keyword">ON</span> tablespace_name <span class="token punctuation">]</span>
+<span class="token punctuation">[</span> PROFILE profile_name <span class="token punctuation">]</span><span class="token punctuation">[</span> PASSWORD EXPIRE <span class="token punctuation">]</span><span class="token punctuation">[</span> ACCOUNT <span class="token keyword">LOCK</span> <span class="token operator">|</span> UNLOCK <span class="token punctuation">]</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 用户角色/方案授权SQL样例 */</span>
+
+<span class="token keyword">GRANT</span> sys_list <span class="token keyword">to</span> user_list <span class="token operator">|</span> role_list <span class="token operator">|</span> <span class="token keyword">PUBLIC</span> <span class="token punctuation">[</span> <span class="token keyword">WITH</span> ADMIN <span class="token keyword">OPTION</span> <span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+<span class="token keyword">GRANT</span> resource<span class="token punctuation">,</span><span class="token keyword">connect</span> <span class="token keyword">TO</span> u1<span class="token punctuation">;</span>
+<span class="token keyword">GRANT</span> <span class="token keyword">SELECT</span> <span class="token keyword">ON</span> scott<span class="token punctuation">.</span>emp <span class="token keyword">TO</span> u1<span class="token punctuation">;</span>
+<span class="token keyword">GRANT</span> <span class="token keyword">UPDATE</span> <span class="token punctuation">(</span>sal<span class="token punctuation">,</span>comm<span class="token punctuation">)</span> <span class="token keyword">ON</span> scott<span class="token punctuation">.</span>emp <span class="token keyword">TO</span> u1<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 回收用户权限SQL样例 */</span>
+
+<span class="token keyword">REVOKE</span> sys_priv_list <span class="token keyword">FROM</span> user_list<span class="token operator">|</span> role_list<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 删除用户SQL样例 */</span>
+
+<span class="token keyword">DROP</span> <span class="token keyword">USER</span> U1 <span class="token keyword">CASCADE</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">-- 方案中的所有对象都会被连带删除;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<h3 id="5-8-数据备份与迁移"><a href="#5-8-数据备份与迁移" class="headerlink" title="5.8. 数据备份与迁移"></a>5.8. 数据备份与迁移</h3><h4 id="5-8-1-impdp与expdp"><a href="#5-8-1-impdp与expdp" class="headerlink" title="5.8.1. impdp与expdp"></a>5.8.1. impdp与expdp</h4><p>impdb与expdb工具是在命令行环境中使用的（如Linux的终端、Windows的Dos），它需要Oracle客户端的支持。impdb与expdb仅支持在服务器本地执行数据迁移，不支持远程操作。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 全库备份 */</span>
+
+expdp system<span class="token operator">/</span>manager DIRECTORY<span class="token operator">=</span>dpdata1 <span class="token keyword">DUMPFILE</span><span class="token operator">=</span><span class="token keyword">full</span><span class="token punctuation">.</span>dmp <span class="token keyword">FULL</span><span class="token operator">=</span>y<span class="token punctuation">;</span>
+
+impdp system<span class="token operator">/</span>manager DIRECTORY<span class="token operator">=</span>dpdata1 <span class="token keyword">DUMPFILE</span><span class="token operator">=</span><span class="token keyword">full</span><span class="token punctuation">.</span>dmp <span class="token keyword">FULL</span><span class="token operator">=</span>y<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按表空间备份 */</span>
+
+expdp system<span class="token operator">/</span>manager DIRECTORY<span class="token operator">=</span>dpdata1 <span class="token keyword">DUMPFILE</span><span class="token operator">=</span><span class="token keyword">tablespace</span><span class="token punctuation">.</span>dmp TABLESPACES<span class="token operator">=</span><span class="token keyword">temp</span><span class="token punctuation">,</span>example<span class="token punctuation">;</span>
+
+impdp system<span class="token operator">/</span>manager DIRECTORY<span class="token operator">=</span>dpdata1 <span class="token keyword">DUMPFILE</span><span class="token operator">=</span><span class="token keyword">tablespace</span><span class="token punctuation">.</span>dmp TABLESPACES<span class="token operator">=</span><span class="token keyword">temp</span><span class="token punctuation">,</span>example<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按表名备份 */</span>
+
+expdp scott<span class="token operator">/</span>tiger<span class="token variable">@orcl</span> <span class="token keyword">TABLES</span><span class="token operator">=</span>emp<span class="token punctuation">,</span>dept <span class="token keyword">dumpfile</span><span class="token operator">=</span>expdp<span class="token punctuation">.</span>dmp DIRECTORY<span class="token operator">=</span>dpdata1<span class="token punctuation">;</span>
+
+impdp scott<span class="token operator">/</span>tiger<span class="token variable">@orcl</span> <span class="token keyword">TABLES</span><span class="token operator">=</span>emp<span class="token punctuation">,</span>dept <span class="token keyword">dumpfile</span><span class="token operator">=</span>expdp<span class="token punctuation">.</span>dmp DIRECTORY<span class="token operator">=</span>dpdata1<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按查询条件备份 */</span>
+
+expdp scott<span class="token operator">/</span>tiger<span class="token variable">@orcl</span> directory<span class="token operator">=</span>dpdata1 <span class="token keyword">dumpfile</span><span class="token operator">=</span>expdp<span class="token punctuation">.</span>dmp <span class="token keyword">Tables</span><span class="token operator">=</span>emp query<span class="token operator">=</span><span class="token string">'WHERE deptno=20'</span><span class="token punctuation">;</span>
+
+impdp scott<span class="token operator">/</span>tiger<span class="token variable">@orcl</span> directory<span class="token operator">=</span>dpdata1 <span class="token keyword">dumpfile</span><span class="token operator">=</span>expdp<span class="token punctuation">.</span>dmp <span class="token keyword">Tables</span><span class="token operator">=</span>emp<span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h4 id="5-8-2-imp与exp"><a href="#5-8-2-imp与exp" class="headerlink" title="5.8.2. imp与exp"></a>5.8.2. imp与exp</h4><p>imp与exp工具是在命令行环境中使用的（如Linux的终端、Windows的Dos），它需要Oracle客户端的支持。imp与exp除了支持在服务器本地执行数据迁移，也支持远程操作。</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 全库备份 */</span>
+
+exp system<span class="token operator">/</span>pafirc<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'e:\ pafirc.dmp'</span> <span class="token keyword">FULL</span><span class="token operator">=</span>y
+
+imp system<span class="token operator">/</span>pafirc<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'e:\ pafirc.dmp'</span> <span class="token keyword">FULL</span><span class="token operator">=</span>y<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按表空间备份 */</span>
+
+exp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\full_tablespace.dmp'</span> <span class="token keyword">FULL</span><span class="token operator">=</span>y
+
+imp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\full_tablespace.dmp'</span> <span class="token keyword">FULL</span><span class="token operator">=</span>y<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按表名备份 */</span>
+
+exp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\person.dmp'</span> <span class="token keyword">TABLES</span><span class="token operator">=</span><span class="token punctuation">(</span>PERSON<span class="token punctuation">)</span>
+
+imp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\person.dmp'</span> <span class="token keyword">TABLES</span><span class="token operator">=</span><span class="token punctuation">(</span>PERSON<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">/* 按查询条件备份 */</span>
+
+exp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\person_part.dmp'</span> <span class="token keyword">TABLES</span><span class="token operator">=</span><span class="token punctuation">(</span>PERSON<span class="token punctuation">)</span> QUERY<span class="token operator">=</span><span class="token string">"WHERE ID=3"</span>
+
+imp scott<span class="token operator">/</span>tiger<span class="token variable">@192.168.11.22</span><span class="token operator">/</span>orcl <span class="token keyword">FILE</span><span class="token operator">=</span><span class="token string">'d:\person_part.dmp'</span> <span class="token keyword">TABLES</span><span class="token operator">=</span><span class="token punctuation">(</span>PERSON<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>注意：imp命令默认是导入表结构和数据的，若只需导入数据，则需增加参数“data_only=y” 。</p>
+</blockquote>
+<h4 id="5-8-3-PL-SQL"><a href="#5-8-3-PL-SQL" class="headerlink" title="5.8.3. PL/SQL"></a>5.8.3. PL/SQL</h4><p>PL/SQL是Oracle专用的客户端工具，常用于Windows环境。使用它可以很方便地进行数据迁移。不过它需要在本地安装Oracle客户端作为支持。</p>
+<p>使用PL/SQL进行数据迁移的步骤如下：</p>
+<p><strong>（1）配置远程数据库连接信息</strong>：</p>
+<p>修改“%本地oracle客户端根目录%\NETWORK\ADMIN”目录下的配置文件TNSNAMES.ORA，增加监听服务名称。在其末尾添加远程服务器信息：</p>
+<pre><code>ORCL192_168_11_22 = 
+(DESCRIPTION = 
+        (ADDRESS = (PROTOCOL = TCP)
+                     (HOST = 192.168.11.22)
+                     (PORT = 1521)
+        )
+        (CONNECT_DATA = (SERVER = )
+                           (SERVICE_NAME = orcl)
+        )
+    )</code></pre>
+<p>其中ORCL192_168_11_22为监听服务名称，可任意命名。HOST为远程服务器的IP地址，PROT为远程Oracle服务器的服务端口，SERVICE_NAME为远程Oracle服务器的实例名称。</p>
+<p><strong>（2）运行PL/SQL登录远程Oracle服务器</strong>：</p>
+<p>如下图所示，选择数据库名称为ORCL192_168_11_22，帐密根据实际，连接角色Normal。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/04.jpg"></p>
+<p><strong>（3）备份操作</strong>：</p>
+<p>依次操作Tool -&gt; Export Tables -&gt; PL/SQL develope，出现如下图所示的界面。选中要导出的表（不选则默认为选择全部），然后填写导出位置，最后执行Export即导出数据到本地。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/05.jpg"></p>
+<p>注意这里不使用Oracle Export和SQL Inserts方式导出。</p>
+<p>Oracle Export导出需要驱动器，只能在服务器本地执行，不适用于远程备份恢复。SQL Inserts虽然可以导出，但导入需要驱动器，即可以远程备份，但要在本地恢复。</p>
+<p><strong>（4）恢复</strong>：</p>
+<p>依次操作Tool -&gt; Import Tables -&gt; PL/SQL developer，出现如所示的界面。选中要导入的表（不选则默认为选择全部），然后选择备份文件，最后执行Import即把本地数据导入到远程数据库。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/db/oracle-xue-xi-bi-ji/06.jpg"></p>
+<p>注意的是，若勾选“Drop tables”，则要求所有导入的表，在数据库中都有同名表。若不勾选“Drop tables”，则要求所有导入的表，在数据库中都没有同名表。否则导入会失败。</p>
+<h4 id="5-8-4-SQL-Loader"><a href="#5-8-4-SQL-Loader" class="headerlink" title="5.8.4. SQL Loader"></a>5.8.4. SQL Loader</h4><p>SQL Loader是Oracle的数据加载工具，常用于Linux环境。通常用来将操作系统文件迁移到Oracle数据库中。它大型数据仓库选择使用的加载方法，因为它提供了最快速的途径（DIRECT串行，或PARALLEL并行）加载数据。</p>
+<p>现在抛开其理论不谈，用实例来使介绍SQL Loader的使用方法：</p>
+<p>在命令行下执行以下SQL Loader命令（在Linux下，SQL Loader的命令一般为sqlldr/sqlload，在Windows下则一般为SQLLDR）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">sqlldr userid<span class="token operator">=</span>hr/hr control<span class="token operator">=</span>/u01/app/sl1.ctl<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>其中 <code>sl1.ctl</code> 为SQL Loader的控制文件，其示例内容如下所示：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">LOAD</span> <span class="token keyword">DATA</span>
+<span class="token keyword">infile</span> <span class="token string">'/u01/app/sl1.dat'</span>            <span class="token comment" spellcheck="true">/* 真正要加载的源数据文件 */</span>
+badfile <span class="token string">'/u01/app/bad.log'</span>        <span class="token comment" spellcheck="true">/* 记录错误的文件 */</span>
+APPEND <span class="token keyword">INTO</span> <span class="token keyword">TABLE</span> sl1        <span class="token comment" spellcheck="true">/* 以追加的方式插入数据到表sl1，若无“APPEND”，则采用默认的INSERT插入方式 */</span>
+<span class="token keyword">fields</span> <span class="token keyword">TERMINATED BY</span> <span class="token string">','</span>        <span class="token comment" spellcheck="true">/* 以逗号分隔每列的数据 */</span>
+<span class="token keyword">optionally</span> <span class="token keyword">enclosed by</span> <span class="token string">'"'</span>        <span class="token comment" spellcheck="true">/* 表示列值以双引号作为标识进行封闭 */</span>
+TRAILING NULLCOLS            <span class="token comment" spellcheck="true">/* 将所有不在纪录中的指定位置的列当作空值 */</span>
+<span class="token comment" spellcheck="true">/* 最后6行则为表sl1每列的属性，其中声明为EXTERNAL的表示该列为外键 */</span>
+<span class="token punctuation">(</span>
+ col1 CHAR<span class="token punctuation">,</span>
+ col2 CHAR<span class="token punctuation">,</span>
+ col3 <span class="token keyword">INTEGER</span> EXTERNAL<span class="token punctuation">,</span>
+ col4 <span class="token keyword">INTEGER</span> EXTERNAL<span class="token punctuation">,</span>
+ col5 <span class="token keyword">INTEGER</span> EXTERNAL<span class="token punctuation">,</span>
+ col6 CHAR
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h1 id="6-数据库的日常开发要求"><a href="#6-数据库的日常开发要求" class="headerlink" title="6. 数据库的日常开发要求"></a>6. 数据库的日常开发要求</h1><ul>
+<li>关注主键。尽量都有主键，除非一些流水表。</li>
+<li>关注索引。索引不是越多越好，并不是所有的查询都是适合索引。</li>
+<li>关注分区。分区上也要关注全局索引和分区索引。</li>
+<li>关注批量。批量修改时使用文件加载，不要逐条处理。一般只要1小时的数据量超过1000条，就要使用文件加载。</li>
+<li>关注多表关联。不是所有的关联结果都一样。</li>
+<li>每个项目一定要设置一位固定的虚拟角色来管模型。不要人人都可以加表、改表，必须进行控制，不能每人都是建模者。</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/db/oracle-xue-xi-bi-ji/">https://exp-blog.com/db/oracle-xue-xi-bi-ji/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/db/oracle-xue-xi-bi-ji/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fdb%2Foracle-xue-xi-bi-ji%2F&amp;body=Oracle%20%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fdb%2Foracle-xue-xi-bi-ji%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fdb%2Foracle-xue-xi-bi-ji%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E8%A8%80"><span class="toc-text">1. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">2. 参考资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84"><span class="toc-text">3. 数据库体系结构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E9%80%BB%E8%BE%91%E4%B8%8E%E7%89%A9%E7%90%86%E7%BB%93%E6%9E%84"><span class="toc-text">3.1. 逻辑与物理结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-1-%E6%95%B0%E6%8D%AE%E5%BA%93-Database"><span class="toc-text">3.1.1. 数据库 Database</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-2-%E8%A1%A8%E7%A9%BA%E9%97%B4-TableSpace"><span class="toc-text">3.1.2. 表空间 TableSpace</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-3-%E6%AE%B5-Segment"><span class="toc-text">3.1.3 段 Segment</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-4-%E5%8C%BA-Extent"><span class="toc-text">3.1.4. 区 Extent</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-1-5-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%9D%97-DatabaseBlock"><span class="toc-text">3.1.5. 数据库块 DatabaseBlock</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E6%A8%A1%E5%BC%8F%E5%AF%B9%E8%B1%A1"><span class="toc-text">3.2. 模式对象</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-1-%E5%AE%9E%E4%BE%8B-Instance"><span class="toc-text">3.2.1. 实例 Instance</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-2-%E6%95%B0%E6%8D%AE%E5%BA%93%E9%93%BE-DatabaseLink"><span class="toc-text">3.2.2. 数据库链 DatabaseLink</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-3-%E8%A1%A8-Table"><span class="toc-text">3.2.3. 表 Table</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-4-%E8%A7%86%E5%9B%BE-View"><span class="toc-text">3.2.4. 视图 View</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-5-%E5%90%8C%E4%B9%89%E8%AF%8D-Synonym"><span class="toc-text">3.2.5. 同义词 Synonym</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-6-%E7%B4%A2%E5%BC%95-Index"><span class="toc-text">3.2.6. 索引 Index</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-7-%E5%BA%8F%E5%88%97-Sequence"><span class="toc-text">3.2.7. 序列 Sequence</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-8-%E5%AD%98%E5%82%A8%E8%BF%87%E7%A8%8B-StoredProcedure"><span class="toc-text">3.2.8. 存储过程 StoredProcedure</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-9-%E8%A7%A6%E5%8F%91%E5%99%A8-Trigger"><span class="toc-text">3.2.9. 触发器 Trigger</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-10-%E5%87%BD%E6%95%B0-Function"><span class="toc-text">3.2.10. 函数 Function</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-2-11-%E6%95%B0%E6%8D%AE%E5%AD%97%E5%85%B8"><span class="toc-text">3.2.11. 数据字典</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-Oracle%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%86%85%E5%AD%98%E7%BB%93%E6%9E%84"><span class="toc-text">3.3. Oracle进程与内存结构</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-3-1-Oracle%E8%BF%9B%E7%A8%8B"><span class="toc-text">3.3.1. Oracle进程</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-3-2-%E5%86%85%E5%AD%98%E7%BB%93%E6%9E%84"><span class="toc-text">3.3.2. 内存结构</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-Oracle%E7%9A%84%E8%AF%BB%E5%86%99%E6%9C%BA%E5%88%B6"><span class="toc-text">3.4. Oracle的读写机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-1-%E5%86%99%E6%93%8D%E4%BD%9C%E4%B8%8E%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="toc-text">3.4.1. 写操作与检查点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-4-2-%E8%AF%BB%E6%93%8D%E4%BD%9C"><span class="toc-text">3.4.2. 读操作</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E7%89%A9%E7%90%86%E6%9E%84%E6%88%90"><span class="toc-text">3.5. 物理构成</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#3-5-1-%E6%95%B0%E6%8D%AE%E6%96%87%E4%BB%B6"><span class="toc-text">3.5.1. 数据文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-5-2-%E6%97%A5%E5%BF%97%E6%96%87%E4%BB%B6"><span class="toc-text">3.5.2. 日志文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-5-3-%E6%97%A5%E5%BF%97%E6%96%87%E4%BB%B6%E7%BB%84"><span class="toc-text">3.5.3. 日志文件组</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-5-4-%E6%8E%A7%E5%88%B6%E6%96%87%E4%BB%B6"><span class="toc-text">3.5.4. 控制文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#3-5-5-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6"><span class="toc-text">3.5.5. 配置文件</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Oracle%E7%9A%84%E5%AE%89%E8%A3%85%E4%B8%8E%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7"><span class="toc-text">4. Oracle的安装与管理工具</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-Oracle%E7%9A%84%E5%AE%89%E8%A3%85"><span class="toc-text">4.1. Oracle的安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-Oracle%E7%9A%84%E5%90%AF%E5%8A%A8"><span class="toc-text">4.2. Oracle的启动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-Oracle%E7%9A%84%E5%85%B3%E9%97%AD"><span class="toc-text">4.3. Oracle的关闭</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-Oracle%E7%9A%84%E7%AE%A1%E7%90%86%E5%B7%A5%E5%85%B7"><span class="toc-text">4.4. Oracle的管理工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Oracle%E7%9A%84%E5%AE%9E%E4%BE%8B%E7%AE%A1%E7%90%86"><span class="toc-text">5. Oracle的实例管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E5%88%9B%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">5.2. 创建数据库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E8%A1%A8%E7%A9%BA%E9%97%B4%E7%9A%84%E5%88%9B%E5%BB%BA%E4%B8%8E%E7%AE%A1%E7%90%86"><span class="toc-text">5.3. 表空间的创建与管理</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-3-1-%E5%88%9B%E5%BB%BA%E8%A1%A8%E7%A9%BA%E9%97%B4"><span class="toc-text">5.3.1. 创建表空间</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-3-2-%E7%AE%A1%E7%90%86%E8%A1%A8%E7%A9%BA%E9%97%B4"><span class="toc-text">5.3.2. 管理表空间</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E8%A1%A8%E7%9A%84%E5%88%9B%E5%BB%BA%E4%B8%8E%E7%AE%A1%E7%90%86"><span class="toc-text">5.4. 表的创建与管理</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-1-%E5%88%9B%E5%BB%BA%E8%A1%A8"><span class="toc-text">5.4.1. 创建表</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-2-%E8%A1%A8%E7%BA%A6%E6%9D%9F"><span class="toc-text">5.4.2. 表约束</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-3-%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="toc-text">5.4.3. 数据类型</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-4-4-%E5%A4%96%E9%83%A8%E8%A1%A8"><span class="toc-text">5.4.4. 外部表</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-5-%E7%B4%A2%E5%BC%95%E7%AE%A1%E7%90%86"><span class="toc-text">5.5. 索引管理</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-5-1-%E7%B4%A2%E5%BC%95%E5%88%86%E7%B1%BB"><span class="toc-text">5.5.1. 索引分类</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-5-2-%E7%B4%A2%E5%BC%95%E7%AE%A1%E7%90%86"><span class="toc-text">5.5.2. 索引管理</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-6-%E5%88%86%E5%8C%BA%E8%A1%A8%E7%AE%A1%E7%90%86"><span class="toc-text">5.6. 分区表管理</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-6-1-%E8%8C%83%E5%9B%B4%E5%88%86%E5%8C%BA%EF%BC%88Range%EF%BC%89"><span class="toc-text">5.6.1. 范围分区（Range）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-6-2-%E5%93%88%E5%B8%8C%E5%88%86%E5%8C%BA%EF%BC%88Hash%EF%BC%89"><span class="toc-text">5.6.2. 哈希分区（Hash）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-6-3-%E5%88%97%E8%A1%A8%E5%88%86%E5%8C%BA%EF%BC%88List%EF%BC%89"><span class="toc-text">5.6.3. 列表分区（List）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-6-4-%E7%BB%84%E5%90%88%E5%88%86%E5%8C%BA"><span class="toc-text">5.6.4. 组合分区</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-7-%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86"><span class="toc-text">5.7. 用户管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-%E6%95%B0%E6%8D%AE%E5%A4%87%E4%BB%BD%E4%B8%8E%E8%BF%81%E7%A7%BB"><span class="toc-text">5.8. 数据备份与迁移</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#5-8-1-impdp%E4%B8%8Eexpdp"><span class="toc-text">5.8.1. impdp与expdp</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-8-2-imp%E4%B8%8Eexp"><span class="toc-text">5.8.2. imp与exp</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-8-3-PL-SQL"><span class="toc-text">5.8.3. PL&#x2F;SQL</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#5-8-4-SQL-Loader"><span class="toc-text">5.8.4. SQL Loader</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E6%97%A5%E5%B8%B8%E5%BC%80%E5%8F%91%E8%A6%81%E6%B1%82"><span class="toc-text">6. 数据库的日常开发要求</span></a></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

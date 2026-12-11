@@ -1,0 +1,998 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>POJ 1753 - Flip Game | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">POJ 1753 - Flip Game</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/poj/poj1753-flip-game/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>POJ 1753 - Flip Game</h1>
+    <p class="meta">EXP · 2011-06-19</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li><a target="_blank" rel="noopener" href="http://poj.org/problem?id=1753">POJ 1753 - Flip Game</a></li>
+<li>Time: 1000MS</li>
+<li>Memory: 65536K</li>
+<li>难度: 初级</li>
+<li>分类: 枚举</li>
+</ul>
+<h2 id="问题描述"><a href="#问题描述" class="headerlink" title="问题描述"></a>问题描述</h2><p>有一 <code>4x4</code> 棋盘，上面有 16 枚双面棋子（一面为黑，一面为白），当翻动一只棋子时，该棋子上下左右相邻的棋子也会同时翻面。</p>
+<p>以 b 代表黑面，w 代表白面，给出一个棋盘状态，问从该棋盘状态开始，使棋盘变成全黑或全白，至少需要翻转多少步。</p>
+<h2 id="解题思路"><a href="#解题思路" class="headerlink" title="解题思路"></a>解题思路</h2><p>提示：翻转棋，可以建模为多叉树。</p>
+<p>本题难点有两个，一个就是不要以全黑（或全白）作为目标进行搜索，而是要把全黑（或全白）作为 “根”，去搜索树叶，看看是否有 输入的棋盘状态。</p>
+<p>另一个难点需要一点数学功底，就是要知道 树 的最大高度，这是 “状态不存在” 的判断标准</p>
+<blockquote>
+<p>其实每格棋子最多只可以翻转一次（实际是奇数次，但这没意义），只要其中一格重复翻了 2 次(不论是连续翻动还是不连翻动)，那么它以及周边的棋子和没翻动时的状态是一致的，由此就可以确定这个棋盘最多只能走 16 步，最多只能有翻出 <code>2^16</code> 种状态</p>
+</blockquote>
+<p>这题与 <a href="../poj2965-the-pilots-brothers-refrigerator/">POJ-2965</a> 题型类似，此题有多种解法：搜索（BFS、DFS） 结合 枚举 或 位运算 均可。</p>
+<p>一种是常规思路，枚举所有状态，直至找到目标状态，而且由于只需要输出该种状态所在树的深度，因此推荐 BFS，比较快，但 DFS 也可以的。</p>
+<p>另外一种思路比较有技巧性，由于是 <code>4*4</code>棋盘，因此利用了十六进制数的位数，通过一系列位运算达到目标。</p>
+<h2 id="AC-源码"><a href="#AC-源码" class="headerlink" title="AC 源码"></a>AC 源码</h2><h3 id="方法一：-枚举-状态压缩"><a href="#方法一：-枚举-状态压缩" class="headerlink" title="方法一： 枚举 + 状态压缩"></a>方法一： 枚举 + 状态压缩</h3><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">/*
+    Author:     Exp
+    Date:       2017-12-04
+    Code:       POJ 1753
+    Problem:    Flip Game
+    URL:        http://poj.org/problem?id=1753
+*/</span>
+
+<span class="token comment" spellcheck="true">/*
+    【解题思路】
+
+      首先需要等价变换一下问题，题目需要求的是棋盘从某状态到达全黑/全白的最小翻转步数，
+      可等价变成棋盘从全黑/全白状态开始，到达指定状态的最小翻转步数，更便于处理
+
+      为了简化问题，这里进一步把问题简化为【棋盘从全黑状态开始，到达指定状态的最小翻转步数】
+      只要求到全黑的答案，全白的答案是可以直接推导的，这个后面再说。
+
+      那么枚举的思路就很简单了：
+        ① 预先打表计算出【棋盘从全黑状态开始，到达所有不重复状态的最小翻转步数】
+        ② 任意给定一个状态，查表有这个状态，则直接输出步数；否则输出不可达
+
+      ========================================
+
+      为了便于记录棋盘状态，这里使用二进制数对棋盘状态进行压缩，具体方法如下：
+
+      对棋盘矩阵进行编码：
+        * * * *      从左到右分别为第 0, 1, 2, 3位
+        % % % %      从左到右分别为第 4, 5, 6, 7位
+        # # # #      从左到右分别为第 8, 9,10,11位
+        @ @ @ @      从左到右分别为第12,13,14,15位
+
+      由于棋盘每一格只有黑白两种状态，可用0、1进行表示，由此可转换成二进制数：
+        @@@@ #### %%%% ****
+       15      ←         0
+
+      最终可以用一个 unsigned int 数（共32位，这里使用低16位）存储整个棋盘状态，
+      令 黑=0，白=1：
+        ① 当翻转某一位上的棋子时，相当于使该位与 二进制1 做异或运算.
+        ② 棋盘处于全黑状态时，unsigned int 的低16位值为 0x0000
+        ③ 棋盘处于全白状态时，unsigned int 的低16位值为 0xFFFF
+
+      ========================================
+
+      另一方面，不难可以看出每格棋子最多只可以翻转1次，
+      这是因为只要其中一格重复翻了2次(不论是连续翻动还是不连翻动)，
+      那么它以及周边的棋子和没翻动时的状态是一致的，
+      由此就可以确定这个4x4棋盘【理论上最多只能翻16次，共2^16 = 65536 种状态】
+
+      为了记录翻转过的棋子，可以把 unsigned int 数的高16位也利用起来，
+      令高16位为棋盘操作位，从全0（全黑）状态开始，翻动过的棋子位置标记为1，没翻动过的标记为0
+
+      这样我们就可以通过充分利用一个  unsigned int 数的32位，
+      记录棋盘在处于某个状态时的编码，包括翻转过的棋子位置、以及当前棋子的翻转情况。
+
+
+      ========================================
+
+      确定了棋盘状态的记录方式，就可以开始枚举所有棋盘状态了。
+      首先理解几个前提条件：
+        ① 棋盘初始状态为全0（暂不考虑全1）
+        ② 一次只能翻转一个棋子，不能重复翻转同一个棋子（因为会还原状态，无意义）
+        ③ 最多只能翻转 4x4 = 16 次
+        ④ 第 n 次的翻转操作是基于 第 n-1 次的所有可能的棋盘状态
+        ⑤ 可能存在不同的翻转次数，会得到相同的棋盘状态
+
+      根据①②③④，这里可以使用BFS的思想:
+        从初始状态开始，分别记录16步（类比16层的树）翻转操作中每一步的所有棋盘状态。
+
+      而④⑤可以用来指导BFS过程的剪枝，用于加速搜索：
+        若第 i、j 步的（i&lt;=j）翻转操作均出现了状态A，那么第j步的状态A舍弃，
+        这是因为从第j步的状态A又会引申出大量重复状态，且步长必定比第i步长。
+
+      ========================================
+
+      上述解题方法是针对初始状态为全0（全黑）情况下的，
+      那么初始状态为全1（全白）需要重新计算一次所有状态么？
+      不需要，其实很简单。
+
+      当已经计算出初始状态为全0时、在16步内可到达的所有棋盘状态后，
+      对于给定某个棋盘状态，只要对该棋盘状态取反（黑变白、白变黑），
+      那么【取反后的棋盘状态到达全0需要的最小步数】等价于【原棋盘状态到达全1需要的最小步数】
+
+      注意这里有个误区：
+       【不能】先计算原棋盘状态到达全0需要的最小步数，再用16减去之
+       全0与全1导向的结果集并不是减法意义上的互补
+
+      事实上，把BFS搜索到的全状态列印出来可以发现：
+       ① 重复状态多达61440种，有效状态只有4096种
+       ② 有效状态在第8步之前就可全部找到（准确而言是0-7步），且不是呈对称分布
+       ③ 从全0到全1只需经过4步翻转
+       ④ 这种结果分布主要是受翻棋时所影响的棋子范围所决定的
+*/</span>
+
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;set></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span> <span class="token string">&lt;iostream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// 无符号整型(32位)，用于记录棋盘编码，主要为了避免int32的负数影响</span>
+<span class="token comment" spellcheck="true">// 初始棋盘状态为全0（全黑）</span>
+<span class="token comment" spellcheck="true">// 高16位为棋盘操作位，翻动过的棋子位置标记为1</span>
+<span class="token comment" spellcheck="true">// 低16位为棋盘状态位, 记录当前棋盘状态（白朝上为1，黑朝上为0）</span>
+<span class="token keyword">typedef</span> <span class="token keyword">unsigned</span> <span class="token keyword">int</span> _UINT<span class="token punctuation">;</span>
+
+<span class="token keyword">const</span> <span class="token keyword">static</span> <span class="token keyword">int</span> MAX_STEP <span class="token operator">=</span> <span class="token number">16</span><span class="token punctuation">;</span>            <span class="token comment" spellcheck="true">// 可翻棋的最大步数</span>
+<span class="token keyword">const</span> <span class="token keyword">static</span> <span class="token keyword">int</span> MAX_STATUS <span class="token operator">=</span> <span class="token number">65536</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 总状态数 = 2^16（含重复数）</span>
+
+<span class="token comment" spellcheck="true">// 棋盘状态掩码：当翻转位置i的棋子时,STATUS_MASKS[i]为所有受影响的相邻位置</span>
+<span class="token comment" spellcheck="true">// 位置i：在4x4棋盘内，从左到右、从上到下按0-15依次编码</span>
+<span class="token keyword">const</span> <span class="token keyword">static</span> _UINT STATUS_MASKS<span class="token punctuation">[</span>MAX_STEP<span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token number">0x00000013</span><span class="token punctuation">,</span> <span class="token number">0x00000027</span><span class="token punctuation">,</span> <span class="token number">0x0000004E</span><span class="token punctuation">,</span> <span class="token number">0x0000008C</span><span class="token punctuation">,</span>
+    <span class="token number">0x00000131</span><span class="token punctuation">,</span> <span class="token number">0x00000272</span><span class="token punctuation">,</span> <span class="token number">0x000004E4</span><span class="token punctuation">,</span> <span class="token number">0x000008C8</span><span class="token punctuation">,</span>
+    <span class="token number">0x00001310</span><span class="token punctuation">,</span> <span class="token number">0x00002720</span><span class="token punctuation">,</span> <span class="token number">0x00004E40</span><span class="token punctuation">,</span> <span class="token number">0x00008C80</span><span class="token punctuation">,</span>
+    <span class="token number">0x00003100</span><span class="token punctuation">,</span> <span class="token number">0x00007200</span><span class="token punctuation">,</span> <span class="token number">0x0000E400</span><span class="token punctuation">,</span> <span class="token number">0x0000C800</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 棋盘对象
+ */</span>
+<span class="token keyword">class</span> <span class="token class-name">Chess</span> <span class="token punctuation">{</span>
+    <span class="token keyword">public</span><span class="token operator">:</span>
+        <span class="token function">Chess</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token operator">~</span><span class="token function">Chess</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">int</span> <span class="token function">getStep</span><span class="token punctuation">(</span><span class="token keyword">int</span> status<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 计算从全0或全1状态到达指定棋盘状态的最小步数</span>
+
+    <span class="token keyword">private</span><span class="token operator">:</span>
+        <span class="token keyword">void</span> <span class="token function">bfsAllStatus</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span><span class="token punctuation">;</span>            <span class="token comment" spellcheck="true">// 记录不重复地翻动1-16步可得到的所有棋盘状态</span>
+        _UINT <span class="token function">filp</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">,</span> <span class="token keyword">int</span> bitPos<span class="token punctuation">)</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">// 翻动棋盘上某个指定位位置的棋子</span>
+
+        <span class="token keyword">int</span> <span class="token function">toStatus</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 从棋盘编码提取棋盘状态信息</span>
+        <span class="token keyword">int</span> <span class="token function">getMaxBitPos</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 从棋盘编码提取棋盘操作信息，获得其中最大翻转编号的位置</span>
+        <span class="token keyword">int</span> <span class="token function">getFilpCount</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 从棋盘编码提取棋盘操作信息，获取棋盘从全0状态开始共被翻动棋子的次数</span>
+        <span class="token keyword">int</span> <span class="token function">min</span><span class="token punctuation">(</span><span class="token keyword">int</span> a<span class="token punctuation">,</span> <span class="token keyword">int</span> b<span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 返回最小值</span>
+
+    <span class="token keyword">private</span><span class="token operator">:</span>
+        set<span class="token operator">&lt;</span>_UINT<span class="token operator">></span><span class="token operator">*</span> chesses<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 从棋盘全0开始，分别记录不重复地翻动1-16步可得到的所有棋盘编码</span>
+        <span class="token keyword">int</span><span class="token operator">*</span> steps<span class="token punctuation">;</span>                <span class="token comment" spellcheck="true">// 从棋盘全0开始，到达指定棋盘状态需要翻动棋子的最小步数</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// 一次计算把所有棋盘状态打表</span>
+    Chess<span class="token operator">*</span> chess <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token function">Chess</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">// 迭代输入棋盘状态 查表</span>
+    <span class="token keyword">int</span> chessStatus <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> byteCnt <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">char</span> byteBuff<span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token string">'\0'</span> <span class="token punctuation">}</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>cin <span class="token operator">>></span> byteBuff <span class="token operator">&amp;&amp;</span> <span class="token operator">++</span>byteCnt<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">int</span> offset <span class="token operator">=</span> <span class="token number">4</span> <span class="token operator">*</span> <span class="token punctuation">(</span>byteCnt <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">4</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>byteBuff<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'w'</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>    <span class="token comment" spellcheck="true">// b标记为0, w标记为1</span>
+                chessStatus <span class="token operator">|</span><span class="token operator">=</span> <span class="token punctuation">(</span><span class="token number">0x00000001</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">+</span> offset<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment" spellcheck="true">// 每输入4个字节求解一次</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>byteCnt <span class="token operator">>=</span> <span class="token number">4</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">int</span> step <span class="token operator">=</span> chess<span class="token operator">-</span><span class="token operator">></span><span class="token function">getStep</span><span class="token punctuation">(</span>chessStatus<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>step <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                cout <span class="token operator">&lt;&lt;</span> step <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+                cout <span class="token operator">&lt;&lt;</span> <span class="token string">"Impossible"</span> <span class="token operator">&lt;&lt;</span> endl<span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+
+            byteCnt <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+            chessStatus <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">delete</span> chess<span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 构造函数
+ */</span>
+Chess<span class="token operator">::</span><span class="token function">Chess</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">this</span><span class="token operator">-</span><span class="token operator">></span>chesses <span class="token operator">=</span> <span class="token keyword">new</span> set<span class="token operator">&lt;</span>_UINT<span class="token operator">></span><span class="token punctuation">[</span>MAX_STEP <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">this</span><span class="token operator">-</span><span class="token operator">></span>steps <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>MAX_STATUS<span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token function">memset</span><span class="token punctuation">(</span>steps<span class="token punctuation">,</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token operator">*</span> MAX_STATUS<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token function">bfsAllStatus</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 析构函数
+ */</span>
+Chess<span class="token operator">::</span><span class="token operator">~</span><span class="token function">Chess</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> s <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> s <span class="token operator">&lt;=</span> MAX_STEP<span class="token punctuation">;</span> s<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        chesses<span class="token operator">-</span><span class="token operator">></span><span class="token function">clear</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> chesses<span class="token punctuation">;</span> chesses <span class="token operator">=</span> <span class="token constant">NULL</span><span class="token punctuation">;</span>
+    <span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> steps<span class="token punctuation">;</span> steps <span class="token operator">=</span> <span class="token constant">NULL</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 初始化不重复地翻动1-16步可得到的所有棋盘状态
+ */</span>
+<span class="token keyword">void</span> Chess<span class="token operator">::</span><span class="token function">bfsAllStatus</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> <span class="token keyword">int</span> ALL_ZERO_CHESS <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    steps<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token operator">=</span> ALL_ZERO_CHESS<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 初始状态，棋盘全黑</span>
+    chesses<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">insert</span><span class="token punctuation">(</span>ALL_ZERO_CHESS<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 即翻动0次的状态集</span>
+
+    <span class="token comment" spellcheck="true">// 记录以不重复的组合方式翻动1-16次的可以到达的所有状态集</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> filpStep <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">;</span> filpStep <span class="token operator">&lt;=</span> MAX_STEP<span class="token punctuation">;</span> filpStep<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        set<span class="token operator">&lt;</span>_UINT<span class="token operator">></span><span class="token operator">*</span> lastChesses <span class="token operator">=</span> <span class="token operator">&amp;</span>chesses<span class="token punctuation">[</span>filpStep <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 上一步的状态集</span>
+        set<span class="token operator">&lt;</span>_UINT<span class="token operator">></span><span class="token operator">*</span> nextChesses <span class="token operator">=</span> <span class="token operator">&amp;</span>chesses<span class="token punctuation">[</span>filpStep<span class="token punctuation">]</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 下一步的状态集</span>
+
+        <span class="token comment" spellcheck="true">// 迭代上一步每个棋盘状态，在其基础上均多翻一个棋子，作为下一步的状态集</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span>set<span class="token operator">&lt;</span>_UINT<span class="token operator">></span><span class="token operator">::</span>iterator its <span class="token operator">=</span> lastChesses<span class="token operator">-</span><span class="token operator">></span><span class="token function">begin</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> its <span class="token operator">!=</span> lastChesses<span class="token operator">-</span><span class="token operator">></span><span class="token function">end</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> its<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            _UINT lastChess <span class="token operator">=</span> <span class="token operator">*</span>its<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 上一次棋盘状态编码</span>
+
+            <span class="token comment" spellcheck="true">// 剪枝1：棋子是从低位编号开始翻动的，为了不重复翻动棋子，从上一棋盘状态的最高位编号开始翻动</span>
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> pos <span class="token operator">=</span> <span class="token function">getMaxBitPos</span><span class="token punctuation">(</span>lastChess<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">;</span> pos <span class="token operator">&lt;</span> MAX_STEP<span class="token punctuation">;</span> pos<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                _UINT nextChess <span class="token operator">=</span> <span class="token function">filp</span><span class="token punctuation">(</span>lastChess<span class="token punctuation">,</span> pos<span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 翻动棋子得到下一个棋盘状态编码</span>
+                <span class="token keyword">int</span> status <span class="token operator">=</span> <span class="token function">toStatus</span><span class="token punctuation">(</span>nextChess<span class="token punctuation">)</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 屏蔽高16位操作位，得到低16位的真正棋盘状态</span>
+
+                <span class="token comment" spellcheck="true">// 剪枝2：仅不重复的状态才需要登记到下一步的状态集</span>
+                <span class="token comment" spellcheck="true">// 注意这里使用steps数组进行全局状态判重，而不能仅仅使用nextStatus对本次翻动判重</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span>steps<span class="token punctuation">[</span>status<span class="token punctuation">]</span> <span class="token operator">&lt;</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>    
+                    steps<span class="token punctuation">[</span>status<span class="token punctuation">]</span> <span class="token operator">=</span> filpStep<span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 状态首次出现的步数必定是最小步数</span>
+                    nextChesses<span class="token operator">-</span><span class="token operator">></span><span class="token function">insert</span><span class="token punctuation">(</span>nextChess<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+                <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token punctuation">{</span>
+                    <span class="token comment" spellcheck="true">// Undo: 重复状态不再记录到状态集</span>
+                    <span class="token comment" spellcheck="true">//  通过不同步数、翻棋组合可达到的重复状态共61440种，</span>
+                    <span class="token comment" spellcheck="true">//  总翻棋次数才65536，换言之有效状态只有4096种，</span>
+                    <span class="token comment" spellcheck="true">//  这步剪枝是很重要的，否则必定超时</span>
+                <span class="token punctuation">}</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+
+        <span class="token comment" spellcheck="true">// 剪枝3：当前状态集（因剪枝导致）全空，则后面所有状态集无需再计算</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>nextChesses<span class="token operator">-</span><span class="token operator">></span><span class="token function">empty</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 翻动棋盘上某个指定位位置的棋子,
+ *  此操作会同时改变棋盘编码的操作位（高16位）和状态位（低16位）
+ * @param chess 翻转前的棋盘编码
+ * @param bitPos 要翻转的棋子位置, 取值范围为[0, 15]，
+ *                依次对应4x4棋盘上从左到右、自上而下的编号，也对应二进制数从低到高的进制位
+ * return 翻转后的棋盘编码
+ */</span>
+_UINT Chess<span class="token operator">::</span><span class="token function">filp</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">,</span> <span class="token keyword">int</span> bitPos<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    _UINT OP_MASK <span class="token operator">=</span> <span class="token number">0x00010000</span> <span class="token operator">&lt;&lt;</span> bitPos<span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">// 高16位:当前操作位</span>
+    _UINT STATUS_MASK <span class="token operator">=</span> STATUS_MASKS<span class="token punctuation">[</span>bitPos<span class="token punctuation">]</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 低16位:相关状态位</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>chess <span class="token operator">^</span> <span class="token punctuation">(</span>OP_MASK <span class="token operator">|</span> STATUS_MASK<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 更新棋盘编码</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/* 常规翻转棋子的方法，比较易懂但运算量大，不推荐
+_UINT Chess::filp(_UINT chess, int bitPos) {
+
+    // 高16位:当前操作位
+    _UINT op = 0x00010000 &lt;&lt; bitPos;
+
+    // 低16位:相关状态位
+    const _UINT BASE = 0x00000001;
+    op |= BASE &lt;&lt; bitPos;    // 翻转棋子自身位置
+    if(bitPos > 3) { op |= BASE &lt;&lt; (bitPos - 4);  }    // 翻转棋子上方的棋子
+    if(bitPos &lt; 12) { op |= BASE &lt;&lt; (bitPos + 4);  }    // 翻转棋子下方的棋子
+
+    int mod = bitPos % 4;
+    if(mod != 0) { op |= BASE &lt;&lt; (bitPos - 1);  }    // 翻转棋子左方的棋子
+    if(mod != 3) { op |= BASE &lt;&lt; (bitPos + 1);  }    // 翻转棋子右方的棋子
+
+    return chess ^ op;    // 更新棋盘编码
+}
+*/</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 从棋盘编码提取棋盘状态信息（低16位）
+ * return 棋盘状态信息
+ */</span>
+<span class="token keyword">int</span> Chess<span class="token operator">::</span><span class="token function">toStatus</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> _UINT MASK <span class="token operator">=</span> <span class="token number">0x0000FFFF</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span> <span class="token punctuation">(</span>chess <span class="token operator">&amp;</span> MASK<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 从棋盘编码提取棋盘操作信息（高16位），获得其中最大翻转编号的位置
+ * @param chess 棋盘编码
+ * return 没有操作过则返回-1，否则返回0-15
+ */</span>
+<span class="token keyword">int</span> Chess<span class="token operator">::</span><span class="token function">getMaxBitPos</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    _UINT MASK <span class="token operator">=</span> <span class="token number">0x80000000</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> bitPos <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> MAX_STEP <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">;</span> i <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">;</span> i<span class="token operator">--</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token punctuation">(</span>chess <span class="token operator">&amp;</span> MASK<span class="token punctuation">)</span> <span class="token operator">==</span> MASK<span class="token punctuation">)</span> <span class="token punctuation">{</span>    <span class="token comment" spellcheck="true">// 注意加括号, ==优先级比&amp;要高</span>
+            bitPos <span class="token operator">=</span> i<span class="token punctuation">;</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        MASK <span class="token operator">>>=</span> <span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> bitPos<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 从棋盘编码提取棋盘操作信息（高16位），获取棋盘从全0状态开始共被翻动棋子的次数
+ * @param chess 棋盘编码
+ * return 被翻转次数
+ */</span>
+<span class="token keyword">int</span> Chess<span class="token operator">::</span><span class="token function">getFilpCount</span><span class="token punctuation">(</span>_UINT chess<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">const</span> _UINT MASK <span class="token operator">=</span> <span class="token number">0xFFFF0000</span><span class="token punctuation">;</span>
+    chess <span class="token operator">&amp;</span><span class="token operator">=</span> MASK<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 屏蔽低16位的状态位</span>
+
+    <span class="token comment" spellcheck="true">// 判断高16位操作位有多少个1, 即为翻转次数</span>
+    <span class="token keyword">int</span> cnt <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>
+    <span class="token keyword">while</span><span class="token punctuation">(</span>chess <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        chess <span class="token operator">=</span> <span class="token punctuation">(</span>chess <span class="token operator">&amp;</span> <span class="token punctuation">(</span>chess <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        cnt<span class="token operator">++</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> cnt<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 计算从全0或全1状态到达指定棋盘状态的最小步数
+ * @param status 棋盘状态
+ * return 最小步数（若不可达则返回-1）
+ */</span>
+<span class="token keyword">int</span> Chess<span class="token operator">::</span><span class="token function">getStep</span><span class="token punctuation">(</span><span class="token keyword">int</span> status<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">int</span> step <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>status <span class="token operator">>=</span> <span class="token number">0</span> <span class="token operator">&amp;&amp;</span> status <span class="token operator">&lt;</span> MAX_STATUS<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        <span class="token keyword">int</span> bStep <span class="token operator">=</span> steps<span class="token punctuation">[</span>status<span class="token punctuation">]</span><span class="token punctuation">;</span>                <span class="token comment" spellcheck="true">// 从全0开始到达指定状态的步数</span>
+        <span class="token keyword">int</span> wStep <span class="token operator">=</span> steps<span class="token punctuation">[</span><span class="token function">toStatus</span><span class="token punctuation">(</span><span class="token operator">~</span>status<span class="token punctuation">)</span><span class="token punctuation">]</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 取反，从全1开始到达状态chess的步数</span>
+
+        <span class="token keyword">if</span><span class="token punctuation">(</span>bStep <span class="token operator">>=</span> <span class="token number">0</span> <span class="token operator">&amp;&amp;</span> wStep <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            step <span class="token operator">=</span> <span class="token function">min</span><span class="token punctuation">(</span>bStep<span class="token punctuation">,</span> wStep<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>bStep <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            step <span class="token operator">=</span> bStep<span class="token punctuation">;</span>
+
+        <span class="token punctuation">}</span> <span class="token keyword">else</span> <span class="token keyword">if</span><span class="token punctuation">(</span>wStep <span class="token operator">>=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            step <span class="token operator">=</span> wStep<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span> step<span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">/**
+ * 返回最小值
+ * @param a 参数a
+ * @param b 参数b
+ * return 最小值
+ */</span>
+<span class="token keyword">int</span> Chess<span class="token operator">::</span><span class="token function">min</span><span class="token punctuation">(</span><span class="token keyword">int</span> a<span class="token punctuation">,</span> <span class="token keyword">int</span> b<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">return</span> <span class="token punctuation">(</span>a <span class="token operator">&lt;=</span> b <span class="token operator">?</span> a <span class="token operator">:</span> b<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<hr>
+<h3 id="方法二：-DFS-枚举"><a href="#方法二：-DFS-枚举" class="headerlink" title="方法二： DFS + 枚举"></a>方法二： DFS + 枚举</h3><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">/* DFS + Enum*/</span>
+
+<span class="token comment" spellcheck="true">//Memory Time </span>
+<span class="token comment" spellcheck="true">//240K   344MS </span>
+
+<span class="token comment" spellcheck="true">//本题只要求输出翻转的次数，因此BFS或DFS都适用</span>
+
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+<span class="token keyword">bool</span> chess<span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">6</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">false</span><span class="token punctuation">}</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">//利用的只有中心的4x4</span>
+<span class="token keyword">bool</span> flag<span class="token punctuation">;</span>
+<span class="token keyword">int</span> step<span class="token punctuation">;</span>
+<span class="token keyword">int</span> r<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span><span class="token comment" spellcheck="true">//便于翻棋操作</span>
+<span class="token keyword">int</span> c<span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">,</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">}</span><span class="token punctuation">;</span>
+
+<span class="token keyword">bool</span> <span class="token function">judge_all</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span><span class="token comment" spellcheck="true">//判断“清一色”</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">,</span>j<span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span>i<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span><span class="token number">5</span><span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span>j<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span><span class="token number">5</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>chess<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">!=</span>chess<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+                <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">flip</span><span class="token punctuation">(</span><span class="token keyword">int</span> row<span class="token punctuation">,</span><span class="token keyword">int</span> col<span class="token punctuation">)</span><span class="token comment" spellcheck="true">//翻棋</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span>i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span><span class="token number">5</span><span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        chess<span class="token punctuation">[</span>row<span class="token operator">+</span>r<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">[</span>col<span class="token operator">+</span>c<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token operator">!</span>chess<span class="token punctuation">[</span>row<span class="token operator">+</span>r<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">[</span>col<span class="token operator">+</span>c<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> <span class="token function">dfs</span><span class="token punctuation">(</span><span class="token keyword">int</span> row<span class="token punctuation">,</span><span class="token keyword">int</span> col<span class="token punctuation">,</span><span class="token keyword">int</span> deep<span class="token punctuation">)</span> <span class="token comment" spellcheck="true">//深搜的迭代回溯是重点，很容易混乱</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>deep<span class="token operator">==</span>step<span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        flag<span class="token operator">=</span><span class="token function">judge_all</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">return</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>flag<span class="token operator">||</span>row<span class="token operator">==</span><span class="token number">5</span><span class="token punctuation">)</span><span class="token keyword">return</span><span class="token punctuation">;</span>
+
+    <span class="token function">flip</span><span class="token punctuation">(</span>row<span class="token punctuation">,</span>col<span class="token punctuation">)</span><span class="token punctuation">;</span>       <span class="token comment" spellcheck="true">//翻棋</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>col<span class="token operator">&lt;</span><span class="token number">4</span><span class="token punctuation">)</span>
+        <span class="token function">dfs</span><span class="token punctuation">(</span>row<span class="token punctuation">,</span>col<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">,</span>deep<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        <span class="token function">dfs</span><span class="token punctuation">(</span>row<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span>deep<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token function">flip</span><span class="token punctuation">(</span>row<span class="token punctuation">,</span>col<span class="token punctuation">)</span><span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">//不符合则翻回来</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>col<span class="token operator">&lt;</span><span class="token number">4</span><span class="token punctuation">)</span>
+        <span class="token function">dfs</span><span class="token punctuation">(</span>row<span class="token punctuation">,</span>col<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">,</span>deep<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        <span class="token function">dfs</span><span class="token punctuation">(</span>row<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span>deep<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">char</span> temp<span class="token punctuation">;</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">,</span>j<span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span>i<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span><span class="token number">5</span><span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span>j<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span><span class="token number">5</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            cin<span class="token operator">>></span>temp<span class="token punctuation">;</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>temp<span class="token operator">==</span><span class="token string">'b'</span><span class="token punctuation">)</span> 
+                chess<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span>step<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>step<span class="token operator">&lt;=</span><span class="token number">16</span><span class="token punctuation">;</span>step<span class="token operator">++</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//对每一步产生的可能性进行枚举</span>
+    <span class="token punctuation">{</span>                            <span class="token comment" spellcheck="true">//至于为什么是16，考虑到4x4=16格，而每一格只有黑白两种情况，则全部的可能性为2^16</span>
+        <span class="token function">dfs</span><span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">if</span><span class="token punctuation">(</span>flag<span class="token punctuation">)</span><span class="token keyword">break</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>flag<span class="token punctuation">)</span>
+        cout<span class="token operator">&lt;&lt;</span>step<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token keyword">else</span>
+        cout<span class="token operator">&lt;&lt;</span><span class="token string">"Impossible"</span><span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="方法三：-DFS-位运算"><a href="#方法三：-DFS-位运算" class="headerlink" title="方法三： DFS + 位运算"></a>方法三： DFS + 位运算</h3><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">/* BFS + Bit */</span>
+
+<span class="token comment" spellcheck="true">//把矩阵看成一个16进制数</span>
+<span class="token comment" spellcheck="true">//每一行代表16进制数的一个字母（或数字），而每一个字母（或数字）又恰由4个二进制位数字0和1组成</span>
+<span class="token comment" spellcheck="true">//因此一个4x4矩阵是由16位0和1构成，是从 第0位 到 第15位</span>
+<span class="token comment" spellcheck="true">//如矩阵  </span>
+
+<span class="token comment" spellcheck="true">//        * * * *      从右到左分别为第 0, 1, 2, 3位</span>
+<span class="token comment" spellcheck="true">//        % % % %      从右到左分别为第 4, 5, 6, 7位</span>
+<span class="token comment" spellcheck="true">//        # # # #      从右到左分别为第 8, 9,10,11位</span>
+<span class="token comment" spellcheck="true">//        @ @ @ @      从右到左分别为第12,13,14,15位</span>
+
+<span class="token comment" spellcheck="true">//代表16进制数  </span>
+
+<span class="token comment" spellcheck="true">//   @@@@ #### %%%% ****</span>
+<span class="token comment" spellcheck="true">//  15      ←         0</span>
+
+<span class="token comment" spellcheck="true">//   将一个int的某位 取反 用该int与(0x1&lt;&lt;i)进行^操作。</span>
+
+
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span> </span>
+
+<span class="token keyword">struct</span> unit
+<span class="token punctuation">{</span> 
+    <span class="token keyword">int</span> x<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//用int的末16位记录16个位置的信息</span>
+    <span class="token keyword">int</span> rounds<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//记录第几轮达到当前的状态</span>
+    <span class="token keyword">int</span> i<span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//记录该状态是通过翻动哪个棋子得来的，以避免返回先前的状态</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span> 
+
+<span class="token comment" spellcheck="true">//flip函数是从a状态通过翻动第i个棋子到达b状态</span>
+
+<span class="token keyword">void</span> <span class="token function">flip</span><span class="token punctuation">(</span>unit a<span class="token punctuation">,</span> <span class="token keyword">int</span> i<span class="token punctuation">,</span> unit<span class="token operator">&amp;</span> b<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//a是queue[p]的形参, 当前要翻动第i只棋子, b是queue[q]的引用</span>
+<span class="token punctuation">{</span> 
+    <span class="token keyword">int</span> x <span class="token operator">=</span> i <span class="token operator">/</span> <span class="token number">4</span><span class="token punctuation">,</span> y <span class="token operator">=</span> i <span class="token operator">%</span> <span class="token number">4</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//x、y为当前要翻动的第i只棋子所对应内节点的坐标（就是所翻动棋子的行x列y）</span>
+    b<span class="token punctuation">.</span>x <span class="token operator">=</span> a<span class="token punctuation">.</span>x<span class="token punctuation">;</span>      <span class="token comment" spellcheck="true">//即令queue[q].x=queue[p].x  ,即q先复制p（前一步）的状态，再对q进行翻转（对p状态无影响）</span>
+    b<span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>x<span class="token punctuation">)</span> <span class="token operator">^</span> <span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//将一个b.x的第i位 取反，其实就是把 第i只棋子 翻转</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>x <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span> 
+        b<span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>x<span class="token punctuation">)</span> <span class="token operator">^</span> <span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">-</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//把 第i只棋子 上面的棋子翻转，当且仅当棋子i不在第0行时执行</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>x <span class="token operator">&lt;</span> <span class="token number">3</span><span class="token punctuation">)</span> 
+        b<span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>x<span class="token punctuation">)</span> <span class="token operator">^</span> <span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">+</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//把 第i只棋子 下面的棋子翻转，当且仅当棋子i不在第3行时执行</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>y <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span> 
+        b<span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>x<span class="token punctuation">)</span> <span class="token operator">^</span> <span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//把 第i只棋子 右面的棋子翻转，当且仅当棋子i不在第0列时执行</span>
+    <span class="token keyword">if</span> <span class="token punctuation">(</span>y <span class="token operator">&lt;</span> <span class="token number">3</span><span class="token punctuation">)</span> 
+        b<span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>b<span class="token punctuation">.</span>x<span class="token punctuation">)</span> <span class="token operator">^</span> <span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//把 第i只棋子 左面的棋子翻转，当且仅当棋子i不在第3列时执行</span>
+    b<span class="token punctuation">.</span>rounds <span class="token operator">=</span> a<span class="token punctuation">.</span>rounds <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//当前执行翻转棋子的次数</span>
+    b<span class="token punctuation">.</span>i <span class="token operator">=</span> i<span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//记录当前翻转的是第i只棋子</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span> 
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token punctuation">)</span> 
+<span class="token punctuation">{</span> 
+    <span class="token comment" spellcheck="true">/*queue*/</span> 
+    unit queue<span class="token punctuation">[</span><span class="token number">100000</span><span class="token punctuation">]</span><span class="token punctuation">;</span>     <span class="token comment" spellcheck="true">//queue是一个队列，记录所有状态</span>
+    queue<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//初始化为16进制的0（16进制的0和10进制的0是一样的）</span>
+    queue<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>i <span class="token operator">=</span> <span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">;</span> 
+    queue<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>rounds <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> 
+
+    <span class="token comment" spellcheck="true">//judge used </span>
+    <span class="token keyword">bool</span> used<span class="token punctuation">[</span><span class="token number">100000</span><span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">{</span><span class="token boolean">false</span><span class="token punctuation">}</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//used记录已经存在的状态</span>
+    <span class="token comment" spellcheck="true">/*read in*/</span> 
+    <span class="token keyword">char</span> str<span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">;</span> 
+    <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">4</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> 
+    <span class="token punctuation">{</span> 
+        <span class="token function">scanf</span><span class="token punctuation">(</span><span class="token string">"%s"</span><span class="token punctuation">,</span> str<span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//一次输入一行字符串str（串长为4），输4次</span>
+        <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> j <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> j <span class="token operator">&lt;</span> <span class="token number">4</span><span class="token punctuation">;</span> j<span class="token operator">++</span><span class="token punctuation">)</span>
+            <span class="token keyword">if</span> <span class="token punctuation">(</span>str<span class="token punctuation">[</span>j<span class="token punctuation">]</span> <span class="token operator">==</span> <span class="token string">'b'</span><span class="token punctuation">)</span>  
+                queue<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token number">0x1</span> <span class="token operator">&lt;&lt;</span> <span class="token punctuation">(</span>i <span class="token operator">*</span> <span class="token number">4</span> <span class="token operator">+</span> j<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token operator">|</span> <span class="token punctuation">(</span>queue<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">.</span>x<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//位运算，遇b该位置1</span>
+    <span class="token punctuation">}</span>                     <span class="token comment" spellcheck="true">// 0x1为16进制的1</span>
+
+    <span class="token keyword">int</span> p <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span> q <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span>     <span class="token comment" spellcheck="true">//p，q分别是队列的头尾指针</span>
+
+    <span class="token comment" spellcheck="true">//其实queue[p].x代表每一步的翻转前状态，queue[q].x代表每一步的翻转后状态</span>
+
+    <span class="token keyword">while</span> <span class="token punctuation">(</span><span class="token operator">!</span><span class="token punctuation">(</span><span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0xFFFF</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>      <span class="token comment" spellcheck="true">//当16进制数queue[q].x 不为0（全0）或15（全1）时执行</span>
+    <span class="token punctuation">{</span> 
+        <span class="token keyword">for</span> <span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">16</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//最多翻动16只棋子，i代表第i只棋子</span>
+        <span class="token punctuation">{</span> 
+            <span class="token keyword">if</span><span class="token punctuation">(</span>queue<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token punctuation">.</span>i<span class="token operator">==</span>i<span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//若翻动当前棋子i的前一步所翻的棋子queue[p].i就是i，则跳过不翻动</span>
+                <span class="token keyword">continue</span><span class="token punctuation">;</span> 
+            q<span class="token operator">++</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//尾指针后移一位，为新状态“开辟”新的记录空间</span>
+            <span class="token function">flip</span><span class="token punctuation">(</span>queue<span class="token punctuation">[</span>p<span class="token punctuation">]</span><span class="token punctuation">,</span> i<span class="token punctuation">,</span> queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">;</span> 
+            <span class="token keyword">if</span> <span class="token punctuation">(</span>used<span class="token punctuation">[</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x<span class="token punctuation">]</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//以棋盘的状态（一个16进制数）作为数组used的下标，对应的对象为true时说明这个状态已经出现过</span>
+                q<span class="token operator">--</span><span class="token punctuation">;</span>               <span class="token comment" spellcheck="true">//在得到一个新状态的时候要检验之前时候存在这个状态，如果存在就把这个状态舍弃，即q--  </span>
+                                    <span class="token comment" spellcheck="true">//但是下一次循环则继续翻下一只棋子，与状态的舍弃无关，相当于本次所翻的棋子操作无效</span>
+            <span class="token keyword">else</span>
+                used<span class="token punctuation">[</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x<span class="token punctuation">]</span><span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//若该状态没有出现过，则记录该状态</span>
+            <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0xFFFF</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token keyword">break</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//棋盘状态为全0或全1时跳出for，由于while的条件关系，自然也跳出while</span>
+        <span class="token punctuation">}</span> 
+
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>p<span class="token operator">==</span>q<span class="token punctuation">)</span> <span class="token comment" spellcheck="true">//此条件为真时，当且仅当BFS到最后一层的最后一种状态时仍没有匹配的状态（全0或全1）</span>
+        <span class="token punctuation">{</span>         <span class="token comment" spellcheck="true">//简单来说，就是当搜索到最后一层时，程序通过条件结束for,而不是通过break</span>
+            <span class="token function">printf</span><span class="token punctuation">(</span><span class="token string">"Impossible"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">//直至搜索结束，队列queue中都没有目标状态（此时为impossible）。 </span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span> 
+        <span class="token punctuation">}</span> 
+
+        p<span class="token operator">++</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">//头指针后移一位，把当前状态作为初始状态</span>
+    <span class="token punctuation">}</span> 
+    <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">||</span> <span class="token punctuation">(</span>queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>x <span class="token operator">==</span> <span class="token number">0xFFFF</span><span class="token punctuation">)</span><span class="token punctuation">)</span>   <span class="token comment" spellcheck="true">//这是为了隔离因"impossible"时跳出while的情况</span>
+        <span class="token function">printf</span><span class="token punctuation">(</span><span class="token string">"%d\n"</span><span class="token punctuation">,</span> queue<span class="token punctuation">[</span>q<span class="token punctuation">]</span><span class="token punctuation">.</span>rounds<span class="token punctuation">)</span><span class="token punctuation">;</span> 
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span> 
+<span class="token punctuation">}</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<hr>
+<h2 id="相关资料"><a href="#相关资料" class="headerlink" title="相关资料"></a>相关资料</h2><ul>
+<li><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">北大 ACM - POJ 试题分类</a></li>
+<li><a target="_blank" rel="noopener" href="http://poj.org/">北大 POJ 题库（官网在线）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/POJ%E7%A6%BB%E7%BA%BF%E7%89%88%E9%A2%98%E7%9B%AE.chm">北大 POJ 题库（离线版）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AF%BC%E5%BC%95%E5%8F%8A%E5%9C%A8%E7%BA%BF%E5%AE%9E%E8%B7%B5.pdf">POJ封面书《程序设计导引及在线实践》</a></li>
+<li><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/articles/tags/ACM/">ACM 资料</a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/poj/poj1753-flip-game/">https://exp-blog.com/algorithm/poj/poj1753-flip-game/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/poj/poj1753-flip-game/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fpoj%2Fpoj1753-flip-game%2F&amp;body=POJ%201753%20-%20Flip%20Game%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fpoj%2Fpoj1753-flip-game%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fpoj%2Fpoj1753-flip-game%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0"><span class="toc-text">问题描述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">解题思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#AC-%E6%BA%90%E7%A0%81"><span class="toc-text">AC 源码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%80%EF%BC%9A-%E6%9E%9A%E4%B8%BE-%E7%8A%B6%E6%80%81%E5%8E%8B%E7%BC%A9"><span class="toc-text">方法一： 枚举 + 状态压缩</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%BA%8C%EF%BC%9A-DFS-%E6%9E%9A%E4%B8%BE"><span class="toc-text">方法二： DFS + 枚举</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E4%B8%89%EF%BC%9A-DFS-%E4%BD%8D%E8%BF%90%E7%AE%97"><span class="toc-text">方法三： DFS + 位运算</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%96%99"><span class="toc-text">相关资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,657 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>使用 Ollama 运行本地 AI 大模型时如何调用 GPU ? | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">使用 Ollama 运行本地 AI 大模型时如何调用 GPU ?</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/ollama-use-gpu/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>使用 Ollama 运行本地 AI 大模型时如何调用 GPU ?</h1>
+    <p class="meta">EXP · 2025-02-09</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>随着近期 <a target="_blank" rel="noopener" href="https://www.deepseek.com/">DeepSeek</a> 的爆火，相信很多同学都已经在试用了。</p>
+<p>使用下来发现，效果确实让人惊艳，可以说是目前国产开源大模型最好的，甚至在某些领域有超越 GPT 的迹象，不愧是国产之光。</p>
+<p>但是模红是非多，随着使用率暴涨、加上漂亮国的黑客下场，在线版的 DeepSeek 开始变得不稳定，频频报错 “服务器繁忙，请稍后再试。”</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/04.jpg"></p>
+<p>由于 <a target="_blank" rel="noopener" href="https://ollama.com/library/deepseek-r1">DeepSeek</a> 是开源的，于是不少同学开始从线上使用转向线下部署了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/05.jpg"></p>
+<p>其实我在上一篇文章《<a href="../build-ollama-anythingllm/">快速搭建本地大模型与知识库</a>》中，已经介绍了如何使用 Ollama 在本地部署 AI 大模型。</p>
+<p>安装好 Ollama 后，一行命令即可本地启用：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">ollama run deepseek-r1:7b<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>目前 deepseek-r1 提供了 <code>1.5b</code>、<code>7b</code>、<code>8b</code>、<code>14b</code>、<code>32b</code>、<code>70b</code>、<code>671b</code> 等不同参数规模供下载。</p>
+<p>这里使用 <code>7b</code> 对机器的配置要求已经很低了，但是依然有同学发现，运行 <code>deepseek-r1:7b</code> 电脑会卡得不行。</p>
+<p>一查任务管理器，发现压力全给到 CPU 了，GPU 几乎毫无波澜：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/01.jpg"></p>
+<p>由此引出了本文要解决的问题： <strong>Ollama 如何调用 GPU</strong> ?</p>
+<h2 id="0x10-结论"><a href="#0x10-结论" class="headerlink" title="0x10 结论"></a>0x10 结论</h2><p>其实我之前翻看了很多网上教程，他们说的方法大部分都是错的（不起作用）。</p>
+<p>后来我才找到 <a target="_blank" rel="noopener" href="https://github.com/ollama/ollama/blob/main/docs/gpu.md">Ollama 官方针对 GPU 的调用方法</a>，这里直接给结论： </p>
+<p><strong>Ollama 是自动调用 GPU 的</strong>，如果不能调用，可能：</p>
+<ol>
+<li>Ollama 不支持你的 GPU 系列</li>
+<li>Ollama 支持你的 GPU 系列，但是你的是 N 卡且 CUDA 版本太低</li>
+<li>你的 GPU 显存不够大</li>
+</ol>
+<p>所以你唯一能做的，不外乎换一块支持的显卡，然后装上对应的 CUDA 。</p>
+<details>
+<summary><b>小知识： CUDA 并非显卡驱动</b></summary>
+<br>
+
+<p>CUDA 的全称是 Compute Unified Device Architecture，一般指的是 CUDA Toolkit。</p>
+<p>按照 NVIDIA 官方的说法，CUDA 是一个并行计算平台和编程模型，能够使得使用 GPU 进行通用计算变得简单和优雅。</p>
+<p>简而言之，CUDA 是 NVIDIA 为了帮助大家更好地使用他们生产的 GPU 而开发的一个辅助工具。</p>
+<p>打比喻就是，汽车厂商（NVIDIA）卖给你了车（GPU），帮你请了司机（显卡驱动），又负责教司机如何开车开得简单又优雅（CUDA）。</p>
+<blockquote>
+<p><strong>不要过于追求新版的 CUDA，更高级的 CUDA 工具包只有更高级别的驱动才能学会</strong>。</p>
+</blockquote>
+</details>
+
+
+<h2 id="0x20-Ollama-GPU-选择"><a href="#0x20-Ollama-GPU-选择" class="headerlink" title="0x20 Ollama GPU 选择"></a>0x20 Ollama GPU 选择</h2><p>截至 2025-02，根据 Ollama 官方给出的最新显卡清单，目前支持的显卡系列为：</p>
+<ul>
+<li>Nvidia（N卡）： 需要 CUDA 支持</li>
+<li>AMD（A卡）： 需要 ROCm 支持（可以理解为类似 CUDA 的存在）</li>
+</ul>
+<blockquote>
+<p>至于 Intel（I卡）和集显是完全不支持的。</p>
+</blockquote>
+<h3 id="0x21-支持的-Nvidia-具体型号"><a href="#0x21-支持的-Nvidia-具体型号" class="headerlink" title="0x21 支持的 Nvidia 具体型号"></a>0x21 支持的 Nvidia 具体型号</h3><table>
+<thead>
+<tr>
+<th>CUDA 版本</th>
+<th>系列</th>
+<th>显卡型号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>9.0</td>
+<td>NVIDIA</td>
+<td><code>H100</code></td>
+</tr>
+<tr>
+<td>8.9</td>
+<td>GeForce RTX 40xx</td>
+<td><code>RTX 4090</code> <code>RTX 4080 SUPER</code> <code>RTX 4080</code> <code>RTX 4070 Ti SUPER</code> <code>RTX 4070 Ti</code> <code>RTX 4070 SUPER</code> <code>RTX 4070</code> <code>RTX 4060 Ti</code> <code>RTX 4060</code></td>
+</tr>
+<tr>
+<td></td>
+<td>NVIDIA Professional</td>
+<td><code>L4</code> <code>L40</code> <code>RTX 6000</code></td>
+</tr>
+<tr>
+<td>8.6</td>
+<td>GeForce RTX 30xx</td>
+<td><code>RTX 3090 Ti</code> <code>RTX 3090</code> <code>RTX 3080 Ti</code> <code>RTX 3080</code> <code>RTX 3070 Ti</code> <code>RTX 3070</code> <code>RTX 3060 Ti</code> <code>RTX 3060</code> <code>RTX 3050 Ti</code> <code>RTX 3050</code></td>
+</tr>
+<tr>
+<td></td>
+<td>NVIDIA Professional</td>
+<td><code>A40</code> <code>RTX A6000</code> <code>RTX A5000</code> <code>RTX A4000</code> <code>RTX A3000</code> <code>RTX A2000</code> <code>A10</code> <code>A16</code> <code>A2</code></td>
+</tr>
+<tr>
+<td>8.0</td>
+<td>NVIDIA</td>
+<td><code>A100</code> <code>A30</code></td>
+</tr>
+<tr>
+<td>7.5</td>
+<td>GeForce GTX/RTX</td>
+<td><code>GTX 1650 Ti</code> <code>TITAN RTX</code> <code>RTX 2080 Ti</code> <code>RTX 2080</code> <code>RTX 2070</code> <code>RTX 2060</code></td>
+</tr>
+<tr>
+<td></td>
+<td>NVIDIA Professional</td>
+<td><code>T4</code> <code>RTX 5000</code> <code>RTX 4000</code> <code>RTX 3000</code> <code>T2000</code> <code>T1200</code> <code>T1000</code> <code>T600</code> <code>T500</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Quadro</td>
+<td><code>RTX 8000</code> <code>RTX 6000</code> <code>RTX 5000</code> <code>RTX 4000</code></td>
+</tr>
+<tr>
+<td>7.0</td>
+<td>NVIDIA</td>
+<td><code>TITAN V</code> <code>V100</code> <code>Quadro GV100</code></td>
+</tr>
+<tr>
+<td>6.1</td>
+<td>NVIDIA TITAN</td>
+<td><code>TITAN Xp</code> <code>TITAN X</code></td>
+</tr>
+<tr>
+<td></td>
+<td>GeForce GTX</td>
+<td><code>GTX 1080 Ti</code> <code>GTX 1080</code> <code>GTX 1070 Ti</code> <code>GTX 1070</code> <code>GTX 1060</code> <code>GTX 1050 Ti</code> <code>GTX 1050</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Quadro</td>
+<td><code>P6000</code> <code>P5200</code> <code>P4200</code> <code>P3200</code> <code>P5000</code> <code>P4000</code> <code>P3000</code> <code>P2200</code> <code>P2000</code> <code>P1000</code> <code>P620</code> <code>P600</code> <code>P500</code> <code>P520</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Tesla</td>
+<td><code>P40</code> <code>P4</code></td>
+</tr>
+<tr>
+<td>6.0</td>
+<td>NVIDIA</td>
+<td><code>Tesla P100</code> <code>Quadro GP100</code></td>
+</tr>
+<tr>
+<td>5.2</td>
+<td>GeForce GTX</td>
+<td><code>GTX TITAN X</code> <code>GTX 980 Ti</code> <code>GTX 980</code> <code>GTX 970</code> <code>GTX 960</code> <code>GTX 950</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Quadro</td>
+<td><code>M6000 24GB</code> <code>M6000</code> <code>M5000</code> <code>M5500M</code> <code>M4000</code> <code>M2200</code> <code>M2000</code> <code>M620</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Tesla</td>
+<td><code>M60</code> <code>M40</code></td>
+</tr>
+<tr>
+<td>5.0</td>
+<td>GeForce GTX</td>
+<td><code>GTX 750 Ti</code> <code>GTX 750</code> <code>NVS 810</code></td>
+</tr>
+<tr>
+<td></td>
+<td>Quadro</td>
+<td><code>K2200</code> <code>K1200</code> <code>K620</code> <code>M1200</code> <code>M520</code> <code>M5000M</code> <code>M4000M</code> <code>M3000M</code> <code>M2000M</code> <code>M1000M</code> <code>K620M</code> <code>M600M</code> <code>M500M</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>具体每种型号的 GPU 支持什么 CUDA 版本，可以查看 <a target="_blank" rel="noopener" href="https://developer.nvidia.com/cuda-gpus">Nvidia 官方显卡说明</a></p>
+</blockquote>
+<h3 id="0x22-支持的-AMD-具体型号"><a href="#0x22-支持的-AMD-具体型号" class="headerlink" title="0x22 支持的 AMD 具体型号"></a>0x22 支持的 AMD 具体型号</h3><h4 id="Windows"><a href="#Windows" class="headerlink" title="Windows"></a>Windows</h4><p>在 ROCm v6.1 中，以下 GPU 在 Windows 上受支持：</p>
+<table>
+<thead>
+<tr>
+<th>系列</th>
+<th>显卡型号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AMD Radeon RX</td>
+<td><code>7900 XTX</code> <code>7900 XT</code> <code>7900 GRE</code> <code>7800 XT</code> <code>7700 XT</code> <code>7600 XT</code> <code>7600</code> <code>6950 XT</code> <code>6900 XTX</code> <code>6900XT</code> <code>6800 XT</code> <code>6800</code></td>
+</tr>
+<tr>
+<td>AMD Radeon PRO</td>
+<td><code>W7900</code> <code>W7800</code> <code>W7700</code> <code>W7600</code> <code>W7500</code> <code>W6900X</code> <code>W6800X Duo</code> <code>W6800X</code> <code>W6800</code> <code>V620</code></td>
+</tr>
+</tbody></table>
+<h4 id="Linux"><a href="#Linux" class="headerlink" title="Linux"></a>Linux</h4><p>在 Linux 下，Ollama 同样使用 AMD ROCm 库，但由于 LLVM（Low-Level Virtual Machine） 并未为所有 AMD GPU 架构提供完整或符合 ROCm 要求的目标描述，因此支持型号也受限：</p>
+<table>
+<thead>
+<tr>
+<th>系列</th>
+<th>显卡型号</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AMD Radeon RX</td>
+<td><code>7900 XTX</code> <code>7900 XT</code> <code>7900 GRE</code> <code>7800 XT</code> <code>7700 XT</code> <code>7600 XT</code> <code>7600</code> <code>6950 XT</code> <code>6900 XTX</code> <code>6900XT</code> <code>6800 XT</code> <code>6800</code> <code>Vega 64</code> <code>Vega 56</code></td>
+</tr>
+<tr>
+<td>AMD Radeon PRO</td>
+<td><code>W7900</code> <code>W7800</code> <code>W7700</code> <code>W7600</code> <code>W7500</code> <code>W6900X</code> <code>W6800X Duo</code> <code>W6800X</code> <code>W6800</code> <code>V620</code> <code>V420</code> <code>V340</code> <code>V320</code> <code>Vega II Duo</code> <code>Vega II</code> <code>VII</code> <code>SSG</code></td>
+</tr>
+<tr>
+<td>AMD Instinct</td>
+<td><code>MI300X</code> <code>MI300A</code> <code>MI300</code> <code>MI250X</code> <code>MI250</code> <code>MI210</code> <code>MI200</code> <code>MI100</code> <code>MI60</code> <code>MI50</code></td>
+</tr>
+</tbody></table>
+<h2 id="0x20-案例"><a href="#0x20-案例" class="headerlink" title="0x20 案例"></a>0x20 案例</h2><p>以我自己的显卡为例，<code>RTX 2080 Ti</code> 在 Ollama 支持的 GPU 清单范围内，且要求 CUDA <code>&gt;=</code> 7.5。</p>
+<p>那么其实我只需要检查：</p>
+<ol>
+<li>CUDA 是否有安装，没有安装则到 <a target="_blank" rel="noopener" href="https://developer.nvidia.com/cuda-gpus">Nvidia 官方下载对应版本</a></li>
+<li>CUDA 版本是否大于 7.5 ，命令行输入 <code>nvidia-smi</code> 检查：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/06.jpg"></p>
+<p>然后重启 Ollama，通过任务管理器可以发现已经切换到 GPU 模式了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/03.jpg"></p>
+<p>此后，当 Ollama 在回答问题时，你可以新建另一个终端，输入命令 <code>ollama ps</code>，就可以实时查看这次交互使用了多少比例的 GPU 算力：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/09.jpg"></p>
+<p>当你发现 GPU 的比例有点低时（算力过剩），可以</p>
+<ol>
+<li>在终端执行命令 <code>ollama run ${MODEL_NAME}</code> 进入 Ollama 交互模式</li>
+<li>在交互模式中输入指令 <code>/set parameter num_ctx 4096</code>（默认是 2048）</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/10.jpg"></p>
+<p>这个命令可以设置模型上下文的 token 数量，值越大、记忆上下文的文本数量就越多、需要的算力就越多。</p>
+<blockquote>
+<p>没有软上限，物理上限就是显存大小，设置过大会交互时报错内存溢出</p>
+</blockquote>
+<p>当然，如果你有多张 GPU 想让 Ollama 使用它们的算力，你还可以在交互模式中输入指令 <code>/set parameter num_gpu 2</code>（数字是你期望使用 GPU 的数量）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/ollama-use-gpu/08.jpg"></p>
+<blockquote>
+<p>Ollama 的 API 也支持指定这些参数，详细可以看<a target="_blank" rel="noopener" href="https://github.com/ollama/ollama/blob/main/docs/api.md">官方文档</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/ollama-use-gpu/">https://exp-blog.com/ai/ollama-use-gpu/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/ollama-use-gpu/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Follama-use-gpu%2F&amp;body=%E4%BD%BF%E7%94%A8%20Ollama%20%E8%BF%90%E8%A1%8C%E6%9C%AC%E5%9C%B0%20AI%20%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%97%B6%E5%A6%82%E4%BD%95%E8%B0%83%E7%94%A8%20GPU%20%3F%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Follama-use-gpu%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Follama-use-gpu%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%BB%93%E8%AE%BA"><span class="toc-text">0x10 结论</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-Ollama-GPU-%E9%80%89%E6%8B%A9"><span class="toc-text">0x20 Ollama GPU 选择</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E6%94%AF%E6%8C%81%E7%9A%84-Nvidia-%E5%85%B7%E4%BD%93%E5%9E%8B%E5%8F%B7"><span class="toc-text">0x21 支持的 Nvidia 具体型号</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E6%94%AF%E6%8C%81%E7%9A%84-AMD-%E5%85%B7%E4%BD%93%E5%9E%8B%E5%8F%B7"><span class="toc-text">0x22 支持的 AMD 具体型号</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Windows"><span class="toc-text">Windows</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Linux"><span class="toc-text">Linux</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E6%A1%88%E4%BE%8B"><span class="toc-text">0x20 案例</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

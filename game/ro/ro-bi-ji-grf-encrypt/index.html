@@ -1,0 +1,864 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」GRF 加密指引 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」GRF 加密指引</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-grf-encrypt/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」GRF 加密指引</h1>
+    <p class="meta">EXP · 2023-12-21</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-GRF-是什么"><a href="#0x00-GRF-是什么" class="headerlink" title="0x00 GRF 是什么"></a>0x00 GRF 是什么</h2><p>GRF 是以图形格式存储数据的一种压缩文件格式，在很多人的认知中，最早引入 GRF 的就是 RO 。</p>
+<p>GRF 的压缩率甚至比现在流行的一些压缩工具（如 7z）还高、而且可以在无解包的情况下直接快速加载内部的文件，这对于游戏在减少体积的同时还能确保读盘效率的需求不谋而合，导致它从 RO 诞生以来就一直还是御用的压缩格式没有之一。</p>
+<blockquote>
+<p>只要一提到 GRF ，大部分人都会联想到 RO 不是没有原因的。</p>
+</blockquote>
+<h2 id="0x10-GRF-的正确打开方式"><a href="#0x10-GRF-的正确打开方式" class="headerlink" title="0x10 GRF 的正确打开方式"></a>0x10 GRF 的正确打开方式</h2><p>有游戏的地方就会有定制，无数年来因为玩家的爱好和热情，涌现了大量有创意特色的素材，而伴随素材的制作，必定涉及到 GRF 的改动。</p>
+<p>工欲善其事必先利其器，大量民间自研的 GRF 编辑器就是在这种背景下伴随这些需求百花齐放 ——</p>
+<ul>
+<li>GRFTool、 AGRFTool</li>
+<li>GrfMaker、 GrfMaker2</li>
+<li>GRF-Editor</li>
+<li>…</li>
+</ul>
+<p>但是经过这些年的衍化变迁，目前脱颖而出活下来的，非 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/2766-grf-editor/">GRF-Editor</a> 莫属，故本文主要围绕这个工具的使用进行讲解。</p>
+<blockquote>
+<p>截止至 2023-12-22， GRF-Editor 的最新版为 <a target="_blank" rel="noopener" href="https://www.mediafire.com/?aflylbhblrzpz0h">v1.8.5.7</a></p>
+</blockquote>
+<h2 id="0x20-素材位置和加载方式"><a href="#0x20-素材位置和加载方式" class="headerlink" title="0x20 素材位置和加载方式"></a>0x20 素材位置和加载方式</h2><p>对熟悉修改素材的同学而言，都知道 RO 放置素材的位置默认有几个地方：</p>
+<ol>
+<li>第一优先加载： <code>data</code> 目录</li>
+<li>根据 <code>data.ini</code> 的顺序加载：<ul>
+<li><code>rdata.grf</code> 压缩包（复兴后）</li>
+<li><code>data.grf</code> 压缩包（复兴前）</li>
+<li>其他自定义的 GRF</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>若出现同路径的同名文件，先加载的生效</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/01.jpg"></p>
+<p>根据这个机制，常见的自定义修改/新增素材的操作可以归纳为以下几种方式：</p>
+<ol>
+<li>从 <code>data.grf</code> 解压对应文件到 data 目录中的同名路径，直接修改即可生效（<strong>适用于单个或少量修改</strong>）</li>
+<li>从 <code>data.grf</code> 解压对应文件，修改后、压缩回 <code>data.grf</code> 原位置（<strong>不建议</strong>，升级后会被原版覆盖）</li>
+<li>从 <code>data.grf</code> 解压对应文件，修改后，保持文件路径不变，压缩到自定义的 <code>xxx.grf</code> 中，然后调整 <code>data.ini</code> 的加载顺序（<strong>适用于大量修改</strong>，但是单个/少量修改亦可这么做）</li>
+</ol>
+<h2 id="0x30-使用-GRF-加密保护素材"><a href="#0x30-使用-GRF-加密保护素材" class="headerlink" title="0x30 使用 GRF 加密保护素材"></a>0x30 使用 GRF 加密保护素材</h2><p>在前面提到的三种修改/新增素材的方式中，只有一种是无法添加任何保护的，但是后两种可以通过 GRF Editor 进行加密处理。</p>
+<p>这里以 2016 年的日服头饰素材为例：</p>
+<h3 id="0x31-新增-GRF"><a href="#0x31-新增-GRF" class="headerlink" title="0x31 新增 GRF"></a>0x31 新增 GRF</h3><p>运行 GRF Editor： File <code>-&gt;</code> New <code>-&gt;</code> New Grf :</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/02.jpg"></p>
+<p>把素材拖进对应位置：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/03.jpg"></p>
+<p>这里顺便说明一下乱码问题：</p>
+<p>如果你的韩文目录在 GRF Editor 内显示的不是诸如 <code>蜡历牢磐其捞胶</code> 的汉字乱码，而是像 <code>À¯ÀúÀÎÅÍÆäÀÌ½º</code> 这种字符乱码，多半是 GRF Editor 的编码设置不对。</p>
+<p>此时在 Tools <code>-&gt;</code> Settings <code>-&gt;</code> General <code>-&gt;</code> Display encoding 中选择 <code>Chinese Simplified (936 - GB2312)</code> 即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/04.jpg"></p>
+<h3 id="0x32-密码设置-amp-生成解密启动器"><a href="#0x32-密码设置-amp-生成解密启动器" class="headerlink" title="0x32 密码设置 &amp; 生成解密启动器"></a>0x32 密码设置 &amp; 生成解密启动器</h3><p>加密前需要设置密码（写入 dll 文件），同时通过当前的 RO 启动器生成可解密 GRF 的启动器。</p>
+<p>具体操作如下：</p>
+<ol>
+<li>打开加密配置界面： Tools <code>-&gt;</code> GRF Encryption</li>
+<li>在 Encryption password 中设置要加密的密码，<strong>注意密码不能有中文，必须是数字或英文字符</strong></li>
+<li>在 Client Path 中选择当前的 RO 启动器：<ul>
+<li>RO 启动器是指那种运行后就进入游戏界面的；不是那种运行后有新闻/升级信息、需要点击「开始游戏」按钮才会进入游戏界面的桌面程序。官方的启动器名称可能像 <code>RagexeRE.exe</code> 或 <code>Ragnarok.exe</code>，但是定制过的启动器名称就不一定了</li>
+<li><strong>启动器的名称不能有中文</strong>，如这里为 <code>_CasualRO.exe</code>（但是路径可以有中文）</li>
+<li>这一步必须在 <a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 之后，因为生成的解密启动器不能再修改了，包括<strong>文件名也不能改</strong></li>
+</ul>
+</li>
+<li>在 DLL name 中设置要生成的 dll 名称：<ul>
+<li>官方默认的名称为 cps.dll 且没有植入密码，在这里是把 Encryption password 的密码写进去了</li>
+<li>可以继续沿用 cps.dll 这个名字，也可以自定义一个新名字，都不影响，因为 dll 的名字是通过逆向的方式写入到 RO 启动器的，使得在 RO 启动时可以找到这个 dll 去解密 GRF</li>
+<li>dll 的名字总长度必须是 7 个字符，由于后缀 <code>.dll</code> 已经占了 4 个字符，所以<strong>只有 3 个字符是可控的，而且不能有中文</strong>，如这里为 <code>key.dll</code>（之所以限定长度，是和逆向中的反汇编有关系的，逆向前后的文件大小必须一致）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/05.jpg"></p>
+<p>按上述配置好之后，点击 <code>Generate file(s)</code> 按钮，就会生成新的 RO 启动器和 dll 文件到 <code>%AppData%/GRF Editor/Encryption</code>，例如这里生成的文件为 <code>_CasualRO.exe</code> 和 <code>key.dll</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/06.jpg"></p>
+<p>把生成的两个文件<strong>覆盖</strong>到 RO 客户端的根目录备用即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/07.jpg"></p>
+<p>这里有 3 点要注意的：</p>
+<ol>
+<li>在不修改密钥、或没有重新 DIFF 的情况下，这对文件只需要生成一次</li>
+<li>未加密前的 RO 启动器记得备份一份，因为无法使用 GRF 生成的解密启动器再生成新的启动器</li>
+<li>如果在配置时含有中文，会导致在 <code>%AppData%/GRF Editor/Encryption</code> 中不会生成解密启动器、只有 dll 文件。这种情况是无法解密、甚至无法启动的（如果替换了原版的 cps.dll 就会报错，因为它和原本的 RO 启动器不匹配）</li>
+</ol>
+<blockquote>
+<p>在官方的 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/GRF-Encryption">Wiki</a> 中完全没提到中文会导致异常的问题</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/16.jpg" alt="逆向原版的 RO 启动器可以看到 cps.dll"></p>
+<h3 id="0x33-生成加密-GRF"><a href="#0x33-生成加密-GRF" class="headerlink" title="0x33 生成加密 GRF"></a>0x33 生成加密 GRF</h3><p>前面的步骤所生成的两个文件，目的只是为了赋予游戏解密的能力，但是 GRF 还没开始加密的。</p>
+<p>加密 GRF 时可以选择两种方式： <strong>全部加密</strong> 和 <strong>局部加密</strong> 。</p>
+<p>全部加密需要打开刚才的配置界面：</p>
+<ol>
+<li>Tools <code>-&gt;</code> GRF Encryption</li>
+<li>在 Encryption password 中设置前面所配置的密码（不能是别的密码，否则无法解密）</li>
+<li>点击 <code>Encrypt GRF</code>， 会在 <code>%AppData%/GRF Editor/Encryption</code> 中生成加密的 GRF</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/08.jpg"></p>
+<p>部分加密直接在文件目录中操作即可：</p>
+<ol>
+<li>选中希望加密的文件或文件夹</li>
+<li>右键 <code>-&gt;</code> Encryption <code>-&gt;</code> Encrypt</li>
+<li>如果前面没有设置过 Encryption password，会弹出密码输出窗口，输入前面所配置的密码（不能是别的密码，否则无法解密），已加密的文件字体会变成金色</li>
+<li>局部加密不会自动保存，需手动点击 File <code>-&gt;</code> Save as… 另存为加密的 GRF</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/09.jpg"></p>
+<h3 id="0x36-测试加载加密-GRF"><a href="#0x36-测试加载加密-GRF" class="headerlink" title="0x36 测试加载加密 GRF"></a>0x36 测试加载加密 GRF</h3><p>把加密后的 GRF 复制到 RO 客户端的根目录，同时按需调整 <code>data.ini</code> 的加载顺序：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/10.jpg"></p>
+<p>先看看使用原本的启动器的效果，由于无法解密，游戏会报错素材缺失：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/11.jpg"></p>
+<p>然后使用 GRF 生成的可解密启动器的效果，能正常显示头饰素材了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/12.jpg"></p>
+<h2 id="0x40-启动器需要重新-DIFF-怎么办？"><a href="#0x40-启动器需要重新-DIFF-怎么办？" class="headerlink" title="0x40 启动器需要重新 DIFF 怎么办？"></a>0x40 启动器需要重新 DIFF 怎么办？</h2><p>当在生成一堆加密的 GRF 并且已经发布给玩家使用之后，如果需要重新 DIFF 启动器，请务必按照以下步骤执行：</p>
+<ol>
+<li>把 DIFF 后 exe 启动器的名称，改成和之前一样</li>
+<li>在 GRF 图形界面设置一样的密码、一样的 dll 名称，并指定新 DIFF 的启动器：</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/05.jpg"></p>
+<ol start="3">
+<li>重新生成得到的一对文件中，<strong>只取 exe 启动器，千万不要取新的 dll ！！！</strong></li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/17.jpg"></p>
+<p>然后把这个 exe 启动器发布到新的补丁即可。</p>
+<blockquote>
+<p>一旦用了新生成的 dll 文件，原本加密过的 GRF 就无法读取了，所以切记切记不要更新 dll</p>
+</blockquote>
+<h2 id="0x50-命令行加密"><a href="#0x50-命令行加密" class="headerlink" title="0x50 命令行加密"></a>0x50 命令行加密</h2><p>有时候如果需要集成打包补丁，用界面生成加密 GRF 就很不方便，但是 GRF 提供了 GrfCL 命令行工具。</p>
+<p>这个工具在安装目录下以压缩包形式存在，解压到任意地方均可执行：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/13.jpg"></p>
+<blockquote>
+<p>使用的时候可以把 GrfCL 目录添加到系统环境变量的 path 中，亦可切换当前目录到 GrfCL</p>
+</blockquote>
+<h3 id="0x51-生成密钥文件"><a href="#0x51-生成密钥文件" class="headerlink" title="0x51 生成密钥文件"></a>0x51 生成密钥文件</h3><p>在使用命令行之前，需要借助 GRF Editor 的界面生成密钥文件备用，具体步骤如下：</p>
+<ol>
+<li>打开加密配置界面： Tools <code>-&gt;</code> GRF Encryption</li>
+<li>在 Encryption password 中设置前面所配置的密码（不能是别的密码，否则无法解密）</li>
+<li>点击 Encryption password 输入框后面的 <code>key...</code> 按钮，选择 <code>Save...</code> 保存密钥备用。例如这里保存为 <code>my.grfkey</code> （注意这个文件不需要复制到 RO 客户端，只是命令行加密需要使用而已）</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/14.jpg"></p>
+<h3 id="0x52-生成加密-GRF"><a href="#0x52-生成加密-GRF" class="headerlink" title="0x52 生成加密 GRF"></a>0x52 生成加密 GRF</h3><p>假如：</p>
+<ul>
+<li>未加密的 GRF 路径为：<code>./GRF/data_jro.grf</code></li>
+<li>已有的密钥文件路径为： <code>./GRF/my.grfkey</code></li>
+<li>期望加密为： <code>./GRF/data_jro_201608.grf</code></li>
+</ul>
+<p>那么只需要执行以下命令即可生成加密的 GRF 文件：</p>
+<p><code>./GRF/GrfCL/GrfCL.exe -o "./GRF/data_jro.grf" -setKey "./GRF/my.grfkey" -encrypt -s "./GRF/data_jro_201608.grf"</code></p>
+<blockquote>
+<p>注意参数顺序不能变</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-grf-encrypt/15.jpg"></p>
+<h3 id="0x53-查看命令帮助信息"><a href="#0x53-查看命令帮助信息" class="headerlink" title="0x53 查看命令帮助信息"></a>0x53 查看命令帮助信息</h3><p>关于 GrfCL 更多的命令参数说明，可以执行命令 <code>./GrfCL/GrfCL.exe -help</code> 查看帮助信息。</p>
+<details>
+<summary><b>帮助信息</b></summary>
+<br>
+
+<pre class="line-numbers language-text"><code class="language-text">-help, -h
+        Displays help for a command line option.
+
+-open, -o
+        Opens a GRF.
+   <1>  Path of the GRF to open.
+
+-new, -n
+        Creates a new GRF with the default file name "new.grf", use -save to change it.
+
+-close
+        Closes an opened GRF.
+
+-exit
+        Exits the application.
+
+-compression, -c
+        Changes the compression level of the GRF for the repacking procedures.
+   <1>  Compression level, between 0 and 9.
+
+-grfInfo, -info, -i
+        Displays information about the opened GRF.
+
+-fileInfo, -fI
+        Displays information about a file in the GRF.
+   <1>  GRF path of the file (ex: data/test.txt)
+
+-changeVersion, -cV
+        Changes the version of the GRF.
+   <1>  Version of the GRF (0x102, 0x103 or 0x200)
+
+-saveAs, -save, -s
+        Saves an opened GRF.
+ <opt>  Save path of the GRF (using the same filename as the opened GRF will overwrite it).
+
+-options
+        Adds a property or an option to a GRF/Thor container.
+ <opt>  /UseGrfMerging The patching mode used by the Thor file. If 'true', the Thor file will be merged in the target GRF set.
+ <opt>  /TargetGrf     Name of the target GRF used by the Thor file while patching. Requires UseGrfMerging to be set to 'true'.
+
+-sequenceMode, -sM
+        Enters the Sequence Mode. This mode allows you to enter a sequence of commands manually, which is useful if you want to              modify a GRF by yourself instead of using a batch file.
+
+-exitMode, -eM
+        Exits the Sequence Mode if it's running.
+
+-extractFiles, -eFiles
+        Extracts all files of a node in the GRF to a specified folder.
+   <1>  GRF path of a folder (ex: data/texture).
+   <2>  Path of the extraction folder (ex: C:/Game/data)
+
+-extractGrf, -eGrf
+        Extracts a GRF file.
+   <1>  Path of the extraction folder (ex: C:/Game/MyRO).
+ <opt>  /outputFromContainerPath Extracts the files where the container is located.
+ <opt>  /outputUsingFilename     Extracts the files where the container is located using the filename as the base directory.
+
+-extractFolder, -eFolder
+        Extracts files inside the GRF to a specified folder.
+   <1>  Path of the extraction folder (ex: C:/Game/data).
+ <...>  GRF paths of the files (ex: data/test.txt).
+
+-extractRgz, -eRgz
+        Extracts a RGZ file.
+   <1>  Path of the RGZ to extract.
+   <2>  Path of the extraction folder (ex: C:/Game/MyRO).
+ <opt>  /outputFromContainerPath Extracts the files where the container is located (true or false, false by default).
+ <opt>  /outputUsingFilename     Extracts the files where the container is located using the filename as the base directory (true or                                  false, false by default).
+
+-add
+        Adds files or folders to an opened GRF (all subfiles in folders are added as well).
+   <1>  GRF path to add files or folders to (ex: data/texture).
+ <...>  List of files or folders to add.
+
+-rename
+        Renames a file or a folder inside the GRF.
+   <1>  GRF path of the file or folder.
+   <2>  New GRF path of the file or folder.
+
+-delete, -del
+        Deletes files or folders to an opened GRF.
+ <...>  List of GRF files or folders to delete (ex: data/texture data/test.txt).
+
+-move, -moveFiles, -mF
+        Moves a list of files to a GRF path.
+   <1>  GRF path of the folder.
+ <...>  GRF paths of the files.
+
+-setKey
+        Sets the encryption key.
+   <1>  Encryption key file path.
+
+-encrypt
+        Encrypts an entire GRF or a Thor file. An encryption key must be set with -setKey.
+
+-decrypt
+        Decrypts an entire GRF or a Thor file. An encryption key must be set with -setKey.
+
+-extractDllInfo, -eDllInfo
+        Extracts information from the DLL.
+   <1>  Path of the DLL.
+
+-undo
+        Undo the latest operation if possible.
+
+-redo
+        Redo the latest opration if possible.
+
+-merge, -m
+        Merges two GRFs together, use the third argument to save the result elsewhere. There should be no opened GRF.
+   <1>  Path of the base GRF.
+   <2>  Path of the GRF with files to add to the base GRF.
+ <opt>  Path of the output GRF, the default value is the base GRF.
+
+-makeGrf, -mGrf
+        Makes a GRF from a folder (a data path is created).
+   <1>  Path of the GRF to save the file to (ex: C:/myGrf.grf).
+   <2>  Path of the data folder (ex: C:/Games/MyRO/data).
+
+-patch, -p
+        Makes a GRF by substracting a recent GRF on the opened GRF. It uses MD5 to compare each file. This command closes the opened         GRF.
+   <1>  Path of the recent (newer) GRF.
+   <2>  Path of the resulting GRF.
+
+-tree, -t
+        Displays the structure of the GRF in a tree view mode.
+ <opt>  GRF path of a folder (displays the tree from a specific folder).
+ <opt>  Displays files (true or false).
+ <opt>  Search option (top or all).
+
+-readLine
+        Reads characters until the return key is pressed (use -break if you just want to pause the application).
+
+-write
+        Displays a message on the console.
+   <1>  Message to be displayed.
+
+-cpuPerf, -cpu
+        Enables or disables the CPU performance management.
+   <1>  Service enabled (true or false).
+
+-beep
+        Makes a system sound (can be used to tell when an operation has finished).
+ <opt>  Frequency of the sound (a good value is around 900).
+ <opt>  Duration of the sound, in ms (a good value is around 300).
+
+-shellOpen
+        Opens an explorer window and select the file (or folder).
+ <opt>  Path of the GRF to open (leave empty to open the currently opened GRF).
+
+-breakOnExceptions
+        Requires a key press on exceptions.
+   <1>  Breaks on general exceptions (true or false).
+ <opt>  Breaks on GRF exceptions (true or false, false by default).
+
+-exitOnExceptions
+        Terminates the application on any exception.
+   <1>  Exits on any exception (true or false, false by default).
+
+-log
+        Enables or disables the logger.
+   <1>  Logger state (true or false, true by default).
+
+-break
+        Breaks and wait for a keystroke.
+
+-encoding, -enc
+        The encoding option only works for extracting or adding files, it won't change the display of the console.
+
+-timer, -stopwatch
+        Starts or stops a stopwatch and displays the result on the console.
+   <1>  Starts or stops the timer (start or stop).
+ <opt>  Timer ID, put any integer value that will be used to identify the timer.
+
+-thorPack
+        Packs configuration files to Thor Patcher's executable.
+   <1>  Path of the non-packed Thor Patcher.
+   <2>  Path of the output Thor Patcher.
+   <3>  Path where the config.ini file is located. Leave empty to use the current directory.
+ <...>  Directories to pack. Example : "images" "BGM"
+
+-thorUnpack
+        Retrieves the configuration files from a packed Thor Patcher.
+   <1>  Path of the Thor Patcher.
+
+-gif, -actToGif
+        Creates a GIF animation file from an ACT file (SPR is required as well).
+   <1>  Path of the destination folder of the GIF file (ex: C:/gifs/).
+   <2>  Path of the ACT file (if a GRF is opened, it will look for the ACT in it first).
+   <3>  Action index (0 based, an animation (idle, walking, attacking, etc) has 8 actions).
+ <opt>  /bColor    Background color used, ARGB based (default value is white, ex: #FFFFFFFF).
+ <opt>  /fBaseId   Frame base index (default value is 0).
+ <opt>  /fEndId    Frame end index (default value is -1, meaning the end frame).
+ <opt>  /uniform   Uniform the frames (default value is true).
+ <opt>  /gColor    Guidelines color used, ARGB based (default value is transparent, ex: #00000000).
+ <opt>  /scaling   BitmapScalingMode, will create smoother images depending on setting (values are NearestNeighbor or HighQuality,                      default value is NearestNeighbor but it might not be available on Windows XP)
+ <opt>  /ignore    The function won't be executed if the SPR corresponding file is missing (value is true or false, false by
+                   default)
+ <opt>  /fixScale  Indicates the scale factor. If the value is -1, the sprites will be resized to 100%. If the value is -2, only                        full resized sprites will be scaled down to 100%. Other values will be multiplied by the animation's scale.
+ <opt>  /delay     Overrides the animation speed (value is integer, in milliseconds).
+ <opt>  /delayMult Multiplies the delay by a given factor (value is float).
+ <opt>  /margin    Adds a margin of x pixels around the image.
+
+-rebuildQuadtree, -rQuad
+        Rebuilds the quadtree for a given map. A GRF must be provided to retrieve the models (rsm).
+   <1>  Path of the RSW file (the GND file must also be present).
+   <2>  Path of the folder where the new map files will be copied.
+
+-printQuadtree, -pQuad
+        Prints the quadtree for a given map.
+   <1>  Path of the RSW file.
+   <2>  Path of the printed result (.txt format).
+
+-deleteQuadtree, -dQuad
+        Removes the quadtree for a given map.
+   <1>  Path of the RSW file.
+   <2>  Path of the folder where the new map file will be copied.
+
+-gzip, -cgzip
+        Compress a file with GZIP.
+   <1>  Path of the file to compress.
+   <2>  Path of the output file.
+
+-dgzip, -ugzip
+        Decompress a file with GZIP.
+   <1>  Path of the file to decompress.
+   <2>  Path of the output file.
+
+-zlibCompress, -zCompress
+        Compress a file using the zlib library.
+   <1>  Path of the file to compress.
+   <2>  Path of the output file.
+
+-zlibDecompress, -zDecompress
+        Decompress a file using the zlib library.
+   <1>  Path of the file to decompress.
+   <2>  Path of the output file.
+
+-addFakeClientinfo
+        Redirects the client info.
+ <opt>  Path of the clientinfo file.
+
+-version, -ver, -v
+        Displays the current version of this software.
+
+-rgzAnalysis, -aRgz
+        Gives the analysis output of a RGZ file.
+   <1>  Path of the file to analyse.
+
+-lubDecompile, -lub
+        Decompiles a .lub files.
+   <1>  Path of the file to decompile.
+   <2>  Path of the output file (default value changes the extension for .lua).
+
+-compareFolder, -compare
+        Compares two folders.
+   <1>  Path of the first folder.
+   <2>  Path of the second folder.
+
+-hash
+        Hashes the content of a folder.
+   <1>  Path of the folder to hash.
+   <2>  Search pattern.
+   <3>  Output file.
+
+-hashComp, -hashCompare
+        Compares two hash files.
+   <1>  Path of the 'server' hash file.
+   <2>  Path of the client hash file.
+ <opt>  Path of the repair file.
+
+-imageConvert
+        Converts an image to another format.
+   <1>  Path of the output folder.
+   <2>  Path of the image file (if a GRF is opened, it will look for the file in it first).
+   <3>  Output format (values are
+        GifIndexed8|BmpBgra32|BmpBgr32|BmpBgr24|BmpIndexed8|PngBgra32|PngBgr32|PngBgr24|JpgBgr24|JpgBgr32|TgaBgra32|TgaBgr24)
+ <opt>  /ignore           Stops the conversion if an error occurs (value is true or false, false by default)
+ <opt>  /transparentIndex Sets the transparent pixel index (usually set to 0)
+ <opt>  /transparentColor Sets the transparent color (usually is #FFFF00FF for pink)<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></opt></opt></opt></3></2></1></opt></2></1></3></2></1></2></1></2></1></1></opt></2></1></2></1></2></1></2></1></2></1></2></1></2></1></opt></opt></opt></opt></opt></opt></opt></opt></opt></opt></opt></3></2></1></1></...></3></2></1></opt></1></1></1></opt></1></opt></opt></opt></1></1></opt></opt></opt></2></1></2></1></opt></2></1></1></1></...></1></...></2></1></...></1></opt></opt></2></1></...></1></opt></opt></1></2></1></opt></opt></opt></1></1></1></1></code></pre>
+</details>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-grf-encrypt/">https://exp-blog.com/game/ro/ro-bi-ji-grf-encrypt/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-grf-encrypt/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-grf-encrypt%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8DGRF%20%E5%8A%A0%E5%AF%86%E6%8C%87%E5%BC%95%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-grf-encrypt%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-grf-encrypt%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-GRF-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-text">0x00 GRF 是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-GRF-%E7%9A%84%E6%AD%A3%E7%A1%AE%E6%89%93%E5%BC%80%E6%96%B9%E5%BC%8F"><span class="toc-text">0x10 GRF 的正确打开方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E7%B4%A0%E6%9D%90%E4%BD%8D%E7%BD%AE%E5%92%8C%E5%8A%A0%E8%BD%BD%E6%96%B9%E5%BC%8F"><span class="toc-text">0x20 素材位置和加载方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E4%BD%BF%E7%94%A8-GRF-%E5%8A%A0%E5%AF%86%E4%BF%9D%E6%8A%A4%E7%B4%A0%E6%9D%90"><span class="toc-text">0x30 使用 GRF 加密保护素材</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E6%96%B0%E5%A2%9E-GRF"><span class="toc-text">0x31 新增 GRF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E5%AF%86%E7%A0%81%E8%AE%BE%E7%BD%AE-amp-%E7%94%9F%E6%88%90%E8%A7%A3%E5%AF%86%E5%90%AF%E5%8A%A8%E5%99%A8"><span class="toc-text">0x32 密码设置 &amp; 生成解密启动器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x33-%E7%94%9F%E6%88%90%E5%8A%A0%E5%AF%86-GRF"><span class="toc-text">0x33 生成加密 GRF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x36-%E6%B5%8B%E8%AF%95%E5%8A%A0%E8%BD%BD%E5%8A%A0%E5%AF%86-GRF"><span class="toc-text">0x36 测试加载加密 GRF</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%90%AF%E5%8A%A8%E5%99%A8%E9%9C%80%E8%A6%81%E9%87%8D%E6%96%B0-DIFF-%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="toc-text">0x40 启动器需要重新 DIFF 怎么办？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%8A%A0%E5%AF%86"><span class="toc-text">0x50 命令行加密</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E7%94%9F%E6%88%90%E5%AF%86%E9%92%A5%E6%96%87%E4%BB%B6"><span class="toc-text">0x51 生成密钥文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x52-%E7%94%9F%E6%88%90%E5%8A%A0%E5%AF%86-GRF"><span class="toc-text">0x52 生成加密 GRF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E6%9F%A5%E7%9C%8B%E5%91%BD%E4%BB%A4%E5%B8%AE%E5%8A%A9%E4%BF%A1%E6%81%AF"><span class="toc-text">0x53 查看命令帮助信息</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

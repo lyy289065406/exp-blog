@@ -1,0 +1,600 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Claude Code 安装配置笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Claude Code 安装配置笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/claude-code-setup/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>Claude Code 安装配置笔记</h1>
+    <p class="meta">EXP · 2026-06-02</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>在《<a href="../ai/ai-env/">从零开始搭建 AI 环境</a>》中，我们介绍过 Agent 的生态位：</p>
+<table>
+<thead>
+<tr>
+<th align="center">大模型</th>
+<th align="center">供应商</th>
+<th align="center">Agent</th>
+<th align="left">擅长处理场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">Claude</td>
+<td align="center">Anthropic</td>
+<td align="center">Claude Code</td>
+<td align="left">编码</td>
+</tr>
+<tr>
+<td align="center">Gemini</td>
+<td align="center">Google</td>
+<td align="center">Gemini CLI</td>
+<td align="left">视觉效果（图像等）</td>
+</tr>
+<tr>
+<td align="center">GPT</td>
+<td align="center">OpenAI</td>
+<td align="center">Codex</td>
+<td align="left">通用</td>
+</tr>
+<tr>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="center">…</td>
+<td align="left">…</td>
+</tr>
+</tbody></table>
+<p>其中 <strong>Claude Code</strong> 是 Anthropic 官方推出的编码专用 Agent。它围绕 Claude 模型深度优化，在代码理解、项目修改和上下文管理上，体验确实比很多通用 Agent 更稳。</p>
+<blockquote>
+<p>下文简称 Claude Code 为 CC</p>
+</blockquote>
+<p>但是 Anthropic 对国内用户并不友好。国内 IP / 用户访问 Anthropic 产品时，注册、登录、认证都很容易受限。</p>
+<p>所以如果要在国内环境使用 CC，少不了一番折腾。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/00.jpg"></p>
+<h2 id="0x10-安装-Claude-CLI"><a href="#0x10-安装-Claude-CLI" class="headerlink" title="0x10 安装 Claude CLI"></a>0x10 安装 Claude CLI</h2><p>CC 的官方服务链路在国内基本不可用，因为 Anthropic 会对访问来源做限制，挂代理也未必稳定。</p>
+<p>不过 CLI 本体仍然可以通过 npm 安装：</p>
+<pre class="line-numbers language-sh"><code class="language-sh">npm install -g @anthropic-ai/claude-code<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>安装完成后，在终端执行 <code>claude</code>，即可启动 CC CLI：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/01.jpg"></p>
+<h3 id="0x11-绕过登录认证界面"><a href="#0x11-绕过登录认证界面" class="headerlink" title="0x11 绕过登录认证界面"></a>0x11 绕过登录认证界面</h3><p>默认情况下，CC 启动时会走 Anthropic 官方链路做 OAuth 登录认证。但因为国内访问受限，通常会直接报错：</p>
+<pre class="line-numbers language-text"><code class="language-text">Unable to connect to Anthropic services
+Failed to connect to api.anthropic.com: ERR_BAD_REQUEST<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>处理方式也很简单：让 CC 跳过官方登录引导。</p>
+<p>CC 启动时会检查配置文件 <code>~/claude.json</code>。如果配置里声明了 <code>"hasCompletedOnboarding": true</code>，它会认为初始化引导已经完成，于是直接进入工作界面，不再弹出 OAuth 页面：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/02.jpg"></p>
+<p>此时选择 <code>Yes, I trust this folder</code>，即可进入命令行界面：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/03.jpg"></p>
+<p>不过这时还不能直接正常调用模型。右下角会出现 <code>Not logged in · Run /login</code> 提示，意思是它希望你执行 <code>/login</code>，重新走官方登录认证。</p>
+<p>不用理会，我们下面直接把 CC 接入自己的 new-api 网关。</p>
+<h3 id="0x12-对接-new-api"><a href="#0x12-对接-new-api" class="headerlink" title="0x12 对接 new-api"></a>0x12 对接 new-api</h3><p>前面在《<a href="../ai/new-api-link-copilot/">new-api 对接 Copilot 笔记</a>》中，我们已经通过 Copilot 打通了 Claude 模型调用链路，因此这里可以直接复用。</p>
+<p>修改 CC 的配置文件 <code>~/.claude/settings.json</code>：</p>
+<pre class="line-numbers language-json"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"env"</span><span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token property">"ANTHROPIC_AUTH_TOKEN"</span><span class="token operator">:</span> <span class="token string">"sk-new-api-key-xxx"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_BASE_URL"</span><span class="token operator">:</span> <span class="token string">"http://localhost:3000"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_HAIKU_MODEL"</span><span class="token operator">:</span> <span class="token string">"claude-haiku-4.5"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME"</span><span class="token operator">:</span> <span class="token string">"Claude Haiku 4.5（Copilot）"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_OPUS_MODEL"</span><span class="token operator">:</span> <span class="token string">"claude-sonnet-4.6"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_OPUS_MODEL_NAME"</span><span class="token operator">:</span> <span class="token string">"Claude Sonnet 4.6（Copilot）"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_SONNET_MODEL"</span><span class="token operator">:</span> <span class="token string">"claude-sonnet-4.5"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_DEFAULT_SONNET_MODEL_NAME"</span><span class="token operator">:</span> <span class="token string">"Claude Sonnet 4.5（Copilot）"</span><span class="token punctuation">,</span>
+    <span class="token property">"ANTHROPIC_MODEL"</span><span class="token operator">:</span> <span class="token string">"claude-haiku-4.5"</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token property">"autoUpdatesChannel"</span><span class="token operator">:</span> <span class="token string">"latest"</span><span class="token punctuation">,</span>
+  <span class="token property">"includeCoAuthoredBy"</span><span class="token operator">:</span> <span class="token boolean">false</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>注意：</p>
+<ul>
+<li><code>ANTHROPIC_BASE_URL</code> 与 OpenCode 的 <code>baseURL</code> 不同，末尾不需要带 <code>/v1</code></li>
+<li>Haiku、Sonnet、Opus 是 Claude 的三档模型名称，但 CC 不会自动按强弱切换，具体使用哪个取决于当前配置和命令行为</li>
+<li>由于 Copilot 没有提供 Opus 模型，这里用 Sonnet 4.6 代替 Opus 档位</li>
+</ul>
+<blockquote>
+<p>CC 面向 Claude 模型设计，原生使用的是 Anthropic 协议，若想使用 Claude 以外的大模型，需要模型本身支持 Anthropic 协议</p>
+</blockquote>
+<p>配置完成后，在终端再次运行 <code>claude</code>。此时不再需要官方登录页，而是直接进入对话界面。</p>
+<p>可以和大模型交互测试一下：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/04.jpg"></p>
+<h3 id="0x13-cc-switch-一键配置"><a href="#0x13-cc-switch-一键配置" class="headerlink" title="0x13 cc-switch 一键配置"></a>0x13 cc-switch 一键配置</h3><p>如果觉得手写配置文件麻烦，可以用 cc-switch 直接生成。</p>
+<p>先在 cc-switch 顶部选中 Claude Code，然后点击右上角的 <code>+</code> 添加模型供应商：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/05.jpg"></p>
+<p>参考下图配置即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/06.jpg"></p>
+<p>保存后，cc-switch 会自动把配置同步到 <code>~/.claude/settings.json</code>。</p>
+<p>重启 CC 即可生效。</p>
+<h2 id="0x20-安装-Claude-Desktop-Cowork"><a href="#0x20-安装-Claude-Desktop-Cowork" class="headerlink" title="0x20 安装 Claude Desktop / Cowork"></a>0x20 安装 Claude Desktop / Cowork</h2><p>前面安装的是 CC 的命令行版本。除此之外，Anthropic 还提供了 Desktop 桌面版，也就是带 GUI 的 Claude Code。</p>
+<p>Desktop 里用于任务协作的模式叫 Cowork，安装包只能从 <a target="_blank" rel="noopener" href="https://claude.com/product/claude-code">官网</a> 下载。</p>
+<blockquote>
+<p>由于 Anthropic 会检测代理环境，下载前最好把代理切换到系统全局模式，否则国内无法下载</p>
+</blockquote>
+<p>下载得到的 <code>Claude Setup.exe</code> 只是一个在线安装器。首次运行时，它可能会要求开启 Windows 开发者模式。</p>
+<p>开关入口在 设置 <code>-&gt;</code> 系统 <code>-&gt;</code> 开发人员模式：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/07.jpg"></p>
+<p>开启后重新运行 <code>Claude Setup.exe</code>，安装器会继续自动下载并安装 Desktop：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/08.jpg"></p>
+<p>看到下面这个登录界面，就说明 Desktop 已经安装成功。不过我们没有 Anthropic 官方订阅，因此这里暂时无法直接登录使用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/09.jpg"></p>
+<blockquote>
+<p>安装完成后，可以把 Windows 开发人员模式重新<strong>关闭</strong></p>
+</blockquote>
+<h3 id="0x22-cc-switch-一键接入-new-api"><a href="#0x22-cc-switch-一键接入-new-api" class="headerlink" title="0x22 cc-switch 一键接入 new-api"></a>0x22 cc-switch 一键接入 new-api</h3><p>Claude Desktop 的配置比较繁琐，这里直接使用 cc-switch，把前面 Claude CLI 已经配置好的 new-api 供应商同步到 Desktop。</p>
+<p>先在 cc-switch 左上角进入设置，把 Claude Desktop 的配置面板显示出来：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/10.jpg"></p>
+<p>回到 cc-switch 主界面，顶部切换到 Claude Desktop，然后点击 <strong>将 Claude Code 中已有的供应商导入</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/11.jpg"></p>
+<p>可以看到前面为 Claude CLI 配置的供应商已经被复制过来。点击 <strong>启用</strong>，cc-switch 会把这份配置写入 Desktop：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/13.jpg"></p>
+<p>不过这里会看到一个 <code>需要路由</code> 的提示：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/14.jpg"></p>
+<blockquote>
+<p>先按提示要求把路由打开，后面 FAQ 再解释为什么 Desktop 必须开启路由。</p>
+</blockquote>
+<p>在 cc-switch 左上角进入设置，依次打开：路由总开关 <code>-&gt;</code> Claude 路由开关。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/15.jpg"></p>
+<p>保存后<strong>重启 Claude Desktop</strong>，即可通过 cc-switch 接入 new-api。</p>
+<p>Desktop 左上角可以在两种模式之间切换，按需使用即可：</p>
+<ul>
+<li>Cowork 模式：类似 OpenCode 的协作工作空间，用于管理文件、项目、任务等</li>
+<li>Code 模式：更接近传统代码编辑器，专注于代码编辑、调试和执行</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/16.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/17.jpg"></p>
+<h2 id="0xF0-FAQ"><a href="#0xF0-FAQ" class="headerlink" title="0xF0 FAQ"></a>0xF0 FAQ</h2><h3 id="0xF1-为什么非要绕过登录"><a href="#0xF1-为什么非要绕过登录" class="headerlink" title="0xF1 为什么非要绕过登录"></a>0xF1 为什么非要绕过登录</h3><p>因为 Anthropic 对国内访问限制很严格，注册、登录、OAuth 认证经常不可用。这不是配置写错，而是官方链路本身不可达。</p>
+<p>既然模型调用已经通过 new-api 转发到可用渠道，那么官方登录流程对当前使用方式就没有意义。跳过登录引导，直接接自己的网关，是最务实的做法。</p>
+<h3 id="0xF2-hasCompletedOnboarding-有风险吗"><a href="#0xF2-hasCompletedOnboarding-有风险吗" class="headerlink" title="0xF2 hasCompletedOnboarding 有风险吗"></a>0xF2 hasCompletedOnboarding 有风险吗</h3><p><code>hasCompletedOnboarding</code> 的作用只是告诉 CC：「初始化引导已经完成，可以直接进入工作状态」。</p>
+<p>它本身不提供模型能力，也不会让你凭空获得 Anthropic 官方服务权限。真正决定能不能调用模型的，是后面 <code>settings.json</code> 里配置的 <code>ANTHROPIC_AUTH_TOKEN</code> 和 <code>ANTHROPIC_BASE_URL</code>。</p>
+<p>而且官方自身在某些企业部署场景也支持这种方式，所以它几乎没有风险。</p>
+<h3 id="0xF3-CC-OpenCode-调用-Claude-模型有什么区别"><a href="#0xF3-CC-OpenCode-调用-Claude-模型有什么区别" class="headerlink" title="0xF3 CC / OpenCode 调用 Claude 模型有什么区别"></a>0xF3 CC / OpenCode 调用 Claude 模型有什么区别</h3><p>如果两者最终都通过 new-api 转发到同一个 Claude 上游模型，那么底层模型能力是一样的。</p>
+<p>区别在于：</p>
+<ul>
+<li><strong>Claude Code</strong> 是 Anthropic 为自家模型深度调优的编码 Agent，工具链、上下文管理和编码提示词都围绕 Claude 优化，编码体验更贴近 Claude 的最佳形态</li>
+<li><strong>OpenCode</strong> 是通用 Agent，优势是多模型适配和生态扩展，但对单个模型的优化不如官方 Agent 极致</li>
+</ul>
+<p>简而言之：同样的 Claude 模型，CC 作为「官方出品」往往能发挥出更高的编码质量；OpenCode 则更适合作为多模型统一入口。</p>
+<h3 id="0xF4-为什么-Claude-Desktop-需要开启路由"><a href="#0xF4-为什么-Claude-Desktop-需要开启路由" class="headerlink" title="0xF4 为什么 Claude Desktop 需要开启路由"></a>0xF4 为什么 Claude Desktop 需要开启路由</h3><p>开启路由后，Claude Desktop 的请求链路会变成这样：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/12.jpg"></p>
+<p>那么问题来了：为什么 Claude CLI 可以直接写 <code>ANTHROPIC_BASE_URL</code>，而 Desktop 却需要额外开启路由？</p>
+<p>在 Desktop 左下角依次点击 Gateway <code>-&gt;</code> Inference configuration <code>-&gt;</code> CC Switch，可以看到 cc-switch 写入的第三方配置。</p>
+<p>Desktop 不像 CLI 那样直接读取 <code>ANTHROPIC_BASE_URL</code>，而是要求配置一个 Gateway 网关。cc-switch 的本地路由在这里正是充当这个 Gateway 的角色。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/claude-code-setup/18.jpg"></p>
+<p>另一个问题是模型 ID。</p>
+<p>Desktop 侧展示的是一套本地路由模型名，而不一定是上游供应商真实支持的模型名。</p>
+<p>例如 Copilot / new-api 里真实模型名是 <code>claude-haiku-4.5</code>，但 Desktop 侧可能会使用 <code>claude-haiku-4-5</code>。</p>
+<p>如果直接把 Desktop 里的 <code>4-5</code> 改成 <code>4.5</code>，反而会被 Gateway 拒绝：</p>
+<pre class="line-numbers language-text"><code class="language-text">message: Gateway rejected model "claude-haiku-4.5" (HTTP 400)
+httpStatus: 400
+requestUrl: http://127.0.0.1:15721/claude-desktop/v1/messages
+probedModel: claude-haiku-4.5
+responseBody: {"error":{"message":"无效的请求: Claude Desktop 模型路由未配置: claude-haiku-4.5 (Claude Desktop model route is not configured: claude-haiku-4.5)","type":"proxy_error"}}
+endpoint: http://127.0.0.1:15721/
+checkedAt: 2026-06-07T04:06:14.455Z<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>因此，cc-switch 路由在这里至少承担了两件事：</p>
+<ul>
+<li>作为 Desktop 所需的本地 Gateway，接住 Desktop 发出的请求</li>
+<li>把 Desktop 使用的本地模型 ID，转换成 new-api / Copilot 实际支持的上游模型 ID</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/claude-code-setup/">https://exp-blog.com/ai/claude-code-setup/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/claude-code-setup/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fclaude-code-setup%2F&amp;body=Claude%20Code%20%E5%AE%89%E8%A3%85%E9%85%8D%E7%BD%AE%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fclaude-code-setup%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fclaude-code-setup%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%AE%89%E8%A3%85-Claude-CLI"><span class="toc-text">0x10 安装 Claude CLI</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x11-%E7%BB%95%E8%BF%87%E7%99%BB%E5%BD%95%E8%AE%A4%E8%AF%81%E7%95%8C%E9%9D%A2"><span class="toc-text">0x11 绕过登录认证界面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x12-%E5%AF%B9%E6%8E%A5-new-api"><span class="toc-text">0x12 对接 new-api</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x13-cc-switch-%E4%B8%80%E9%94%AE%E9%85%8D%E7%BD%AE"><span class="toc-text">0x13 cc-switch 一键配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AE%89%E8%A3%85-Claude-Desktop-Cowork"><span class="toc-text">0x20 安装 Claude Desktop &#x2F; Cowork</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-cc-switch-%E4%B8%80%E9%94%AE%E6%8E%A5%E5%85%A5-new-api"><span class="toc-text">0x22 cc-switch 一键接入 new-api</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-FAQ"><span class="toc-text">0xF0 FAQ</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF1-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9D%9E%E8%A6%81%E7%BB%95%E8%BF%87%E7%99%BB%E5%BD%95"><span class="toc-text">0xF1 为什么非要绕过登录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF2-hasCompletedOnboarding-%E6%9C%89%E9%A3%8E%E9%99%A9%E5%90%97"><span class="toc-text">0xF2 hasCompletedOnboarding 有风险吗</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF3-CC-OpenCode-%E8%B0%83%E7%94%A8-Claude-%E6%A8%A1%E5%9E%8B%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB"><span class="toc-text">0xF3 CC &#x2F; OpenCode 调用 Claude 模型有什么区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0xF4-%E4%B8%BA%E4%BB%80%E4%B9%88-Claude-Desktop-%E9%9C%80%E8%A6%81%E5%BC%80%E5%90%AF%E8%B7%AF%E7%94%B1"><span class="toc-text">0xF4 为什么 Claude Desktop 需要开启路由</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

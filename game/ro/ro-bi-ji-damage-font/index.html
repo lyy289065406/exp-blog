@@ -1,0 +1,654 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」攻击伤害字型修改 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」攻击伤害字型修改</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-damage-font/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」攻击伤害字型修改</h1>
+    <p class="meta">EXP · 2023-12-26</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>当你看到别人在游戏里输出的时候、跳出来伤害数字像这样的，你会不会很好奇是怎么做到的 ？</p>
+<img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/demo-01.gif" width="300px">
+
+<img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/demo-02.gif" width="300px">
+
+<img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/demo-04.gif" width="300px">
+
+<img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/demo-03.gif" width="300px">
+
+<p>本文就说说怎么去创建自己的「攻击伤害字型」。</p>
+<h2 id="0x10-图档位置"><a href="#0x10-图档位置" class="headerlink" title="0x10 图档位置"></a>0x10 图档位置</h2><p>伤害字型的图档是存储 <code>data.grf</code> 里面的：</p>
+<ul>
+<li>图档名称<ul>
+<li>韩文： <code>숫자.spr</code></li>
+<li>中文： <code>箭磊.spr</code></li>
+</ul>
+</li>
+<li>图档路径：<ul>
+<li>韩文： <code>data/sprite/이팩트/숫자.spr</code></li>
+<li>中文： <code>data/sprite/捞蒲飘/箭磊.spr</code></li>
+</ul>
+</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/00.jpg"></p>
+<p>找到官方默认的 <code>箭磊.spr</code> 后，将其解包出来，我们需要查看其内容是什么。</p>
+<blockquote>
+<p><code>箭磊.act</code> 是直接相关的动作文件，不需要修改，但是你可以一并解包以验证你的修改是否有问题</p>
+</blockquote>
+<h2 id="0x20-字型图片要求"><a href="#0x20-字型图片要求" class="headerlink" title="0x20 字型图片要求"></a>0x20 字型图片要求</h2><p>为了打开 <code>箭磊.spr</code> 文件，我们需要用到一款工具 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/RoSprToolKit.7z">RoSprToolKit</a>。</p>
+<p>启动工具后，点击第一个按钮 <code>SPR -&gt; 图像</code>，然后打开 <code>箭磊.spr</code> 文件，可以看到里面实际上是存储了 12 个数字图片：</p>
+<table>
+<thead>
+<tr>
+<th align="center">数字</th>
+<th align="center">图片名称</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><code>0</code></td>
+<td align="center"><code>箭磊000.bmp</code></td>
+<td align="left">数字 0 图档</td>
+</tr>
+<tr>
+<td align="center"><code>1</code></td>
+<td align="center"><code>箭磊001.bmp</code></td>
+<td align="left">数字 1 图档</td>
+</tr>
+<tr>
+<td align="center"><code>2</code></td>
+<td align="center"><code>箭磊002.bmp</code></td>
+<td align="left">数字 2 图档</td>
+</tr>
+<tr>
+<td align="center"><code>3</code></td>
+<td align="center"><code>箭磊003.bmp</code></td>
+<td align="left">数字 3 图档</td>
+</tr>
+<tr>
+<td align="center"><code>4</code></td>
+<td align="center"><code>箭磊004.bmp</code></td>
+<td align="left">数字 4 图档</td>
+</tr>
+<tr>
+<td align="center"><code>5</code></td>
+<td align="center"><code>箭磊005.bmp</code></td>
+<td align="left">数字 5 图档</td>
+</tr>
+<tr>
+<td align="center"><code>6</code></td>
+<td align="center"><code>箭磊006.bmp</code></td>
+<td align="left">数字 6 图档</td>
+</tr>
+<tr>
+<td align="center"><code>7</code></td>
+<td align="center"><code>箭磊007.bmp</code></td>
+<td align="left">数字 7 图档</td>
+</tr>
+<tr>
+<td align="center"><code>8</code></td>
+<td align="center"><code>箭磊008.bmp</code></td>
+<td align="left">数字 8 图档</td>
+</tr>
+<tr>
+<td align="center"><code>9</code></td>
+<td align="center"><code>箭磊009.bmp</code></td>
+<td align="left">数字 9 图档</td>
+</tr>
+<tr>
+<td align="center"><code>K</code></td>
+<td align="center"><code>箭磊010.bmp</code></td>
+<td align="left">数字 K 图档，当伤害数值超过「百万」时显示 K</td>
+</tr>
+<tr>
+<td align="center"><code>M</code></td>
+<td align="center"><code>箭磊011.bmp</code></td>
+<td align="left">数字 M 图档，当伤害数值超过「亿万」时显示 M</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/12.jpg"></p>
+<p>然后用画图打开任意一张图片，可以发现：</p>
+<ul>
+<li>图片尺寸在 <code>8x11</code> 到 <code>10x13</code> 之间</li>
+<li>用拾色器选取浅绿色的背景色，查看其 RGB 编码为 <code>#C0F0BC</code>，这在游戏中就是透明色</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/13.jpg"></p>
+<ul>
+<li>图片格式为 256 色位图 BMP</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/14.jpg"></p>
+<p>综上可以总结以下字型图片的修改要求：</p>
+<table>
+<thead>
+<tr>
+<th align="center">要求</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">图片名称</td>
+<td align="left">严格按照 <code>箭磊xxx.bmp</code> 名称格式，且 xxx 顺序严格按照从 000 开始的数字顺序</td>
+</tr>
+<tr>
+<td align="center">图片尺寸</td>
+<td align="left">没有要求，任意大小均可，但是保持差不多大小会更整齐</td>
+</tr>
+<tr>
+<td align="center">图片底色</td>
+<td align="left">浅绿色为透明色，推荐 <code>#C0F0BC</code>；但相近颜色也可以，例如 <code>#C0DCC0</code></td>
+</tr>
+<tr>
+<td align="center">图片格式</td>
+<td align="left">严格为 256 色位图 BMP</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>需要注意的是，后续并不需要基于 <code>箭磊.spr</code> 的图片进行修改，我们把每一帧图片解包出来纯粹只是为了看字型图片要求而已。</p>
+</blockquote>
+<h2 id="0x30-制作自定义字型"><a href="#0x30-制作自定义字型" class="headerlink" title="0x30 制作自定义字型"></a>0x30 制作自定义字型</h2><h3 id="0x31-字型图档来源"><a href="#0x31-字型图档来源" class="headerlink" title="0x31 字型图档来源"></a>0x31 字型图档来源</h3><p>网上很多一套的数字字型其实都可以改造成 RO 的伤害字型，例如巴哈姆特就有 <a target="_blank" rel="noopener" href="https://forum.gamer.com.tw/Co.php?bsn=7650&amp;sn=6272091&amp;subbsn=0&amp;bPage=0">枫之谷全套的伤害字型</a>，我们用其中的 <code>NO.46 龍與虎傷害字型</code> 作为本文的例子：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/01.jpg"></p>
+<p>不过这种现成的数字字型，一般都没有 <code>K</code> 和 <code>M</code> 的图片，但是没关系，可以只用 <code>0 ~ 9</code> 十张图片，当游戏需要用到 <code>K</code> 或 <code>M</code> 时，会自动用 <code>0</code> 的图片代替：</p>
+<table>
+<thead>
+<tr>
+<th align="left">使用字型</th>
+<th align="center">伤害等级</th>
+<th align="center">范围</th>
+<th align="center">游戏显示</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>0 ~ 9</code></td>
+<td align="center">一般伤害</td>
+<td align="center"><code>1 ~ 99W</code></td>
+<td align="center"><code>1 ~ 999999</code></td>
+</tr>
+<tr>
+<td align="left"><code>0 ~ 9</code> + <code>K</code></td>
+<td align="center">百万伤害</td>
+<td align="center"><code>100W ~ 999W</code></td>
+<td align="center"><code>1000K ~ 9999K</code></td>
+</tr>
+<tr>
+<td align="left"><code>0 ~ 9</code> + <code>K</code></td>
+<td align="center">千万伤害</td>
+<td align="center"><code>1000W ~ 9999W</code></td>
+<td align="center"><code>10000K ~ 99999K</code></td>
+</tr>
+<tr>
+<td align="left"><code>0 ~ 9</code> + <code>M</code></td>
+<td align="center">亿万伤害</td>
+<td align="center"><code>1E ~ 99.9E</code></td>
+<td align="center"><code>10M ~ 999M</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>尽量不要选金色、黄色的字型，因为游戏在做连续伤害统计时，强制是弹出的伤害数字时金色，单次伤害和连续伤害颜色一样，效果就不好看。另外就是避免选渐变的颜色，会失真。</p>
+</blockquote>
+<h3 id="0x32-下载字型"><a href="#0x32-下载字型" class="headerlink" title="0x32 下载字型"></a>0x32 下载字型</h3><p>把十个数字图片下载到本地，并依次重命名为 <code>箭磊xxx.bmp</code>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/02.jpg"></p>
+<blockquote>
+<p>这里顺便一提的是，图片内容不一定要和图片名一致，例如你可以只下载图片 <code>9</code>，复制十份，使得所有图片内容都为 <code>9</code>，这样伤害永远都只会显示 <code>99999...</code></p>
+</blockquote>
+<h3 id="0x33-调整字型图片格式"><a href="#0x33-调整字型图片格式" class="headerlink" title="0x33 调整字型图片格式"></a>0x33 调整字型图片格式</h3><ol>
+<li>使用画图工具打开图片</li>
+<li>设置当前颜色为 <code>#C0DCC0</code></li>
+<li>使用油漆桶工具把字体背景部分填充为 <code>#C0DCC0</code> 浅绿色</li>
+<li>把图片另存为 256 色位图的 BMP 格式图片，但文件名不变</li>
+<li>重复以上步骤处理所有数字图片</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/03.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/04.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/05.jpg"></p>
+<h3 id="0x34-生成-spr-字型文件"><a href="#0x34-生成-spr-字型文件" class="headerlink" title="0x34 生成 spr 字型文件"></a>0x34 生成 spr 字型文件</h3><p>再次运行 <a target="_blank" rel="noopener" href="https://docs.ragnarok.buzz/01-developer/02-tools/RoSprToolKit.7z">RoSprToolKit</a>：</p>
+<ol>
+<li>点击第二个按钮 <code>图像 -&gt; SPR</code></li>
+<li>点击「添加」按钮，按顺序把前面编辑好的字型图片添加进来</li>
+<li>点击「制作」按钮，保存为 <code>箭磊.spr</code> 文件</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/06.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/07.jpg"></p>
+<h3 id="0x35-查看-act-是否正常显示"><a href="#0x35-查看-act-是否正常显示" class="headerlink" title="0x35 查看 act 是否正常显示"></a>0x35 查看 act 是否正常显示</h3><p>还记得前面把 <code>箭磊.act</code> 也解包出来吧？这个文件其实不用修改，它永远都是指向同目录下的 <code>箭磊.spr</code> 文件。</p>
+<p>我们可以通过 <a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/3304-act-editor/">Act Edtior</a> 打开 <code>箭磊.act</code> 文件，以检查我们修改 <code>箭磊.spr</code> 的情况：</p>
+<ol>
+<li>检查数字顺序是否正确</li>
+<li>检查图片背景色是否透明</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/08.jpg"></p>
+<h3 id="0x36-创建新伤害字型-GRF"><a href="#0x36-创建新伤害字型-GRF" class="headerlink" title="0x36 创建新伤害字型 GRF"></a>0x36 创建新伤害字型 GRF</h3><p><a target="_blank" rel="noopener" href="https://rathena.org/board/files/file/3304-act-editor/">Act Edtior</a> 确认无误之后，就可以把 <code>箭磊.act</code> 和 <code>箭磊.spr</code> 重新打包为 GRF ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/09.jpg"></p>
+<p>这里创建了一个新的伤害字型 GRF 包: <code>data_damage_maplestory_dargon.grf</code> （注意路径需要和原字型图档的路径一致）</p>
+<h2 id="0x40-最终效果"><a href="#0x40-最终效果" class="headerlink" title="0x40 最终效果"></a>0x40 最终效果</h2><p>把伤害字型 GRF 其复制到 RO 客户端根目录，同时修改 data.ini 的加载顺序，确保它在 data.grf 之前加载：</p>
+<pre class="line-numbers language-text"><code class="language-text">[Data]
+1=data_damage_maplestory_dargon.grf
+2=data.grf<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p>进入游戏后可以查看效果：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/10.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-damage-font/11.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-damage-font/">https://exp-blog.com/game/ro/ro-bi-ji-damage-font/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-damage-font/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-damage-font%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E6%94%BB%E5%87%BB%E4%BC%A4%E5%AE%B3%E5%AD%97%E5%9E%8B%E4%BF%AE%E6%94%B9%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-damage-font%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-damage-font%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%9B%BE%E6%A1%A3%E4%BD%8D%E7%BD%AE"><span class="toc-text">0x10 图档位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AD%97%E5%9E%8B%E5%9B%BE%E7%89%87%E8%A6%81%E6%B1%82"><span class="toc-text">0x20 字型图片要求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%88%B6%E4%BD%9C%E8%87%AA%E5%AE%9A%E4%B9%89%E5%AD%97%E5%9E%8B"><span class="toc-text">0x30 制作自定义字型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E5%AD%97%E5%9E%8B%E5%9B%BE%E6%A1%A3%E6%9D%A5%E6%BA%90"><span class="toc-text">0x31 字型图档来源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E4%B8%8B%E8%BD%BD%E5%AD%97%E5%9E%8B"><span class="toc-text">0x32 下载字型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x33-%E8%B0%83%E6%95%B4%E5%AD%97%E5%9E%8B%E5%9B%BE%E7%89%87%E6%A0%BC%E5%BC%8F"><span class="toc-text">0x33 调整字型图片格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x34-%E7%94%9F%E6%88%90-spr-%E5%AD%97%E5%9E%8B%E6%96%87%E4%BB%B6"><span class="toc-text">0x34 生成 spr 字型文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x35-%E6%9F%A5%E7%9C%8B-act-%E6%98%AF%E5%90%A6%E6%AD%A3%E5%B8%B8%E6%98%BE%E7%A4%BA"><span class="toc-text">0x35 查看 act 是否正常显示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x36-%E5%88%9B%E5%BB%BA%E6%96%B0%E4%BC%A4%E5%AE%B3%E5%AD%97%E5%9E%8B-GRF"><span class="toc-text">0x36 创建新伤害字型 GRF</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%9C%80%E7%BB%88%E6%95%88%E6%9E%9C"><span class="toc-text">0x40 最终效果</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

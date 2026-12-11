@@ -1,0 +1,657 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>监督机器学习分类算法指南 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">监督机器学习分类算法指南</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+      
+    </div>
+    <h1>监督机器学习分类算法指南</h1>
+    <p class="meta">EXP · 2022-09-11</p>
+    
+      <div class="prose" id="article-body"><h2 id="转载来源"><a href="#转载来源" class="headerlink" title="转载来源"></a>转载来源</h2><ul>
+<li>译文： <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/82114104">一文读懂机器学习分类算法</a></li>
+<li>原文： <a target="_blank" rel="noopener" href="https://builtin.com/data-science/supervised-machine-learning-classification">An in-depth guide to supervised machine learning classification</a></li>
+<li>下载： <a href="./An%20in-depth%20guide%20to%20supervised%20machine%20learning%20classification.pdf">Download</a></li>
+</ul>
+<h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>说起分类算法，相信学过机器学习的同学都能侃上一二。</p>
+<p>可是，你能够如数家珍地说出所有常用的分类算法，以及他们的特征、优缺点吗？比如说，你可以快速地回答下面的问题么:</p>
+<ul>
+<li>KNN 算法的优缺点是什么？</li>
+<li>Naive Bayes 算法的基本假设是什么？</li>
+<li>entropy loss 是如何定义的？</li>
+<li>分类算法调参常用的图像又有哪些？</li>
+</ul>
+<p>答不上来？别怕！一起来通过这篇文章回顾一下机器学习分类算法吧（本文适合已有机器学习分类算法基础的同学）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/01.webp"></p>
+<p>机器学习是一种能从数据中学习的计算机编程科学以及艺术，就像下面这句话说得一样。</p>
+<blockquote>
+<p>机器学习是使计算机无需显式编程就能学习的研究领域 —— 阿瑟・塞缪尔，1959年</p>
+</blockquote>
+<p>不过还有一个更好的定义：</p>
+<blockquote>
+<p>如果一个程序在使用既有的经验（E）执行某类任务（T）的过程中被认为是 “具备学习能力的”，那么它一定需要展现出：利用现有的经验（E），不断改善其完成既定任务（T）的性能（P）的特性 —— Tom Mitchell, 1997</p>
+</blockquote>
+<p>例如，你的垃圾邮件过滤器是一个机器学习程序，通过学习用户标记好的垃圾邮件和常规非垃圾邮件示例，它可以学会标记垃圾邮件。系统用于学习的示例称为训练集。</p>
+<p>在此案例中，任务（T）是标记新邮件是否为垃圾邮件，经验（E）是训练数据，性能度量（P） 需要定义。</p>
+<p>你可以定义正确分类的电子邮件的比例为 P。这种特殊的性能度量称为准确度，这是一种有监督的学习方法，常被用于分类任务。</p>
+<h2 id="0x10-监督学习"><a href="#0x10-监督学习" class="headerlink" title="0x10 监督学习"></a>0x10 监督学习</h2><p>在监督学习中，算法从有标记数据中学习。在理解数据之后，该算法通过将模式与未标记的新数据关联来确定应该给新数据赋哪种标签。</p>
+<p>监督学习可以分为两类：<strong>分类</strong>和<strong>回归</strong>。</p>
+<p>分类问题预测数据所属的类别。</p>
+<blockquote>
+<p>例如垃圾邮件检测、客户流失预测、情感分析、犬种检测等。</p>
+</blockquote>
+<p>回归问题根据先前观察到的数据预测数值。</p>
+<blockquote>
+<p>例如房价预测、股价预测、身高-体重预测等。</p>
+</blockquote>
+<h2 id="0x20-分类问题"><a href="#0x20-分类问题" class="headerlink" title="0x20 分类问题"></a>0x20 分类问题</h2><p>分类是一种基于一个或多个自变量确定因变量所属类别的技术。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/02.jpg"><br>▲ 分类用于预测离散响应</p>
+<hr>
+<h3 id="0x21-逻辑回归"><a href="#0x21-逻辑回归" class="headerlink" title="0x21 逻辑回归"></a>0x21 逻辑回归</h3><p>逻辑回归类似于线性回归，适用于因变量不是一个数值字的情况 （例如，一个 “是/否” 的响应）。</p>
+<p>它虽然被称为回归，但却是基于根据回归的分类，将因变量分为两类。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/03.jpg"></p>
+<p>如上所述，逻辑回归用于预测二分类的输出。</p>
+<p>例如，如果信用卡公司构建一个模型来决定是否通过向客户的发行信用卡申请，它将预测客户的信用卡是否会 “违约”。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/04.jpg"></p>
+<p>首先对变量之间的关系进行线性回归以构建模型，分类的阈值假设为 0.5。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/05.jpg"></p>
+<p>然后将 Logistic 函数应用于回归分析，得到两类的概率。</p>
+<p>该函数给出了事件发生和不发生概率的对数。</p>
+<p>最后，根据这两类中较高的概率对变量进行分类。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/06.jpg"></p>
+<hr>
+<h3 id="0x22-K-近邻算法（K-NN）"><a href="#0x22-K-近邻算法（K-NN）" class="headerlink" title="0x22 K-近邻算法（K-NN）"></a>0x22 K-近邻算法（K-NN）</h3><p>K-NN 算法是一种最简单的分类算法，通过识别被分成若干类的数据点，以预测新样本点的分类。</p>
+<p>它是一种非参数的算法，是 “懒惰学习” 的著名代表，它根据相似性（如，距离函数）对新数据进行分类。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/07.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/08.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/09.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/10.jpg"></p>
+<p>K-NN 能很好地处理少量输入变量（p）的情况，但当输入量非常大时就会出现问题。</p>
+<hr>
+<h3 id="0x23-支持向量机（SVM）"><a href="#0x23-支持向量机（SVM）" class="headerlink" title="0x23 支持向量机（SVM）"></a>0x23 支持向量机（SVM）</h3><p>支持向量机既可用于回归也可用于分类。它基于定义决策边界的决策平面。</p>
+<p>决策平面（超平面）可将一组属于不同类的对象分离开。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/11.jpg"></p>
+<p>在支持向量的帮助下，SVM 通过寻找超平面进行分类，并使两个类之间的边界距离最大化。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/12.jpg"></p>
+<p>SVM 中超平面的学习是通过将问题转化为使用一些某种线性代数转换问题来完成的。</p>
+<blockquote>
+<p>上图的例子是一个线性核，它在每个变量之间具有线性可分性。</p>
+</blockquote>
+<p>对于高维数据，使用可使用其他核函数，但高维数据不容易进行分类。具体方法将在下一节中阐述。</p>
+<hr>
+<h3 id="0x24-核支持向量机"><a href="#0x24-核支持向量机" class="headerlink" title="0x24 核支持向量机"></a>0x24 核支持向量机</h3><p>核支持向量机将核函数引入到 SVM 算法中，并将其转换为所需的形式，将数据映射到可分的高维空间。</p>
+<p>核函数的类型包括：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/13.jpg"></p>
+<ul>
+<li>前文讨论的就是<strong>线性 SVM</strong>。</li>
+<li><strong>多项式核</strong>中需要指定多项式的次数。它允许在输入空间中使用曲线进行分割。</li>
+<li><strong>径向基核</strong>（radial basis function, RBF）可用于非线性可分变量。使用平方欧几里德距离，参数的典型值会导致过度拟合。sklearn 中默认使用 RBF。</li>
+<li>类似于与逻辑回归类似，<strong>sigmoid 核</strong>用于二分类问题。</li>
+</ul>
+<hr>
+<h3 id="0x25-径向基核（RBF：Radial-Basis-Function）"><a href="#0x25-径向基核（RBF：Radial-Basis-Function）" class="headerlink" title="0x25 径向基核（RBF：Radial Basis Function）"></a>0x25 径向基核（RBF：Radial Basis Function）</h3><p>RBF 核支持向量机的决策区域实际上也是一个线性决策区域。</p>
+<p>RBF 核支持向量机的实际作用是构造特征的非线性组合，将样本映射到高维特征空间，再利用线性决策边界分离类。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/14.jpg"></p>
+<p>因此，可以得出经验是：对线性问题使用线性支持向量机，对非线性问题使用非线性核函数，如 RBF 核函数。</p>
+<hr>
+<h3 id="0x26-朴素贝叶斯"><a href="#0x26-朴素贝叶斯" class="headerlink" title="0x26 朴素贝叶斯"></a>0x26 朴素贝叶斯</h3><p>朴素贝叶斯分类器建立在贝叶斯定理的基础上，基于特征之间互相独立的假设（假定类中存在一个与任何其他特征无关的特征）。</p>
+<p>即使这些特征相互依赖，或者依赖于其他特征的存在，朴素贝叶斯算法都认为这些特征都是独立的。这样的假设过于理想，朴素贝叶斯因此而得名。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/15.jpg"></p>
+<p>在朴素贝叶斯的基础上，高斯朴素贝叶斯根据二项（正态）分布对数据进行分类。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/16.jpg"></p>
+<ul>
+<li><code>P(class|data)</code> 表示给定特征（属性）后数据属于某类（目标）的后验概率。给定数据，其属于各类的概率大小就是我们要计算的值。</li>
+<li><code>P(class)</code> 表示某类的先验概率。</li>
+<li><code>P(data|class)</code> 表示似然，是指定类别时特征出现的概率。</li>
+<li><code>P(data)</code> 表示特征或边际似然的先验概率。</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/17.jpg"></p>
+<p>例如套到上图例子的步骤：</p>
+<ol>
+<li>计算先验概率 <code>P(class)</code> = <code>类中数据点的数量 / 观测值的总数量 P(yellow)</code> = <code>10/17 P(green)</code> = <code>7/17</code></li>
+<li>计算边际似然 <code>P(data)</code> = <code>与观测值相似的数据点的数量 / 观测值的总数量 P(?)</code> = <code>4/17</code> （该值用于检查各个概率）</li>
+<li>计算似然 <code>P(data/class)</code> = <code>类中与观测值相似的数量 / 类中点的总数量 P(?/yellow)</code> = <code>1/7 P(?/green)</code> = <code>3/10</code></li>
+<li>计算各类的后验概率</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/18.jpg"></p>
+<ol start="5">
+<li>分类</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/19.jpg"></p>
+<p>某一点归于后验概率高的类别，因为从上可知其属于绿色类的概率是 <code>75%</code>。根据其 <code>75%</code> 的概率这个点属于绿色类。</p>
+<p>多项式、伯努利朴素贝叶斯是计算概率的其他模型。朴素贝叶斯模型易于构建，不需要复杂的参数迭代估计，这使得它对非常大的数据集特别有用。</p>
+<hr>
+<h3 id="0x27-决策树分类"><a href="#0x27-决策树分类" class="headerlink" title="0x27 决策树分类"></a>0x27 决策树分类</h3><p><strong>决策树以树状结构构建分类或回归模型</strong>。</p>
+<p>它通过将数据集不断拆分为更小的子集来使决策树不断生长，最终长成具有决策节点（包括根节点和内部节点）和叶节点的树。</p>
+<p>最初决策树算法它采用采用 Iterative Dichotomiser 3（ID3）算法来确定分裂节点的顺序。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/20.jpg"></p>
+<p>信息熵和信息增益用于被用来构建决策树。</p>
+<p><strong>【信息熵】</strong></p>
+<p>信息熵是衡量元素无序状态程度的一个指标，即衡量信息的不纯度。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/21.jpg"></p>
+<p>信息熵是衡量元素的无序状态的程度的一个指标，或者说，衡量信息的不纯度。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/22.jpg"></p>
+<p><strong>【信息增益】</strong></p>
+<p>信息增益测量独立属性间的信息熵的变化。它试图估计每个属性本身包含的信息，构造决策树就是要找到具有最高信息增益的属性（即纯度最高的分支）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/23.jpg"></p>
+<p>其中 <code>Gain(T, X)</code> 是特征X的信息增益。 <code>Entropy(T)</code> 是整个集合的信息熵，第二项 <code>Entropy(T, X)</code> 是特征 X 的信息熵。</p>
+<p>采用信息熵进行节点选择时，通过对该节点各个属性信息增益进行排序，选择具有最高信息增益的属性作为划分节点，过滤掉其他属性。</p>
+<p>决策树模型存在的一个问题是容易过拟合。因为在其决策树构建过程中试图通过生成长一棵完整的树来拟合训练集，因此却降低了测试集的准确性。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/24.jpg"><br>▲ 通过剪枝技术可以减少小决策树的过拟合问题</p>
+<hr>
+<h3 id="0x28-分类的集成算法"><a href="#0x28-分类的集成算法" class="headerlink" title="0x28 分类的集成算法"></a>0x28 分类的集成算法</h3><p>集成算法是一个模型组。</p>
+<p>从技术上说，集成算法是单独训练几个有监督模型，并将训练好的模型以不同的方式进行融合，从而达到最终的得预测结果。</p>
+<p>集成后的模型比其中任何一个单独的模型都有更高的预测能力。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/25.jpg"></p>
+<hr>
+<h3 id="0x29-随机森林分类器"><a href="#0x29-随机森林分类器" class="headerlink" title="0x29 随机森林分类器"></a>0x29 随机森林分类器</h3><p>随机森林分类器是一种基于装袋（bagging）的集成算法，即自举助聚合法（bootstrap aggregation）。</p>
+<p>集成算法结合了多个相同或不同类型的算法来对对象进行分类（例如，SVM 的集成，基于朴素贝叶斯的集成或基于决策树的集成）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/26.jpg"></p>
+<p>集成的基本思想是算法的组合提升了最终的结果。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/27.jpg"></p>
+<p>深度太大的决策树容易受过拟合的影响。但是随机森林通过在随机子集上构建决策树防止过拟合，主要原因是它会对所有树的结果进行投票的结果是所有树的分类结果的投票，从而消除了单棵树的偏差。</p>
+<p>随机森林在决策树生增长的同时为模型增加了额外的随机性。它在分割节点时，不是搜索全部样本最重要的特征，而是在随机特征子集中搜索最佳特征。这种方式使得决策树具有多样性，从而能够得到更好的模型。</p>
+<hr>
+<h3 id="0x2A-梯度提升分类器"><a href="#0x2A-梯度提升分类器" class="headerlink" title="0x2A 梯度提升分类器"></a>0x2A 梯度提升分类器</h3><p>梯度提升分类器是一种提升集成算法。提升（boosting）算法是为了减少偏差而对弱分类器的而进行的一种集成方法。与装袋（bagging）方法构建预测结果池不同，提升算法是一种分类器的串行方法，它把每个输出作为下一个分类器的输入。</p>
+<ul>
+<li>通常，在装袋算法中，每棵树在原始数据集的子集上并行训练，并用所有树预测结果的均值作为模型最终的预测结果；</li>
+<li>而梯度提升模型，采用串行方式而非并行模式获得预测结果。每棵决策树预测前一棵决策树的误差，因而使误差获得提升。</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/28.jpg"></p>
+<p>梯度提升树的工作流程：</p>
+<ol>
+<li>使用浅层决策树初始化预测结果。</li>
+<li>计算残差值（实际预测值）。</li>
+<li>构建另一棵浅层决策树，将上一棵树的残差作为输入进行预测。</li>
+<li>用新预测值和学习率的乘积作为最新预测结果，更新原有预测结果。</li>
+<li>重复步骤 <code>2-4</code>，进行一定次数的迭代（迭代的次数即为构建的决策树的个数）。</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/29.jpg"></p>
+<h2 id="0x30-分类器的性能"><a href="#0x30-分类器的性能" class="headerlink" title="0x30 分类器的性能"></a>0x30 分类器的性能</h2><h3 id="0x31-混淆矩阵"><a href="#0x31-混淆矩阵" class="headerlink" title="0x31 混淆矩阵"></a>0x31 混淆矩阵</h3><p>混淆矩阵是一张表，这张表通过对比已知分类结果的测试数据的预测值和真实值表来描述衡量分类器的性能。</p>
+<p>在二分类的情况下，混淆矩阵是展示预测值和真实值四种不同结果组合的表。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/30.jpg"></p>
+<p>多分类问题的混淆矩阵可以帮助你确认错误模式。</p>
+<p>对于二元分类器：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/31.jpg"></p>
+<hr>
+<p><strong>【假正例 &amp; 假负例】</strong></p>
+<p>假正例和假负例用来衡量模型预测的分类效果。假正例是指模型错误地将负例预测为正例。假负例是指模型错误地将正例预测为负例。主对角线的值越大（主对角线为真正例和真负例），模型就越好；副对角线给出模型的最差预测结果。</p>
+<p><strong>【假正例】</strong></p>
+<p>下面给出一个假正例的例子。比如：模型将一封邮件分类为垃圾邮件（正例），但这封邮件实际并不是垃圾邮件。这就像一个警示，错误如果能被修正就更好，但是与假负例相比，它并不是一个严重的问题。</p>
+<blockquote>
+<p>译者注：个人观点，这个例子举的不太好，对垃圾邮件来说，相比于错误地将垃圾邮件分类为正常邮件（假负例），将正常邮件错误地分类为垃圾邮件（假正例）是更严重的问题。</p>
+</blockquote>
+<p>假正例（I 型错误） —— 原假设正确而拒绝原假设。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/32.jpg"></p>
+<p><strong>【假负例】</strong></p>
+<p>假负例的一个例子。例如，该模型预测一封邮件不是垃圾邮件（负例），但实际上这封邮件是垃圾邮件。这就像一个危险的信号，错误应该被及早纠正，因为它比假正例更严重。</p>
+<p>假负例（II 型错误） —— 原假设错误而接受原假设。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/33.jpg"></p>
+<p>上图能够很容易地说明上述指标。左图男士的测试结果是假正例因为男性不能怀孕；右图女士是假负例因为很明显她怀孕了。</p>
+<p>从混淆矩阵，我们能计算出准确率、精度、召回率和 <code>F-1</code> 值。</p>
+<hr>
+<p><strong>【准确率】</strong></p>
+<p>准确率是模型预测正确的部分。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/34.jpg"></p>
+<p>准确率的公式为：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/35.jpg"></p>
+<p>当数据集不平衡，也就是正样本和负样本的数量存在显著差异时，单独依靠准确率不能评价模型的性能。精度和召回率是衡量不平衡数据集的更好的指标。</p>
+<hr>
+<p><strong>【精度】</strong></p>
+<p>精度是指在所有预测为正例的分类中，预测正确的程度为正例的效果。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/36.jpg"><br>▲精度越高越好</p>
+<hr>
+<p><strong>【召回率】</strong></p>
+<p>召回率是指在所有预测为正例（被正确预测为真的和没被正确预测但为真的）的分类样本中，召回率是指预测正确的程度。它，也被称为敏感度或真正率（TPR）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/37.jpg"><br>▲召回率越高越好</p>
+<hr>
+<p><strong>【F-1 值】</strong></p>
+<p>通常实用的做法是将精度和召回率合成一个指标 <code>F-1</code> 值更好用，特别是当你需要一种简单的方法来衡量两个分类器性能时。<code>F-1</code> 值是精度和召回率的调和平均值。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/38.jpg"></p>
+<p>普通的通常均值将所有的值平等对待，而调和平均值给予较低的值更高的权重，从而能够更多地惩罚极端值。所以，如果精度和召回率都很高，则分类器将得到很高的 <code>F-1</code> 值。</p>
+<hr>
+<h3 id="0x32-接受者操作曲线（ROC）和曲线下的面积（AUC）"><a href="#0x32-接受者操作曲线（ROC）和曲线下的面积（AUC）" class="headerlink" title="0x32 接受者操作曲线（ROC）和曲线下的面积（AUC）"></a>0x32 接受者操作曲线（ROC）和曲线下的面积（AUC）</h3><p>ROC 曲线是衡量分类器性能的一个很重要指标，它代表模型准确预测的程度。ROC 曲线通过绘制真正率和假正率的关系来衡量分类器的敏感度。</p>
+<ul>
+<li>如果分类器性能优越，则真正率将增加，曲线下的面积会接近于 1。</li>
+<li>如果分类器类似于随机猜测，真正率将随假正率线性增加。</li>
+</ul>
+<p>AUC 值越大，模型效果越好。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/39.jpg"></p>
+<p><strong>【累积精度曲线】</strong></p>
+<p>CAP 代表一个模型沿 y 轴为真正率的累积百分比与沿 x 轴的该分类样本累积百分比。</p>
+<p>CAP 不同于接受者操作曲线（ROC，绘制的是真正率与假正率的关系）。与 ROC 曲线相比，CAP 曲线很少使用。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/40.jpg"></p>
+<p>以考虑一个预测客户是否会购买产品的模型为例，如果随机选择客户，他有 <code>50%</code> 的概率会购买产品。</p>
+<p>客户购买产品的累积数量会线性地增长到对应客户总量的最大值，这个曲线称为 CAP 随机曲线，为上图中的蓝色线。</p>
+<p>而一个完美的预测，准确地确定预测了哪些客户会购买产品，这样，在所有样本中只需选择最少的客户就能达到最大购买量。</p>
+<p>这在 CAP 曲线上产生了一条开始陡峭一旦达到最大值就会维持在1的折线，称为 CAP 的完美曲线，也被称为理想曲线，为上图中灰色的线。</p>
+<p>最后，一个真实的模型应该能尽可能最大化地正确预测，接近于理想模型曲线。</p>
+<h2 id="0xFF-相关资源"><a href="#0xFF-相关资源" class="headerlink" title="0xFF 相关资源"></a>0xFF 相关资源</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="https://scikit-learn.org.cn/">scikit-learn 中文社区</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/">https://exp-blog.com/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/deeplearn/jian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fdeeplearn%2Fjian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan%2F&amp;body=%E7%9B%91%E7%9D%A3%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E5%88%86%E7%B1%BB%E7%AE%97%E6%B3%95%E6%8C%87%E5%8D%97%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fdeeplearn%2Fjian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fdeeplearn%2Fjian-du-ji-qi-xue-xi-fen-lei-suan-fa-zhi-nan%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AC%E8%BD%BD%E6%9D%A5%E6%BA%90"><span class="toc-text">转载来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%9B%91%E7%9D%A3%E5%AD%A6%E4%B9%A0"><span class="toc-text">0x10 监督学习</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%88%86%E7%B1%BB%E9%97%AE%E9%A2%98"><span class="toc-text">0x20 分类问题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E9%80%BB%E8%BE%91%E5%9B%9E%E5%BD%92"><span class="toc-text">0x21 逻辑回归</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-K-%E8%BF%91%E9%82%BB%E7%AE%97%E6%B3%95%EF%BC%88K-NN%EF%BC%89"><span class="toc-text">0x22 K-近邻算法（K-NN）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA%EF%BC%88SVM%EF%BC%89"><span class="toc-text">0x23 支持向量机（SVM）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x24-%E6%A0%B8%E6%94%AF%E6%8C%81%E5%90%91%E9%87%8F%E6%9C%BA"><span class="toc-text">0x24 核支持向量机</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x25-%E5%BE%84%E5%90%91%E5%9F%BA%E6%A0%B8%EF%BC%88RBF%EF%BC%9ARadial-Basis-Function%EF%BC%89"><span class="toc-text">0x25 径向基核（RBF：Radial Basis Function）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x26-%E6%9C%B4%E7%B4%A0%E8%B4%9D%E5%8F%B6%E6%96%AF"><span class="toc-text">0x26 朴素贝叶斯</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x27-%E5%86%B3%E7%AD%96%E6%A0%91%E5%88%86%E7%B1%BB"><span class="toc-text">0x27 决策树分类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x28-%E5%88%86%E7%B1%BB%E7%9A%84%E9%9B%86%E6%88%90%E7%AE%97%E6%B3%95"><span class="toc-text">0x28 分类的集成算法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x29-%E9%9A%8F%E6%9C%BA%E6%A3%AE%E6%9E%97%E5%88%86%E7%B1%BB%E5%99%A8"><span class="toc-text">0x29 随机森林分类器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x2A-%E6%A2%AF%E5%BA%A6%E6%8F%90%E5%8D%87%E5%88%86%E7%B1%BB%E5%99%A8"><span class="toc-text">0x2A 梯度提升分类器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%88%86%E7%B1%BB%E5%99%A8%E7%9A%84%E6%80%A7%E8%83%BD"><span class="toc-text">0x30 分类器的性能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E6%B7%B7%E6%B7%86%E7%9F%A9%E9%98%B5"><span class="toc-text">0x31 混淆矩阵</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E6%8E%A5%E5%8F%97%E8%80%85%E6%93%8D%E4%BD%9C%E6%9B%B2%E7%BA%BF%EF%BC%88ROC%EF%BC%89%E5%92%8C%E6%9B%B2%E7%BA%BF%E4%B8%8B%E7%9A%84%E9%9D%A2%E7%A7%AF%EF%BC%88AUC%EF%BC%89"><span class="toc-text">0x32 接受者操作曲线（ROC）和曲线下的面积（AUC）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xFF-%E7%9B%B8%E5%85%B3%E8%B5%84%E6%BA%90"><span class="toc-text">0xFF 相关资源</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

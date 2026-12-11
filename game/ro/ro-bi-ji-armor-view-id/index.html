@@ -1,0 +1,633 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「RO 笔记」防具外观 ID 解读 - 头饰篇 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「RO 笔记」防具外观 ID 解读 - 头饰篇</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/ro-bi-ji-armor-view-id/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>「RO 笔记」防具外观 ID 解读 - 头饰篇</h1>
+    <p class="meta">EXP · 2024-01-05</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>所谓的「外观」就是游戏人物在穿上不同的服饰后、在游戏中形象发生改变的结果。</p>
+<p>而在 RO 中，人物形象的改变，需要有对应的「图档」文件作为支持，可以简单认为与现代网游中的「皮肤」是同一个概念。</p>
+<p>这些图档存储的位置一般都在客户端根目录的 GRF 里面，例如「卡浩之角」，它在 <code>System/iteminfo.lub</code> 中被设定的名称为 <code>肺靛墨龋狼辉</code>，因此只需要在 GRF 中搜索这个名称就可以找到对应的图档：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/01.jpg"></p>
+<p>所有道具和装备都有图档，但是能对人物外在形象产生视觉影响的，目前只有两类：</p>
+<ul>
+<li>头饰： 包括 头上、头中、头下 三个位置</li>
+<li>披肩： 常见如 翅膀、背包</li>
+</ul>
+<p>在 RO 早期其实只有头饰能在外观中体现出来，后来增加了披肩。</p>
+<p>再后来增加了时装，时装属于人物的第二装备，也有头饰和披肩，在配置上其实和普通装备是大同小异的；唯一的区别是，当同一个位置同时穿着时装和普通装备时，时装的外观会覆盖普通装备的外观，可以简单认为与现代网游中的「幻化」是同一个概念。</p>
+<blockquote>
+<p>武器其实也存在「攻击外观」，即只有攻击时才可以看到外观，但因为和「防具外观」略有不同，故不列入本篇的讨论范围内，后面会另外起个专题解读</p>
+</blockquote>
+<h3 id="0x10-外观"><a href="#0x10-外观" class="headerlink" title="0x10 外观"></a>0x10 外观</h3><p>还是以「卡浩之角」为例，它在服务端的道具库 <code>db/re/item_db_equip.yml</code> 中设定如下：</p>
+<pre class="line-numbers language-yaml"><code class="language-yaml">  <span class="token punctuation">-</span> <span class="token key atrule">Id</span><span class="token punctuation">:</span> <span class="token number">5013</span>
+    <span class="token key atrule">AegisName</span><span class="token punctuation">:</span> Horn_Of_Lord_Kaho
+    <span class="token key atrule">Name</span><span class="token punctuation">:</span> 卡浩之角
+    <span class="token key atrule">Type</span><span class="token punctuation">:</span> Armor
+    <span class="token key atrule">Buy</span><span class="token punctuation">:</span> <span class="token number">20</span>
+    <span class="token key atrule">Weight</span><span class="token punctuation">:</span> <span class="token number">100</span>
+    <span class="token key atrule">Defense</span><span class="token punctuation">:</span> <span class="token number">30</span>
+    <span class="token key atrule">Locations</span><span class="token punctuation">:</span>
+      <span class="token key atrule">Head_Top</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
+    <span class="token key atrule">ArmorLevel</span><span class="token punctuation">:</span> <span class="token number">1</span>
+    <span class="token key atrule">Refineable</span><span class="token punctuation">:</span> <span class="token boolean important">true</span>
+    <span class="token key atrule">View</span><span class="token punctuation">:</span> <span class="token number">99</span>
+    <span class="token key atrule">Script</span><span class="token punctuation">:</span> <span class="token punctuation">|</span><span class="token scalar string">
+      bonus bMdef,10;
+      bonus bStr,5;
+      bonus bAgiVit,10;
+      bonus bInt,5;
+      bonus bLuk,20;
+      itemskill "NPC_HELLJUDGEMENT",10;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中 <code>View: 99</code> 就是外观 ID。</p>
+<blockquote>
+<p>如果是时装，<code>Locations</code> 的位置会多一个 <code>Costume_</code> 前缀，例如 <code>Costume_Head_Top</code></p>
+</blockquote>
+<p>同样地，它在客户端道具描述 <code>System/itemInfo.lub</code> 中设定如下：</p>
+<pre class="line-numbers language-lua"><code class="language-lua"><span class="token punctuation">[</span><span class="token number">5013</span><span class="token punctuation">]</span> <span class="token operator">=</span> <span class="token punctuation">{</span>
+    unidentifiedDisplayName <span class="token operator">=</span> <span class="token string">"头饰"</span><span class="token punctuation">,</span>
+    unidentifiedResourceName <span class="token operator">=</span> <span class="token string">"府夯"</span><span class="token punctuation">,</span>
+    unidentifiedDescriptionName <span class="token operator">=</span> <span class="token punctuation">{</span> 
+        <span class="token string">"尚未鉴定, 可使用^990099[放大镜]^000000进行鉴定"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    identifiedDisplayName <span class="token operator">=</span> <span class="token string">"卡浩之角"</span><span class="token punctuation">,</span>
+    identifiedResourceName <span class="token operator">=</span> <span class="token string">"肺靛墨龋狼辉"</span><span class="token punctuation">,</span>
+    identifiedDescriptionName <span class="token operator">=</span> <span class="token punctuation">{</span> 
+        <span class="token string">"怪物卡浩专用饰品。"</span><span class="token punctuation">,</span>
+        <span class="token string">"STR+5 , INT+5"</span><span class="token punctuation">,</span>
+        <span class="token string">"VIT+10 , AGI+10"</span><span class="token punctuation">,</span>
+        <span class="token string">"LUK+20 , MDEF+10"</span><span class="token punctuation">,</span>
+        <span class="token string">"系列: ^777777头具^000000  防御: ^77777730^000000"</span><span class="token punctuation">,</span>
+        <span class="token string">"位置: ^777777上^000000  重量: ^77777710^000000"</span><span class="token punctuation">,</span>
+        <span class="token string">"装备: ^777777全职业^000000"</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    slotCount <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">,</span>
+    ClassNum <span class="token operator">=</span> <span class="token number">99</span>
+<span class="token punctuation">}</span><span class="token punctuation">,</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中：</p>
+<ul>
+<li>图档名称（鉴定后）: <code>identifiedResourceName = "肺靛墨龋狼辉"</code></li>
+<li>外观 ID: <code>ClassNum = 99</code> </li>
+</ul>
+<blockquote>
+<p>如果是时装，会多一个属性 <code>costume = true</code></p>
+</blockquote>
+<p>这里可以看出服务端和客户端的道具关系：</p>
+<table>
+<thead>
+<tr>
+<th align="center">属性</th>
+<th align="center">服务端</th>
+<th align="center">客户端</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">道具 ID</td>
+<td align="center"><code>Id: 5013</code></td>
+<td align="center"><code>[5013]</code></td>
+</tr>
+<tr>
+<td align="center">图档名称</td>
+<td align="center">无</td>
+<td align="center"><code>identifiedResourceName = "肺靛墨龋狼辉"</code></td>
+</tr>
+<tr>
+<td align="center">外观 ID</td>
+<td align="center"><code>View: 99</code></td>
+<td align="center"><code>ClassNum = 99</code></td>
+</tr>
+</tbody></table>
+<p>这个表其实想说明的是：</p>
+<p>决定服务端的一个「道具/装备」本身长什么样（在背包中、在地上的样子），其逻辑关系链为：</p>
+<ol>
+<li>通过「道具 ID」关联到客户端的「道具池」<code>System/iteminfo.lub</code></li>
+<li>再关联到道具本身的图档名称 <code>identifiedResourceName</code></li>
+<li>最后查找到 GRF 中的 <code>bmp</code> 图档文件，在游戏中渲染</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/04.jpg"></p>
+<p>而决定服务端的一件装备「着装」后人物长什么样，其逻辑关系链为：</p>
+<ol>
+<li>通过「外观 ID」关联到客户端的「外观池」</li>
+<li>在外观池中找到「外观 ID」对应的图档名称</li>
+<li>最后查找到 GRF 中的 <code>spr</code> 和 <code>act</code> 图档文件，在游戏中渲染</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/05.jpg"></p>
+<p>相信「道具池」<code>System/iteminfo.lub</code> 很多同学都经常在用了；但是「外观池」是什么？估计很多人就不了解了。</p>
+<blockquote>
+<p>「道具池」和「外观池」都是我为了简化理解而创造出来的概念，官方文档应该是没有这两个概念的</p>
+</blockquote>
+<h3 id="0x30-外观池"><a href="#0x30-外观池" class="headerlink" title="0x30 外观池"></a>0x30 外观池</h3><p>所谓的外观池，试想一下，有一堆外观图档在一个池子里，当某个装备要渲染外观时，就拿着外观 ID 从池子里面捞一个外观出来用。这也是为什么你时常在游戏中会看到不同的装备穿上身之后，渲染出来的样子却是一样的原因 —— 外观不需要和特定装备绑定。</p>
+<p>在 RO 中，外观池又分为两种：「头饰外观池」和「披肩外观池」。</p>
+<blockquote>
+<p>时装和普通装备的外观池是共用的</p>
+</blockquote>
+<p>头饰外观池是由客户端这两个文件控制的：</p>
+<ul>
+<li>定义「头饰唯一代码」和「头饰外观 ID」的关系: <code>data/luafiles514/lua files/datainfo/accessoryid.lub</code></li>
+<li>定义「头饰唯一代码」和「头饰图档名称」的关系: <code>data/luafiles514/lua files/datainfo/accname.lub</code></li>
+</ul>
+<p>这两个文件是通过「头饰唯一代码」作为内部变量关联起来的，这个代码可以自定义为任意英文字符串，只需要全局唯一即可。因为代码是唯一的，不难推理出「头饰外观 ID」和「头饰外观图档」是一一对应的关系。</p>
+<p>从数据结构看，它们的关系其实就是先定义了一个常量表，再以常量表为 key 定义了一个 hash 表，伪代码类似于：</p>
+<pre class="line-numbers language-c"><code class="language-c"><span class="token keyword">const</span> <span class="token keyword">int</span> XXX_KEY <span class="token operator">=</span> view_id<span class="token punctuation">;</span>
+Map hash_table <span class="token operator">=</span> <span class="token punctuation">{</span>
+    XXX_KEY <span class="token operator">=</span> <span class="token string">"外观图档名称"</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/02.jpg"></p>
+<h2 id="0x40-外观-ID-范围"><a href="#0x40-外观-ID-范围" class="headerlink" title="0x40 外观 ID 范围"></a>0x40 外观 ID 范围</h2><p>官方在池子里默认放了一些外观，我们也可以根据自己的需要在池子里添加外观。</p>
+<p>默认的外观 ID 范围是 1 ~ 2000，超过这个范围的外观 ID，即使放到池子里也会被无视掉，即这个外观不生效。</p>
+<p>如果制作了很多特色外观，池子里已经放不下了，这时可以通过 <a href="./cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">DIFF</a> 扩展外观 ID 上限解决：</p>
+<ul>
+<li>通过 Nemo 找到 <code>Increase Headgear ViewID</code> 选项</li>
+<li>修改为上限值 <code>32000</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/06.jpg"></p>
+<p>但是据我实测，至少在 2022-04-06 之后的登陆器已经取消了外观 ID 上限的限制。</p>
+<blockquote>
+<p>DIFF 的方法可参考《<a href="../cong-ling-kai-shi-diff-ragnarok-deng-ru-qi-jiao-cheng/">从零开始 DIFF Ragnarok 登入器教程</a>》</p>
+</blockquote>
+<h2 id="0x50-外观图档位置"><a href="#0x50-外观图档位置" class="headerlink" title="0x50 外观图档位置"></a>0x50 外观图档位置</h2><p>​上文多次提到外观图档需要在 GRF 里面搜索。其实在 data.grf 中，有 5 个目录是和头饰的外观图档相关的：</p>
+<ul>
+<li>道具在地上/拖拽时的图档: <code>data/sprite/酒捞袍</code></li>
+<li>道具栏的小图图档: <code>data/texture/蜡历牢磐其捞胶/item</code></li>
+<li>道具详情的大图图档: <code>data/texture/蜡历牢磐其捞胶/collection</code></li>
+<li>男生头饰外观的图档：<code>data/sprite/厩技荤府/巢</code></li>
+<li>女生头饰外观的图档：<code>data/sprite/厩技荤府/咯</code></li>
+</ul>
+<p>当客户端获取到道具/装备后，就会根据实际的场景从上述对应的目录中搜索其图档。</p>
+<blockquote>
+<p>关于客户端目录结构，可以参考这篇文章 《<a href="../ro-bi-ji-client-struct/">客户端目录结构及功能说明</a>》</p>
+</blockquote>
+<h2 id="0x60-实例"><a href="#0x60-实例" class="headerlink" title="0x60 实例"></a>0x60 实例</h2><p>最后依然用「卡浩之角」作为例子，从头帮大家捋一下外观的渲染逻辑。</p>
+<p>从「卡浩之角」被魔物掉落在地上开始，客户端已经在执行图档的捞取动作了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/07.jpg"></p>
+<p>首先客户端会拿到它在道具池中设定的图档名称 <code>identifiedResourceName = "肺靛墨龋狼辉"</code>，</p>
+<p>然后在 GRF 的 <code>data/sprite/酒捞袍</code> 目录下搜索其<strong>在地上显示的外观</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/09.jpg"></p>
+<p>当玩家捡起它之后，又会在 <code>data/texture/蜡历牢磐其捞胶/item</code> 目录下搜索其<strong>在道具栏中显示的外观</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/10.jpg"></p>
+<p>如果玩家右击它查看道具详情，就会在 <code>data/texture/蜡历牢磐其捞胶/collection</code> 目录下搜索其<strong>在详情中显示的外观</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/08.jpg"></p>
+<p>待玩家装备它之后，客户端会：</p>
+<ol>
+<li>根据外观 ID <code>View: 99</code> 在外观池 <code>data/luafiles514/lua files/datainfo/accessoryid.lub</code> 捞出其「头饰唯一代码」<code>ACCESSORY_HORN_OF_LORD_KAHO</code></li>
+<li>根据「头饰唯一代码」<code>ACCESSORY_HORN_OF_LORD_KAHO</code> 再在外观池 <code>data/luafiles514/lua files/datainfo/accname.lub</code> 中捞出外观图档名称 <code>_肺靛墨龋狼辉</code></li>
+</ol>
+<blockquote>
+<p>乍一看好像和 <code>identifiedResourceName</code> 的图档名一样，其实多了一个前缀符号 <code>_</code> 以示区别。外观和道具的图档名完全不一样、甚至没有 <code>_</code> 都是可以的，这没有限制。之所以会演变成现在这种约定的格式，是为了方便做关联检索。</p>
+</blockquote>
+<p>这里注意的是，在 RO 头饰中，同一件装备，外观渲染是会区分性别的（披肩不会区分性别，所以没有 <code>_</code>），其中性别的韩文为：</p>
+<ul>
+<li>男生：<code>巢</code></li>
+<li>女生：<code>咯</code></li>
+</ul>
+<p>从外观池捞出的图档名称 <code>_肺靛墨龋狼辉</code>，会根据当前玩家的性别，自动拼接一个性别前缀、动态构造一个图档名称：</p>
+<ul>
+<li>男生重新构造的图档名称：<code>巢_肺靛墨龋狼辉</code></li>
+<li>女生重新构造的图档名称：<code>咯_肺靛墨龋狼辉</code></li>
+</ul>
+<p>然后才会使用构造的图档名称、搜索 GRF 对应的目录、得到<strong>着装后的外观</strong>：</p>
+<ul>
+<li>男生着装外观的图档目录：<code>data/sprite/厩技荤府/巢</code></li>
+<li>女生着装外观的图档目录：<code>data/sprite/厩技荤府/咯</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/11.jpg"></p>
+<hr>
+<p>当你完全理解上述的外观原理之后，就可以轻易地让「卡浩之角」渲染为「太阳神头盔」的外观：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/ro-bi-ji-armor-view-id/12.jpg"></p>
+<p>其实真的非常简单，只需要找到「太阳神头盔」的外观 ID 为 138，然后修改「卡浩之角」的两处地方即可：</p>
+<ul>
+<li>服务端 <code>View: 99  -&gt;  View: 138</code> </li>
+<li>客户端 <code>ClassNum = 99  -&gt;  ClassNum = 138</code></li>
+</ul>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://github.com/rathena/rathena/wiki/Custom-Items">rAthena: Custom-Items</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/ro-bi-ji-armor-view-id/">https://exp-blog.com/game/ro/ro-bi-ji-armor-view-id/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/ro-bi-ji-armor-view-id/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Fro-bi-ji-armor-view-id%2F&amp;body=%E3%80%8CRO%20%E7%AC%94%E8%AE%B0%E3%80%8D%E9%98%B2%E5%85%B7%E5%A4%96%E8%A7%82%20ID%20%E8%A7%A3%E8%AF%BB%20-%20%E5%A4%B4%E9%A5%B0%E7%AF%87%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Fro-bi-ji-armor-view-id%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Fro-bi-ji-armor-view-id%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x10-%E5%A4%96%E8%A7%82"><span class="toc-text">0x10 外观</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x30-%E5%A4%96%E8%A7%82%E6%B1%A0"><span class="toc-text">0x30 外观池</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%A4%96%E8%A7%82-ID-%E8%8C%83%E5%9B%B4"><span class="toc-text">0x40 外观 ID 范围</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%A4%96%E8%A7%82%E5%9B%BE%E6%A1%A3%E4%BD%8D%E7%BD%AE"><span class="toc-text">0x50 外观图档位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E5%AE%9E%E4%BE%8B"><span class="toc-text">0x60 实例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,621 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>rAthena 开发环境搭建指引手册 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">rAthena 开发环境搭建指引手册</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+      
+    </div>
+    <h1>rAthena 开发环境搭建指引手册</h1>
+    <p class="meta">EXP · 2022-11-19</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>此手册适用于 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena">rAthena</a> 和 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a>（相当于 rAthena_CN）。</p>
+<p>下文围绕 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 进行讲解，套用到 <a target="_blank" rel="noopener" href="https://github.com/rathena/rathena">rAthena</a> 也是一样的道理。</p>
+<h2 id="0x10-查看工程版本"><a href="#0x10-查看工程版本" class="headerlink" title="0x10 查看工程版本"></a>0x10 查看工程版本</h2><p>由于 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 是用 C++ 写的，因此它对 VC 版本是有要求的（因为依赖的 C++ 运行库不一样），版本不对非但编译不成功，还会报各种莫名其妙的错误。</p>
+<p>又因为  <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 是 VS 工程（根目录下有 <code>*.sln</code> 工程文件），要想知道它是用哪个 VC 编译的，只需要用文本打开 <code>rAthena.sln</code> 文件，即可在文件开头找到一段版本说明：</p>
+<pre><code>Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.1.32328.378
+MinimumVisualStudioVersion = 12.0.40629.0</code></pre>
+<p>结合《<a href="https://exp-blog.com/tools/visualstudio-ban-ben-xiang-jie/">VisualStudio 版本详解</a>》可知，Visual Studio Version 17 即 Visual Studio 2022。</p>
+<blockquote>
+<p>以后如果 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 更换了 VS 版本，可以用同样的方法查找版本。</p>
+</blockquote>
+<h2 id="0x20-环境安装"><a href="#0x20-环境安装" class="headerlink" title="0x20 环境安装"></a>0x20 环境安装</h2><h3 id="0x21-安装-VS"><a href="#0x21-安装-VS" class="headerlink" title="0x21 安装 VS"></a>0x21 安装 VS</h3><p><a target="_blank" rel="noopener" href="https://visualstudio.microsoft.com/zh-hans/downloads/">Visual Studio 2022</a> 去官网下载社区版 Community 即可。</p>
+<p>安装时选择 <code>使用 C++ 的桌面开发</code>，右边会默认勾选要安装的组件，一般默认就可以，但是这两项：</p>
+<ul>
+<li>MSVC v143 - VS 2022 C++ x64/x86 生成工具</li>
+<li>Windows 11 SDK (10.0.22000.0)</li>
+</ul>
+<p>如果没有勾选的话，必须手动勾选一下，不然编译 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 时会失败。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/07.jpg"></p>
+<h3 id="0x22-配置-CL-环境变量"><a href="#0x22-配置-CL-环境变量" class="headerlink" title="0x22 配置 CL 环境变量"></a>0x22 配置 CL 环境变量</h3><p>安装 VS 之后，需要手动添加/修改系统坏境变量：</p>
+<ul>
+<li>键: <code>CL</code></li>
+<li>值: <code>-FI"S:\04_work\VS2022_Community\IDE\VC\Tools\MSVC\14.33.31629\include\stdint.h"</code></li>
+</ul>
+<p>【值】根据 VS 实际的安装位置修改（VC 每次升级后此目录都会变化），<strong>CL 主要是给 boost 安装时调用的</strong></p>
+<blockquote>
+<p>boost 可以从 <code>%ProgramFiles(x86)%\Microsoft Visual Studio\Installer</code> 找到 VS 的安装目录，但是却无法定位到 CL …</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/08.jpg"></p>
+<h3 id="0x23-安装-boost"><a href="#0x23-安装-boost" class="headerlink" title="0x23 安装 boost"></a>0x23 安装 boost</h3><ol>
+<li>切换目录到 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/3rdparty/boost</code></li>
+<li>执行脚本 <code>./bootstrap.bat</code> 即可编译并安装 boost</li>
+</ol>
+<p>注意 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 的 <code>bootstrap.bat</code> 不是原版的，它被修改过以下内容：</p>
+<ul>
+<li>仅筛选必要组件编译: <code>--with-regex --with-filesystem --with-locale --with-date_time</code></li>
+<li>自动执行: <code>./b2.exe</code> 构件组件</li>
+</ul>
+<details>
+<summary>bootstrap.bat 被修改内容</summary>
+<br>
+
+<pre><code>... ...
+
+REM ========== Pandas Requires Components ==========
+ECHO libraries =  --with-regex --with-filesystem --with-locale --with-date_time ; &gt;&gt; project-config.jam
+ECHO. &gt;&gt; project-config.jam
+REM ================================================
+
+... ...
+
+REM ======== Auto use b2 to build libraries ========
+ECHO.
+ECHO Start Building Components...
+cmd /c b2 link=static runtime-link=static define="_ITERATOR_DEBUG_LEVEL=0"
+ECHO The requires components was building finish, please check it.
+ECHO.
+REM ================================================
+
+... ...</code></pre>
+</details>
+
+
+<h2 id="0x30-编译-Pandas"><a href="#0x30-编译-Pandas" class="headerlink" title="0x30 编译 Pandas"></a>0x30 编译 Pandas</h2><p>前面准备工作都完成后，编译 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 就很简单了：</p>
+<ol>
+<li>双击 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/rAthena.sln</code> 使用 VS 打开工程</li>
+<li>【解决方案配置】选择 <code>x64</code>，至于选择 Debug 还是 Release 看需要即可</li>
+<li>右击【解决方案 ‘rAthena’】，选择 “重新生成解决方案”</li>
+<li>如无意外即可顺利编译成功</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/09.jpg"></p>
+<h2 id="0x40-创建数据库"><a href="#0x40-创建数据库" class="headerlink" title="0x40 创建数据库"></a>0x40 创建数据库</h2><p>Mysql 可以到<a target="_blank" rel="noopener" href="https://dev.mysql.com/downloads/mysql/">官网</a>下载，但建议用 <a target="_blank" rel="noopener" href="https://hub.docker.com/_/mysql/tags?page=1&amp;name=8.0.29">docker</a> 部署。</p>
+<p>部署后使用 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/sql-files</code> 目录下的 SQL 脚本初始化数据库即可。</p>
+<p>如果希望地图服务器加载 item_db、mob_db 等 txt/yml 文件数据，则初始化数据库时只需要导入以下 4 张表，其他表无需导入：</p>
+<ul>
+<li>main.sql</li>
+<li>web.sql</li>
+<li>roulette_default_data.sql</li>
+<li>logs.sql</li>
+</ul>
+<p>相反，如果希望从数据库读取 item_db、mob_db 等数据，则按照 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/sql-files/README.md</code> 的指引按需导入其他 SQL 脚本即可。</p>
+<blockquote>
+<p>留意 Pandas 的 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas/releases">Releases</a>，当升级版本时需要对应更新部分数据库脚本</p>
+</blockquote>
+<h2 id="0x50-修改配置"><a href="#0x50-修改配置" class="headerlink" title="0x50 修改配置"></a>0x50 修改配置</h2><h3 id="0x51-数据库配置"><a href="#0x51-数据库配置" class="headerlink" title="0x51 数据库配置"></a>0x51 数据库配置</h3><p>必须修改 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/conf/inter_athena.conf</code> 中的数据库配置，根据实际开发环境的 Mysql 参数配置即可：</p>
+<pre class="line-numbers language-yml"><code class="language-yml">// 登录服务器专用
+// MySQL 主数据库的连接配置信息
+login_server_ip: 127.0.0.1
+login_server_port: 3306
+login_server_pw: ragnarok
+login_server_db: ragnarok
+
+// 登录服务器专用
+// IP 封禁数据库的连接配置信息
+ipban_db_ip: 127.0.0.1
+ipban_db_port: 3306
+ipban_db_pw: ragnarok
+ipban_db_db: ragnarok
+
+// 角色服务器专用
+// MySQL 主数据库的连接配置信息
+char_server_ip: 127.0.0.1
+char_server_port: 3306
+char_server_pw: ragnarok
+char_server_db: ragnarok
+
+// 地图服务器专用
+// MySQL 主数据库的连接配置信息
+map_server_ip: 127.0.0.1
+map_server_port: 3306
+map_server_pw: ragnarok
+map_server_db: ragnarok
+
+// WEB 接口服务器专用
+// MySQL 主数据库的连接配置信息
+web_server_ip: 127.0.0.1
+web_server_port: 3306
+web_server_id: ragnarok
+web_server_pw: ragnarok
+web_server_db: ragnarok
+
+// 登录、地图服务器共用
+// MySQL 日志数据库的连接配置信息
+log_db_ip: 127.0.0.1
+log_db_port: 3306
+log_db_id: ragnarok
+log_db_pw: ragnarok
+log_db_db: ragnarok<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="0x52-登录服务器配置"><a href="#0x52-登录服务器配置" class="headerlink" title="0x52 登录服务器配置"></a>0x52 登录服务器配置</h3><p>修改 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/conf/login_athena.conf</code>：</p>
+<p>去掉以下注释，避免开发环境多网卡时自动取了其他 IP 地址：</p>
+<ul>
+<li><code>bind_ip: 127.0.0.1</code></li>
+</ul>
+<h3 id="0x53-角色服务器配置"><a href="#0x53-角色服务器配置" class="headerlink" title="0x53 角色服务器配置"></a>0x53 角色服务器配置</h3><p>修改 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/conf/char_athena.conf</code>：</p>
+<p>去掉以下注释，避免开发环境多网卡时自动取了其他 IP 地址：</p>
+<ul>
+<li><code>login_ip: 127.0.0.1</code></li>
+<li><code>bind_ip: 127.0.0.1</code></li>
+<li><code>char_ip: 127.0.0.1</code></li>
+</ul>
+<h3 id="0x54-地图服务器配置"><a href="#0x54-地图服务器配置" class="headerlink" title="0x54 地图服务器配置"></a>0x54 地图服务器配置</h3><p>修改 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/conf/map_athena.conf</code>：</p>
+<p>去掉以下注释，避免开发环境多网卡时自动取了其他 IP 地址：</p>
+<ul>
+<li><code>char_ip: 127.0.0.1</code></li>
+<li><code>bind_ip: 127.0.0.1</code></li>
+<li><code>map_ip: 127.0.0.1</code></li>
+</ul>
+<h2 id="0x60-启动程序"><a href="#0x60-启动程序" class="headerlink" title="0x60 启动程序"></a>0x60 启动程序</h2><p>依次右击以下几个服务 <code>-&gt;</code> 调试，依次启动即可：</p>
+<ul>
+<li>登录服务器: login-server</li>
+<li>角色服务器: char-server</li>
+<li>地图服务器: map-server</li>
+<li>WEB 服务器: web-server（可选）</li>
+</ul>
+<p>至此开发环境搭建完成。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/10.jpg"></p>
+<h2 id="0x70-FQA"><a href="#0x70-FQA" class="headerlink" title="0x70 FQA"></a>0x70 FQA</h2><details>
+<summary>展开</summary>
+<br>
+
+<h3 id="0x71-编译-MSB8036-找不到-Windows-SDK-版本-10-0"><a href="#0x71-编译-MSB8036-找不到-Windows-SDK-版本-10-0" class="headerlink" title="0x71 编译: MSB8036 找不到 Windows SDK 版本 10.0"></a>0x71 编译: MSB8036 找不到 Windows SDK 版本 10.0</h3><p>VS 2017 之前的版本，即使安装了 WDK 依然会报这个错，其实根因不是这个问题，最好还是按照 <code>rAthena.sln</code> 要求的版本编译。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/11.jpg"></p>
+<h3 id="0x72-编译-LNK1104-无法打开文件-opencv-world3416d-lib"><a href="#0x72-编译-LNK1104-无法打开文件-opencv-world3416d-lib" class="headerlink" title="0x72 编译: LNK1104 无法打开文件 opencv_world3416d.lib"></a>0x72 编译: LNK1104 无法打开文件 opencv_world3416d.lib</h3><p>这个问题应该只有我遇到过，因为之前搞过视觉 AI，忘记什么时候加的 opencv 的库。</p>
+<p>结果在编译 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a> 的时候一直报错找不到 <code>opencv_world3416d.lib</code>。</p>
+<p>后来才发现在 链接器 <code>-&gt;</code> 输入 <code>-&gt;</code> 附加依赖项 里面继承了 <code>opencv_world3416d.lib</code>。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/03.jpg"></p>
+<p>问题是没有办法在 VS 编辑移除，而且翻遍了注册表也没找到这个继承的配置位置。</p>
+<hr>
+<p>最开始的解决方案是参考<a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_40728599/article/details/109174539">这篇文章</a>的做法：</p>
+<ol>
+<li>在 opencv 的<a target="_blank" rel="noopener" href="https://opencv.org/releases/">官网</a>  下载对应的版本 <a target="_blank" rel="noopener" href="https://sourceforge.net/projects/opencvlibrary/files/3.4.16/opencv-3.4.16-vc14_vc15.exe/download">OpenCV – 3.4.16</a></li>
+<li>解压后把 <code>build/x64/vc14/lib/opencv_world3416d.lib</code> 拷贝到 <a target="_blank" rel="noopener" href="https://github.com/PandasWS/Pandas">Pandas</a><code>/3rdparty/opencv/opencv_world3416d.lib</code></li>
+<li>在 链接器 <code>-&gt;</code> 常规 <code>-&gt;</code> 附加库目录 添加 <code>$(SolutionDir)3rdparty\opencv</code> 即可</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/12.jpg"></p>
+<hr>
+<p>后来找到<a target="_blank" rel="noopener" href="https://blog.csdn.net/hackerwin7/article/details/8456536">这篇文章</a>，发现继承的库文件写死在 <code>%AppData%/../Local/Microsoft/MSBuild/v4.0/Microsoft.Cpp.x64.user.props</code> 这个文件中：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/04.jpg"></p>
+<p>用文本编辑器移除无用的库，就可以不依赖 <code>opencv_world3416d.lib</code> 正常编译了。</p>
+<blockquote>
+<p>opencv 只是一个特例，当遇到类似的继承库的问题时，可以参考前面的方法解决</p>
+</blockquote>
+</details>
+
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/">https://exp-blog.com/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/ro/rathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fro%2Frathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce%2F&amp;body=rAthena%20%E5%BC%80%E5%8F%91%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E6%8C%87%E5%BC%95%E6%89%8B%E5%86%8C%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fro%2Frathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fro%2Frathena-kai-fa-huan-jing-da-jian-zhi-yin-shou-ce%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E6%9F%A5%E7%9C%8B%E5%B7%A5%E7%A8%8B%E7%89%88%E6%9C%AC"><span class="toc-text">0x10 查看工程版本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85"><span class="toc-text">0x20 环境安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E5%AE%89%E8%A3%85-VS"><span class="toc-text">0x21 安装 VS</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-%E9%85%8D%E7%BD%AE-CL-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="toc-text">0x22 配置 CL 环境变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E5%AE%89%E8%A3%85-boost"><span class="toc-text">0x23 安装 boost</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E7%BC%96%E8%AF%91-Pandas"><span class="toc-text">0x30 编译 Pandas</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E5%88%9B%E5%BB%BA%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-text">0x40 创建数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E4%BF%AE%E6%94%B9%E9%85%8D%E7%BD%AE"><span class="toc-text">0x50 修改配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E6%95%B0%E6%8D%AE%E5%BA%93%E9%85%8D%E7%BD%AE"><span class="toc-text">0x51 数据库配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x52-%E7%99%BB%E5%BD%95%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE"><span class="toc-text">0x52 登录服务器配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E8%A7%92%E8%89%B2%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE"><span class="toc-text">0x53 角色服务器配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x54-%E5%9C%B0%E5%9B%BE%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE"><span class="toc-text">0x54 地图服务器配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E5%90%AF%E5%8A%A8%E7%A8%8B%E5%BA%8F"><span class="toc-text">0x60 启动程序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x70-FQA"><span class="toc-text">0x70 FQA</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x71-%E7%BC%96%E8%AF%91-MSB8036-%E6%89%BE%E4%B8%8D%E5%88%B0-Windows-SDK-%E7%89%88%E6%9C%AC-10-0"><span class="toc-text">0x71 编译: MSB8036 找不到 Windows SDK 版本 10.0</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x72-%E7%BC%96%E8%AF%91-LNK1104-%E6%97%A0%E6%B3%95%E6%89%93%E5%BC%80%E6%96%87%E4%BB%B6-opencv-world3416d-lib"><span class="toc-text">0x72 编译: LNK1104 无法打开文件 opencv_world3416d.lib</span></a></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

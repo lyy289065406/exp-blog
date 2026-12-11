@@ -1,0 +1,637 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>「SD 零基础入门 01」AI 绘画原理与工具 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">「SD 零基础入门 01」AI 绘画原理与工具</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/AI/">AI</a>
+      
+    </div>
+    <h1>「SD 零基础入门 01」AI 绘画原理与工具</h1>
+    <p class="meta">EXP · 2023-05-27</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-导航"><a href="#0x00-导航" class="headerlink" title="0x00 导航"></a>0x00 导航</h2><p>鉴于 AI 绘画的知识点较多，限于篇幅及便于分类组织，我会以一个系列文章的形式记录：</p>
+<ul>
+<li><strong>系列 01</strong>：《<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">AI 绘画原理与工具</a>》</li>
+<li>系列 02：《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">AI 绘画模型扫盲</a>》</li>
+<li>系列 03：《<a href="https://exp-blog.com/ai/sd-ru-men-03-ai-hui-hua-mo-xing-tui-jian/">AI 绘画模型推荐</a>》</li>
+<li>系列 04：《<a href="https://exp-blog.com/ai/sd-ru-men-04-wen-sheng-tu/">文生图：不会念咒的炼丹师不是一个好画家</a>》</li>
+<li>系列 05：《<a href="https://exp-blog.com/ai/sd-ru-men-05-tu-sheng-tu/">图生图：突破次元圈限制</a>》</li>
+<li>系列 06：《<a href="https://exp-blog.com/ai/sd-ru-men-06-gao-qing-xiu-fu/">高清修复：轻松拥有 24K 钛合金画质</a>》</li>
+<li>系列 07：《<a href="https://exp-blog.com/ai/sd-ru-men-07-ti-shi-ci-jin-jie/">提示词进阶：渐变|交替|混合</a>》</li>
+<li>系列 08：《<a href="https://exp-blog.com/ai/sd-ru-men-08-lora/">LoRA 专题：五大应用场景</a>》</li>
+<li>系列 09：《<a href="https://exp-blog.com/ai/sd-ru-men-09-lora-train/">LoRA 训练：不会炼丹的魔法师不是一个好画家</a>》</li>
+<li>系列 10：《<a href="https://exp-blog.com/ai/sd-ru-men-10-controlnet/">ControlNet: 姿态控制</a>》</li>
+<li>系列 11：《<a href="https://exp-blog.com/ai/sd-ru-men-11-qrcode-logo/">ControlNet 进阶：打造炫酷的艺术字和二维码</a>》</li>
+<li>系列 12：《<a href="https://exp-blog.com/ai/sd-ru-men-12-ai-dong-hua/">AI 动画初探：整个宇宙为你而闪烁</a>》</li>
+</ul>
+<blockquote>
+<p>你当前正在阅读的是<strong>系列 01</strong>《<a href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">AI 绘画原理与工具</a>》</p>
+</blockquote>
+<h2 id="0x10-AI-绘画原理"><a href="#0x10-AI-绘画原理" class="headerlink" title="0x10 AI 绘画原理"></a>0x10 AI 绘画原理</h2><p>想要入门 AI 绘画，首先需要了解它的原理是什么样的。</p>
+<p>其实很早就已经有人基于深度学习模型展开了对图像生成的研究了，但在那时，生成的图像分辨率和内容都非常抽象。</p>
+<p>直到近两年，AI 产出的图像内容的质量变高、而且有一定的艺术价值，这时它才算正式拥有了理解人类所表达的意思去作画的能力。</p>
+<p>虽然把这个过程称之为 “AI 绘画”，但实际上它并不是像人类画图一样，打草稿、勾线描边、上色、细节加工等等、按部就班的去完成一幅画作的。</p>
+<p>AI 另辟蹊径地采取了一个人类不曾设想过的途径去画画：<strong>Diffusion（扩散）</strong>。</p>
+<p>我们可以先看一下 AI 绘画的过程：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/19.gif"></p>
+<p>你已经看到了扩散的过程了，但可能很多同学其实还是一知半解。</p>
+<p>如何用通俗易懂的方式去理解扩散呢 ？</p>
+<p>B 站的大佬 <a target="_blank" rel="noopener" href="https://space.bilibili.com/1814756990">Nenly同学</a> 给出了 “眼睛一闭一睁” 这样生动形象的解释。</p>
+<hr>
+<p>这是一幅在计算机图像处理界最为传奇的一张照片 —— 莱娜图（莱娜・瑟德贝里）：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/01.jpg"></p>
+<p>如果让你把这幅画用二次元动漫风重新绘制一遍，你会怎么做呢？</p>
+<p>现在尝试着把你的眼睛眯到直撑一条缝去看图片，她是不是变得模糊了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/02.jpg"></p>
+<p>保持这个状态，想象她正在逐渐变的二次元，随后慢慢睁开眼睛：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/03.jpg"></p>
+<p>现在这幅画已经变得完全不同了。</p>
+<p>其实这就是一个扩散模型工作的基本流程了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/04.jpg"></p>
+<p>在这个例子里，你可以把自己代入到执行绘画指令的 AI 角色：</p>
+<ol>
+<li>首先你需要对图像通过增加噪声的方式进行 “扩散”（分散特征信息），也就是让它在你脑海中变得更模糊（就像眯着眼睛的你）</li>
+<li>当内容模糊了以后，你就有更充分的想象空间从原本的图像形态中抽离：<ul>
+<li>提取你之前看过的二次元图像的特征（深度学习）</li>
+<li>和当前图像的特征建立关联、糅合</li>
+</ul>
+</li>
+<li>对你脑海中加工过的图像进行去噪（逆向扩散），使它在二次元的方向上逐渐变得清晰</li>
+<li>当你睁开眼睛的时候，这副图像就已经被你根据二次元的形象重新绘制过了</li>
+</ol>
+<hr>
+<p>这个原理可以为我们在后面 AI 绘画的实操阶段提供理论基础和指导思想。</p>
+<p>当然这个过程被简化过了，实际上代码层面的实现远比这个复杂得多，但现阶段也并不需要知道得太多。</p>
+<h2 id="0x20-SD-安装"><a href="#0x20-SD-安装" class="headerlink" title="0x20 SD 安装"></a>0x20 SD 安装</h2><p>现在是 AI 百花齐放的时代，我相信你之前肯定听过甚至了解过 Midjourney、 Stable-Diffusion （下文简称 SD）等一些知名的作画工具。</p>
+<p>其实目前市面上大多数商业 AI 绘画工具，其实都是基于 SD 开发的，主要是因为在 SD 全面开源之后，在社区出现了大量丰富的模型，而且通过算法迭代，它将 AI 绘画的精细度提上了一个新的台阶，可以在民用级显卡的电脑上、并能在秒级时间内完成图片产出。</p>
+<p>现在 SD 已经可以非常轻松地绘制出各种风格的作品，比如动漫风、插画立绘、国风、水墨风、3D 建模，甚至是照片级的拟真图像，而且借助 LoRA、ControlNet 等衍生功能，SD 还可以做到精准控制美术风格、角色细节、姿势动作构图等。</p>
+<p>而社区的优势是商业产品很难具备的，而且商业产品需要考虑各种出图限制（费用、网速、内容等），所以我最终选择了 NovelAI —— 它是在以 SD 为底层框架的基础上、兼顾用户体验而产生的一款完全免费的产品，支持图形化管理版本、模型、绘画管理等：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/05.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/06.jpg"></p>
+<hr>
+<h3 id="0x21-配置要求"><a href="#0x21-配置要求" class="headerlink" title="0x21 配置要求"></a>0x21 配置要求</h3><ol>
+<li>系统: Windows（Win10+） 或 Mac</li>
+<li>显卡: 8G 以上的独显（优先 Nvidia）</li>
+</ol>
+<p>显卡是影响出图的最核心因素：</p>
+<ul>
+<li>显存：直接影响能否出高分辨率的图片（<code>512x512</code> 都画不出，怎么画高清？）、无法加载太多模型限制出图、甚至可能爆内存中止绘制。后期会影响训练规模。</li>
+<li>性能：直接影响出图效率。AI 绘画其实就是抽卡的过程，很多时候不会一次就得到想要的图片的，需要反复尝试去修改参数。效率太低的显卡几分钟才出一张图，会把你的兴趣耗光的</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/07.jpg" alt="各显卡绘制同一张图片的时间"></p>
+<hr>
+<h3 id="0x22-SD-安装步骤"><a href="#0x22-SD-安装步骤" class="headerlink" title="0x22 SD 安装步骤"></a>0x22 SD 安装步骤</h3><ol>
+<li>预装: <a target="_blank" rel="noopener" href="https://www.nvidia.cn/Download/index.aspx?lang=cn">CUDA</a>（如何选择 CUDA 版本，可以参考我的这篇文章《<a href="https://exp-blog.com/deeplearn/openpose-bian-yi-zhi-yin/">OpenPose 编译指引</a>》）</li>
+<li>预装：<a target="_blank" rel="noopener" href="https://www.python.org/">python 3.10.X</a> （目前最优版本是 3.10.8）</li>
+<li>预装: <a target="_blank" rel="noopener" href="https://git-scm.com/download">Git</a></li>
+<li>下载 <a target="_blank" rel="noopener" href="https://space.bilibili.com/12566101">秋葉aaaki</a> 大佬的 <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1iM4y1y7oA/">novelai-webui-aki-v4</a> 整合包（已正式命名为 “绘世”），解压后通过 <code>A启动器.exe</code> 一键启动即可（视频有详细安装指引）。这个 NovelAI 功能齐备、方便后期更新管理，最适合新手使用。<ul>
+<li>注意事项：</li>
+<li>NovelAI 安装路径不要在系统盘，路径尽可能短，绝对不要有中文、空格、特殊字符</li>
+<li>NovelAI 所在的盘符至少有 50GB 以上的空间（后续放入的模型动辄 2G-7G/个，总大小可能几十上百 GB）</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="0x23-模型安装步骤"><a href="#0x23-模型安装步骤" class="headerlink" title="0x23 模型安装步骤"></a>0x23 模型安装步骤</h3><p>假设你的 NovelAI 安装位置在 <code>%{NovelAI}</code>。</p>
+<p>你在启动前，需要检查 <code>%{NovelAI}/models/Stable-diffusion/</code> 目录是否为空，这个目录是存放 AI 绘画<strong>主模型</strong>的目录，SD 要求必须至少要有一个主模型才能运行。</p>
+<p>所以如果目录为空，可以先去 <a target="_blank" rel="noopener" href="https://huggingface.co/">huggingface（抱脸）</a> 下载这两个热门模型放到目录下：</p>
+<ul>
+<li>SD 官方基础模型： <a target="_blank" rel="noopener" href="https://huggingface.co/runwayml/stable-diffusion-v1-5/blob/main/v1-5-pruned-emaonly.safetensors">stable-diffusion-v1-5</a></li>
+<li>二次元风格模型： <a target="_blank" rel="noopener" href="https://huggingface.co/WarriorMama777/OrangeMixs/blob/main/Models/AbyssOrangeMix3/AOM3A1B_orangemixs.safetensors">AbyssOrangeMix3</a>（海外非常受欢迎的，昵称 “深渊橘”）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/09.webp"></p>
+<details>
+<summary><b>模型是什么？</b></summary>
+<br>
+
+<p>NovelAI 只是在 SD 外围封装的一个 “壳”，它和 SD 本身都是没办法生成图片的，那么 AI 是从哪里学会画出各种绘画风格的呢？</p>
+<p>其实 AI 出图的经验，就来自一些使用图片素材训练出来的大模型。</p>
+<p>不同的模型可以给你的作品带来完全不同的画面内容和画风，这也是 AI 阅片无数的底气所在。</p>
+<p>可以把模型类比成一本字典，AI 拿着汉语字典、英语字典，就能根据你给它的提示词去翻字典，从而画出国风、欧美风的图片。</p>
+<blockquote>
+<p>更多关于模型的介绍可以参看本系列的《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">AI 绘画模型原理扫盲</a>》</p>
+</blockquote>
+</details>
+
+<h2 id="0x30-云部署-SD（可选）"><a href="#0x30-云部署-SD（可选）" class="headerlink" title="0x30 云部署 SD（可选）"></a>0x30 云部署 SD（可选）</h2><p>假如你本地配置不足以支撑运行 SD，还可以选择在云上部署。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/00.jpg"></p>
+<h3 id="0x31-Google-Colab（推荐）"><a href="#0x31-Google-Colab（推荐）" class="headerlink" title="0x31 Google Colab（推荐）"></a>0x31 Google Colab（推荐）</h3><p>这是完全免费的、一键部署方式，缺点是每次部署只能使用几个小时，过期需要重新部署（大概 10min）。但是尝鲜或演示完全够用了。</p>
+<ol>
+<li>首先你需要注册一个 Google 账号。</li>
+<li>在 Github 上找到这个开源项目 <a target="_blank" rel="noopener" href="https://github.com/s4afa451dgf415f/colab_stable_diffusion">colab_stable_diffusion</a></li>
+<li>在线打开文件 <a target="_blank" rel="noopener" href="https://github.com/s4afa451dgf415f/colab_stable_diffusion/blob/main/colab_stable_diffusion(Fixed%20the%20suspicion%20of%20mining).ipynb">colab_stable_diffusion(Fixed the suspicion of mining).ipynb</a></li>
+<li>然后点击按钮 <code>Open in Colab</code>，会自动跳转到 Google ，<strong>操作过程中需要授权</strong>（目前不会收取费用，而且会自动释放，放心使用）</li>
+<li>参考下图点击播放按钮，即可自动部署 SD </li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/20.jpg"></p>
+<ol start="6">
+<li>根据提示，在第 4 步部署完成后，可以找到 SD 的访问地址</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/21.jpg"></p>
+<ol start="7">
+<li>在最后这里可以输入模型地址后、点击播放按钮，即可下载自定义模型到 Google 云盘</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/22.jpg"></p>
+<p>效果还不错，还是可以一用的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/23.jpg"></p>
+<h3 id="0x32-阿里云"><a href="#0x32-阿里云" class="headerlink" title="0x32 阿里云"></a>0x32 阿里云</h3><p>阿里云部署 SD 可以细读这篇文章《<a target="_blank" rel="noopener" href="https://developer.aliyun.com/article/1211257?spm=5176.gccTicketClientMobile_detail.0.0.97e84b13xFlLJn">如何用 Serverless 一键部署 Stable Diffusion</a>》，头三个月有免费额度，但是 NAS 资源需要根据使用量动态支付一定费用。</p>
+<h2 id="0x40-认识-SD-WebUI"><a href="#0x40-认识-SD-WebUI" class="headerlink" title="0x40 认识 SD WebUI"></a>0x40 认识 SD WebUI</h2><p><code>A启动器</code> 的界面就不过多介绍了，主要是用于 SD 版本和模型下载/管理器，操作很简单，按钮的功能就是字面的意思，用几次就理解了。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/05.jpg"></p>
+<p>第一次使用如果怕麻烦，直接点击右下角的 <code>一键启动</code> 就好，它会自动运行 SD 程序启动，并在浏览器打开一个 SD WebUI 页面。</p>
+<blockquote>
+<p>如果没有自动打开，可以访问： <a target="_blank" rel="noopener" href="http://127.0.0.1:7860/">http://127.0.0.1:7860/</a></p>
+</blockquote>
+<p><a target="_blank" rel="noopener" href="https://github.com/AUTOMATIC1111/stable-diffusion-webui">SD WebUI</a> 是我们以后作画的主要操作页面，它集成了许多在代码层面非常繁琐的功能，并将里面的各项参数的条件转化成了非常直观的选项数值与滑块。</p>
+<p>目前开源社区里面 90% 以上的拓展插件都是基于 SD Web UI 去研发的，所以很有必要学会怎么使用它。</p>
+<p>参考下图，SD WebUI 界面可以大概分为 5 个区域：</p>
+<ol>
+<li>模型选择区: 选择作画的模型</li>
+<li>功能选择区: 选择如何作画</li>
+<li>参数输入区: 根据喜好设置作画的 “命令” 参数</li>
+<li>图像输出区: AI 根据设定的 “命令” 绘图的位置</li>
+<li>异常输出区: 绘图过程中出现异常的显示位置</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/08.jpg"></p>
+<hr>
+<h3 id="0x41-模型选择区"><a href="#0x41-模型选择区" class="headerlink" title="0x41 模型选择区"></a>0x41 模型选择区</h3><p>在界面左上角有一个名为 “stable defusion 模型” 的下拉框，如果你刚刚有下载我所推荐的两个模型，可以从下拉列表找到它们。</p>
+<p>前面安装时也提到过了，模型的存储目录在 <code>%{NovelAI}/models/Stable-diffusion/</code>，现在先记住这个目录就可以了，它是你以后新增更多模型的固有基地。</p>
+<p>当有新模型添加到这个目录，点击下拉框旁边的刷新按钮，就可以看到新的模型了。</p>
+<p>切换新的模型时需要等待十几秒加载，然后就可以使用了。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/10.jpg"></p>
+<blockquote>
+<p>在系列 02《<a href="https://exp-blog.com/ai/sd-ru-men-02-ai-hui-hua-mo-xing-sao-mang/">AI 绘画模型扫盲</a>》中会介绍各种不同绘画风格的模型获取方式及使用场景</p>
+</blockquote>
+<hr>
+<h3 id="0x42-功能选择区"><a href="#0x42-功能选择区" class="headerlink" title="0x42 功能选择区"></a>0x42 功能选择区</h3><h4 id="文生图-amp-图生图"><a href="#文生图-amp-图生图" class="headerlink" title="文生图 &amp; 图生图"></a>文生图 &amp; 图生图</h4><ul>
+<li><a href="https://exp-blog.com/ai/sd-ru-men-04-wen-sheng-tu/">文生图</a>： 利用提示词生成图片</li>
+<li><a href="https://exp-blog.com/ai/sd-ru-men-05-tu-sheng-tu/">图生图</a>： 利用提示词和参考图片、生成图片</li>
+</ul>
+<p>这是两种最基本的绘画基本方式，在后面的系列会展开说明。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/06.jpg"></p>
+<h4 id="附加功能"><a href="#附加功能" class="headerlink" title="附加功能"></a>附加功能</h4><p>目前主要对图片进行 AI 放大处理，它可以让你生成更清晰的大图。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/11.jpg"></p>
+<h4 id="图片信息"><a href="#图片信息" class="headerlink" title="图片信息"></a>图片信息</h4><p>查询已生成图片的提示词、模型、参数、随机种子等信息。当别人分享他所绘制的图片给你时，会很有用。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/12.jpg"></p>
+<h4 id="图库浏览器"><a href="#图库浏览器" class="headerlink" title="图库浏览器"></a>图库浏览器</h4><p>每次 AI 在生成一批图片后，都不需要人工保存，这些图片会自动保存到 <code>%{NovelAI}/outputs/</code> 对应的目录下。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/14.jpg"></p>
+<p>但是 SD WebUI 提供了一个更方便的 图库浏览器 功能，在这里面可以按照类目查看到通过不同方式生成出来的图像。</p>
+<p>如果想要把它导出来，就像在浏览器里保存一张图片一样右键另存为即可。</p>
+<p>而且图库浏览器还有许多妙用，例如可以直接查看图片的生成信息、快速对图片进行图生图局部重绘等等。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/13.jpg"></p>
+<h4 id="Tag反推（Tagger）"><a href="#Tag反推（Tagger）" class="headerlink" title="Tag反推（Tagger）"></a>Tag反推（Tagger）</h4><p>当我们从网上拿到一张不知来源的图片想用来当图生图的参考素材时，就可以利用这个功能反推提示词，以便把生成的图片限制在一定的范围内。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/15.jpg"></p>
+<p>例如我在开头介绍原理时重回的莱娜图，就是借助反推功能生成了莱娜的提示词：</p>
+<pre class="line-numbers language-shell"><code class="language-shell">1girl, hat, long hair, looking at viewer, solo, blurry, realistic, closed mouth, looking back, lips, bare shoulders, upper body, blurry background, black hair, depth of field, brown hair, from behind, white headwear<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后再借助二次元模型 <a target="_blank" rel="noopener" href="https://huggingface.co/WarriorMama777/OrangeMixs/">深渊橘</a> 和 LoRA 插件对她进行重绘。</p>
+<p>我们可以看看，如果没有提示词，其他参数保持一致，在单纯图生图的情况下 AI 就会完全放飞自我，很有可能画出来的就是另一个东西了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/16.jpg"></p>
+<h4 id="设置"><a href="#设置" class="headerlink" title="设置"></a>设置</h4><p>在这里可以设定各种和绘图过程相关的选项，例如图像的保存路径、采样参数等等。</p>
+<p>现阶段刚入门还不熟悉，维持一切默认一般就不会出问题。</p>
+<p>在本系列的后面用到时会提及相关的配置项。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/17.jpg"></p>
+<h4 id="扩展"><a href="#扩展" class="headerlink" title="扩展"></a>扩展</h4><p>这里主要是用来安装和管理一些额外的插件的。</p>
+<p>为什么有些大佬的 SD WebUI 和你的长得不太一样，功能也多了许多，就是这里在搞怪。</p>
+<p>有些安装到你 SD WebUI 里的插件会在界面添加额外的标签，例如【可选附加网络（LoRA 插件）】就是要安装 <a target="_blank" rel="noopener" href="https://gitcode.net/ranting8323/sd-webui-additional-networks.git">sd-webui-additional-networks</a> 这个插件才会出现的。</p>
+<p>在本系列的后面用到时会提及相关的插件安装。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/18.jpg"></p>
+<h2 id="0x50-其他区域-功能"><a href="#0x50-其他区域-功能" class="headerlink" title="0x50 其他区域/功能"></a>0x50 其他区域/功能</h2><p>下面这些先跳过，在本系列的后面，<strong>有相关演示场景</strong>，到时会讲述，这里限于篇幅不再展开：</p>
+<ul>
+<li>功能选择区<ul>
+<li>模型合并</li>
+<li>训练</li>
+<li>模型格式转换</li>
+</ul>
+</li>
+<li>参数输入区</li>
+<li>图像输出区</li>
+<li>异常输出区</li>
+</ul>
+<h2 id="0xF0-参考资料"><a href="#0xF0-参考资料" class="headerlink" title="0xF0 参考资料"></a>0xF0 参考资料</h2><ul>
+<li>《<a target="_blank" rel="noopener" href="https://guide.novelai.dev/">AI 作图知识库(教程)</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="http://www.jrmos.com/posts/736">NovelaiAI 魔导书 - 风格化教学与研究分享</a>》</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/">https://exp-blog.com/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/ai/sd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fai%2Fsd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju%2F&amp;body=%E3%80%8CSD%20%E9%9B%B6%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8%2001%E3%80%8DAI%20%E7%BB%98%E7%94%BB%E5%8E%9F%E7%90%86%E4%B8%8E%E5%B7%A5%E5%85%B7%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fai%2Fsd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fai%2Fsd-ru-men-01-ai-hui-hua-yuan-li-yu-gong-ju%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%AF%BC%E8%88%AA"><span class="toc-text">0x00 导航</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-AI-%E7%BB%98%E7%94%BB%E5%8E%9F%E7%90%86"><span class="toc-text">0x10 AI 绘画原理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-SD-%E5%AE%89%E8%A3%85"><span class="toc-text">0x20 SD 安装</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-%E9%85%8D%E7%BD%AE%E8%A6%81%E6%B1%82"><span class="toc-text">0x21 配置要求</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-SD-%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">0x22 SD 安装步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-%E6%A8%A1%E5%9E%8B%E5%AE%89%E8%A3%85%E6%AD%A5%E9%AA%A4"><span class="toc-text">0x23 模型安装步骤</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E4%BA%91%E9%83%A8%E7%BD%B2-SD%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x30 云部署 SD（可选）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-Google-Colab%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">0x31 Google Colab（推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E9%98%BF%E9%87%8C%E4%BA%91"><span class="toc-text">0x32 阿里云</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E8%AE%A4%E8%AF%86-SD-WebUI"><span class="toc-text">0x40 认识 SD WebUI</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x41-%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9%E5%8C%BA"><span class="toc-text">0x41 模型选择区</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x42-%E5%8A%9F%E8%83%BD%E9%80%89%E6%8B%A9%E5%8C%BA"><span class="toc-text">0x42 功能选择区</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%96%87%E7%94%9F%E5%9B%BE-amp-%E5%9B%BE%E7%94%9F%E5%9B%BE"><span class="toc-text">文生图 &amp; 图生图</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%99%84%E5%8A%A0%E5%8A%9F%E8%83%BD"><span class="toc-text">附加功能</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9B%BE%E7%89%87%E4%BF%A1%E6%81%AF"><span class="toc-text">图片信息</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9B%BE%E5%BA%93%E6%B5%8F%E8%A7%88%E5%99%A8"><span class="toc-text">图库浏览器</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Tag%E5%8F%8D%E6%8E%A8%EF%BC%88Tagger%EF%BC%89"><span class="toc-text">Tag反推（Tagger）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE"><span class="toc-text">设置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%89%A9%E5%B1%95"><span class="toc-text">扩展</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E5%85%B6%E4%BB%96%E5%8C%BA%E5%9F%9F-%E5%8A%9F%E8%83%BD"><span class="toc-text">0x50 其他区域&#x2F;功能</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">0xF0 参考资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,736 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Switch RetroArch 万能模拟器安装使用笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Switch RetroArch 万能模拟器安装使用笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/game/switch/retroarch-sop/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+      
+    </div>
+    <h1>Switch RetroArch 万能模拟器安装使用笔记</h1>
+    <p class="meta">EXP · 2025-11-01</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>书接前文《<a href="../dbi-install-games">Switch 使用 DBI 安装免费游戏笔记</a>》我们提到，可以通过安装 RetroArch 万能模拟器，Switch 就能畅玩许多复古的童年大作：</p>
+<iframe src="https://player.bilibili.com/player.html?autoplay=0&amp;bvid=BV1NryxB4E3U" width="100%" height="460" title="Switch RetroArch 万能模拟器效果演示" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="true">
+</iframe>
+
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/00.jpg"></p>
+<p><a target="_blank" rel="noopener" href="https://www.retroarch.com/">RetroArch</a>（下文简称 RA）是一个<a target="_blank" rel="noopener" href="https://github.com/libretro/RetroArch">开源</a>的多平台模拟器。</p>
+<p>几乎所有能运行程序的设备都能安装 RetroArch：</p>
+<ul>
+<li>桌面系统： Windows 系列、macOS 系列、Linux 系列</li>
+<li>移动设备： Android（含电视、掌机）、iOS、iPad</li>
+<li>游戏主机： 任天堂系列、PS 系列、Xbox 系列、SEGA 系列</li>
+<li>其他平台： Steam、浏览器、单片机</li>
+</ul>
+<p>同时它支持上百种核心，几乎覆盖所有八十年代到千禧年间的复古游戏系统：</p>
+<ul>
+<li>任天堂系列核心：小霸王/FC/NES、GB/GBC、GBA、NDS、3DS、Switch</li>
+<li>SEGA 系列核心：Master System、Mega Drive、Saturn、Dreamcast</li>
+<li>索尼系列核心： PS1、PS2、PSP（PPSSPP）</li>
+<li>Xbox 系列核心： xemu</li>
+<li>街机系列核心： MAME、FBNeo、Capcom CPS、Neo Geo</li>
+</ul>
+<p>它唯一的缺点是定制化过于灵活，且官方说明文档又极其艰涩复杂、甚至一般玩家可能都看不懂。</p>
+<p>如何配置出一台适合自己的 RA ？很多时候，老玩家以为都知道就懒得说；新入坑的玩家不知道又找不到。</p>
+<p>我为了在 Switch 折腾一个 RA，几乎花了一周时间才逐渐摸清了入门的门道，特此尽可能把细节记录下来分享给大家参考。</p>
+<p>如果有些地方没有记录，说明我也不知道。</p>
+<h2 id="0x10-版本与下载"><a href="#0x10-版本与下载" class="headerlink" title="0x10 版本与下载"></a>0x10 版本与下载</h2><p>要安装 RA 到 Switch 上，首先 Switch 得是大气层双系统。</p>
+<p>截至 2025-11-01，最新版本为：</p>
+<ul>
+<li>Switch: <code>20.5.0|AMS 1.9.5|E</code></li>
+<li>RetroArch: <code>1.21.0</code></li>
+</ul>
+<p>如果你的 Switch 大气层版本比较旧又不想升级，需要去官网自行找到 RA 适用的 Switch 版本。</p>
+<p>但无论是什么版本，都建议只在官网下载，好多所谓的整合包版本都很古早了，而且大多是东抄西抄的缝合怪，有 rom 没核心的情况特别普遍，如果你不了解版本是否兼容，安装后 Switch 不一定能打开，甚至会触发系统崩溃：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/01.JPG"></p>
+<blockquote>
+<p>当然如果你想升级大气层，也可以参考《<a href="../atmosphere-firmware-upgrade">Switch 大气层与系统版本升级笔记</a>》</p>
+</blockquote>
+<p>这里提供一下 RA 官网的下载入口。</p>
+<p>首先在 <a target="_blank" rel="noopener" href="https://www.retroarch.com/?page=platforms">https://www.retroarch.com/?page=platforms</a> 找到安装在 switch 平台的版本：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/02.jpg"></p>
+<p>下载解压后你会得到最新版的纯净 RA ，这里下载的是最新的 <code>1.21.0</code> 版本，解压后只有 3 个目录/文件 ：</p>
+<ul>
+<li><code>retroarch</code>: RA 主体目录</li>
+<li><code>switch</code>: 里面只有一个 <code>retroarch_switch.nro</code> 启动文件</li>
+<li><code>retroarch.jpg</code>: Logo 图片</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/03.jpg"></p>
+<h2 id="0x20-安装"><a href="#0x20-安装" class="headerlink" title="0x20 安装"></a>0x20 安装</h2><p>安装非常简单，使用数据线或读卡器，把这 3 个目录/文件全部复制到 SD 卡的根目录即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/04.jpg"></p>
+<h2 id="0x30-启动"><a href="#0x30-启动" class="headerlink" title="0x30 启动"></a>0x30 启动</h2><h3 id="0x31-NRO-官方提供的标准方法"><a href="#0x31-NRO-官方提供的标准方法" class="headerlink" title="0x31 NRO: 官方提供的标准方法"></a>0x31 NRO: 官方提供的标准方法</h3><p>其实从安装文件可知，RA 官方只提供了 <code>retroarch_switch.nro</code> 启动文件，且官网也已经声明了仅提供 <code>通过 Title Takeover 标题接管</code> （即 NRO）的启动方式。</p>
+<p>所以安装后，在主界面的游戏列表是看不到 RA 的。</p>
+<p>NRO 的启动方法虽然很麻烦，但是必须得知道，启动步骤如下 ——</p>
+<p>首先切换到主界面：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/05.JPG"></p>
+<p>按住 R 键不放，选择任意游戏、并按下 A 键。</p>
+<p>此时如果出现用户选择列表，也不要松开 R 键，选择任意用户、并再次按下 A 键。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/06.JPG"></p>
+<p>只要 R 键没有松开过，此时不是进入游戏，而是会打开相册：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/07.JPG"></p>
+<p>此时可以松开 R 键了，在相册里面找到 Retroarch，直接按 A 键就可以真正打开 RA ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/08.JPG"></p>
+<p>千万注意：<strong>不要直接进入相册运行 Retroarch，否则系统会崩溃的</strong>：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/01.JPG"></p>
+<hr>
+<h3 id="0x32-NSP-社区提供的快捷方法"><a href="#0x32-NSP-社区提供的快捷方法" class="headerlink" title="0x32 NSP: 社区提供的快捷方法"></a>0x32 NSP: 社区提供的快捷方法</h3><p>不难发现，NRO 的启动方法非常麻烦，那为什么官方依然不愿提供主菜单可以直接启动的快捷方式呢 ？</p>
+<p>在 <a target="_blank" rel="noopener" href="https://www.reddit.com/r/SwitchHacks/comments/b7mc9e/retroarch_forwarder_any_version_nsp/">Reddit 社区</a> 有人问过类似的问题，虽然官方未作出正式回应，但推测原因是：提供 NSP 意味着要像 “完整安装包” 那样发布，此种格式易被用于未授权分发或游戏破解场景，官方可能出于规避法律风险考虑而不提供 NSP。</p>
+<p>不过，官网也提到了 “玩家可以使用 NRO 制作自己的 Forwarder NSP”。</p>
+<p>而所谓的 <code>Forwarder NSP</code> 实际上只是一个“快捷方式”，内部还是调用原来的 <code>.nro</code>，但是这个快捷方式是通过 NSP 安装的，所以可以像正规游戏一样出现在主界面，点图标即可运行。</p>
+<p>社区提供了一个 <a target="_blank" rel="noopener" href="https://nsp-forwarder.n8.io/retroarch?advanced">在线版的 Forwarder NSP 转换工具</a>，不仅支持其他游戏的 <code>.nro</code> 通用转换，甚至针对 RA 的 <code>.nro</code> 专门提供了一个转换入口：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/09.jpg"></p>
+<p>但是这个工具的使用不在本文的讨论范围中，有兴趣可以自行搜索。</p>
+<p>这里直接提供一个从 <code>RetroArch 1.21.0</code> 的 NRO 转换得到的 NSP 文件：</p>
+<blockquote>
+<p>点击下载: <a href="./retroarch.1.21.0.nsp.zip">retroarch.1.21.0.nsp.zip</a> （仅适用 RA 1.21.0 版本，其他版本可能会引起系统崩溃）</p>
+</blockquote>
+<p>下载解压后，可以得到 <code>retroarch.nsp</code>，连接数据线后，通过 <code>DBI/MTP</code> 安装即可。</p>
+<p>至于NSP 的具体安装方法可参考《<a href="../dbi-install-games">Switch 使用 DBI 安装免费游戏笔记</a>》，此处就不重复赘述了。</p>
+<p>安装完成后，主界面会出现 RA 的启动入口 “万能模拟器”：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/10.JPG"></p>
+<p>直接运行它即可直接进入 RA ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/08.JPG"></p>
+<h2 id="0x40-模拟器配置"><a href="#0x40-模拟器配置" class="headerlink" title="0x40 模拟器配置"></a>0x40 模拟器配置</h2><h3 id="0x41-汉化界面"><a href="#0x41-汉化界面" class="headerlink" title="0x41 汉化界面"></a>0x41 汉化界面</h3><p>默认界面是英文的，这里首先要改成汉化界面，否则不少配置都很难理解。</p>
+<p>依次点击： Settings <code>-&gt;</code> User interface <code>-&gt;</code> Language 可选择界面语言。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/11.jpg"></p>
+<p>但是 RA 对中文支持不太好，汉化程度只有 75% ~ 95% ，而且刚切换时会出现一些字乱码看不到：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/12.JPG"></p>
+<p>解决方法也很简单：切换中文后，按 Home 键回到首页，然后按 X 键关掉 RA，再重新打开 RA，就正常了。</p>
+<p>虽然说汉化程度只有 75% ~ 95%，但实际上基本看不到乱码了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/13.JPG"></p>
+<h3 id="0x42-切换主题"><a href="#0x42-切换主题" class="headerlink" title="0x42 切换主题"></a>0x42 切换主题</h3><p>默认的主题比较正式，没有那种复古掌机的感觉，内置了其他主题可以切换。</p>
+<p>依次点击： 设置 <code>-&gt;</code> 界面 <code>-&gt;</code> 菜单。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/14.jpg"></p>
+<p>内置只有 4 个主题：</p>
+<ul>
+<li><code>glui</code></li>
+<li><code>ozone</code>: 默认</li>
+<li><code>rgui</code></li>
+<li><code>xmb</code>: 颇有 PSP 风格</li>
+</ul>
+<p>推荐使用 xmb 主题：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/15.JPG"></p>
+<p>重启 RA 后就会变成类似 PSP 的掌机主题：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/16.JPG"></p>
+<h3 id="0x43-更多配置"><a href="#0x43-更多配置" class="headerlink" title="0x43 更多配置"></a>0x43 更多配置</h3><p>基本通用的配置就是语言和主题，其他配置诸如游戏遮罩、着色器、超频等都属于个性化定制，喜欢抠细节的同学，可以到官网或者 B 站学习如何配置，本文不再展开。</p>
+<p>这里提供 RA 的官方手册：</p>
+<ul>
+<li>《<a target="_blank" rel="noopener" href="https://docs.libretro.com/guides/install-windows/">玩家版</a>》</li>
+<li>《<a target="_blank" rel="noopener" href="https://docs.libretro.com/development/libretro-overview/">开发者版</a>》</li>
+</ul>
+<h2 id="0x50-游戏添加"><a href="#0x50-游戏添加" class="headerlink" title="0x50 游戏添加"></a>0x50 游戏添加</h2><h3 id="0x51-添加-roms-目录"><a href="#0x51-添加-roms-目录" class="headerlink" title="0x51 添加 roms 目录"></a>0x51 添加 roms 目录</h3><p>在 SD 卡的根目录新建一个 roms 目录，用于存放游戏 rom 。</p>
+<p>roms 下面在根据掌机类型，创建不同的子目录，如：</p>
+<ul>
+<li><code>rom/FC</code>: 用于存放小霸王游戏 rom， <code>*.nes</code> 类型</li>
+<li><code>rom/GBC</code>: 用于存放 GB 游戏 rom， <code>*.gb/gbc</code> 类型</li>
+<li><code>rom/GBA</code>: 用于存放 GBA 游戏 rom， <code>*.gba</code> 类型</li>
+<li><code>rom/NDS</code>: 用于存放 NDS 游戏 rom， <code>*.nds</code> 类型</li>
+<li><code>rom/PSP</code>: 用于存放 PSP 游戏 rom， <code>*.iso</code> 类型</li>
+<li><code>rom/PCE</code>: 用于存放 NEC 游戏 rom， <code>*.pce</code> 类型</li>
+</ul>
+<p>然后把自己喜欢玩的游戏放进去对应的子目录即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/17.jpg"></p>
+<p>这里注意几点：</p>
+<ol>
+<li>目录位置和名称不是绝对的，自己喜欢就就好</li>
+<li>RA <strong>不支持中文</strong>目录/文件名，否则无法识别（先使用英文/拼音，下文会指引如何修改为中文）</li>
+<li>RA 在扫描 roms 时会根据文件名排序，，所以 rom 文件名称建议增加 001、002 等前缀序号，方便找到游戏</li>
+</ol>
+<h3 id="0x52-设置-roms-目录"><a href="#0x52-设置-roms-目录" class="headerlink" title="0x52 设置 roms 目录"></a>0x52 设置 roms 目录</h3><p>把游戏放到 roms 后，回到 Switch 的 RA 。</p>
+<p>依次点击： 设置 <code>-&gt;</code> 文件夹 <code>-&gt;</code> 开始文件夹。</p>
+<p>选择刚刚在 SD 卡中创建的 roms 目录： <code>/roms</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/18.jpg"></p>
+<p>设置 roms 的开始文件夹，可以方便后面扫描游戏列表。</p>
+<h3 id="0x53-扫描游戏列表"><a href="#0x53-扫描游戏列表" class="headerlink" title="0x53 扫描游戏列表"></a>0x53 扫描游戏列表</h3><p>现在可以根据 roms 分类好的游戏目录，依次扫描到 RA 里面了。</p>
+<p>依次点击： 菜单 <code>-&gt;</code> 导入 <code>-&gt;</code> 手动扫描。</p>
+<blockquote>
+<p>注意不要选第一项 “扫描文件夹”，虽然是自动扫描，但它只能根据 rom 的文件名匹配 RA 内置的数据库，问题是我们的 rom 都是改过名字的，也不知道 RA 内置了什么名字，所以 99% 都不会扫描到任何游戏。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/19.jpg"></p>
+<p>现在进入【手动扫描】的设置界面，这里以 PCE 系列游戏举例（FC、GBA 等都是一样的方法）。</p>
+<p>点击 <code>游戏文件夹</code>，由于前面设置了 <code>开始文件夹</code> 为 <code>/roms</code>，所以直接可以看到 <code>/roms</code> 下面的子目录。</p>
+<p>选择 <code>PCE</code>，然后点击 <code>&lt;扫描此文件夹&gt;</code></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/20.jpg"></p>
+<p><code>系统名称</code> 不需要修改，默认是跟随扫描目录的名称，这里就是 <code>PCE</code>，记住它，后面有用。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/21.JPG"></p>
+<p><code>默认核心</code> 就是选择这个目录下的 roms 默认用什么模拟器运行。</p>
+<p>这里给出常用 roms 的推荐核心：</p>
+<table>
+<thead>
+<tr>
+<th align="center">rom 类型</th>
+<th align="center">RA 核心</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">FC</td>
+<td align="center">Nintendo - NES / Famicom (FCEUmm)</td>
+</tr>
+<tr>
+<td align="center">GB/GBC</td>
+<td align="center">Nintendo - Game Boy Advance (mGBA)</td>
+</tr>
+<tr>
+<td align="center">GBA</td>
+<td align="center">Nintendo - Game Boy Advance (mGBA)</td>
+</tr>
+<tr>
+<td align="center">NDS</td>
+<td align="center">Nintendo - DS (DeSmuME)</td>
+</tr>
+<tr>
+<td align="center">PSP</td>
+<td align="center">Sony - PlayStation Portable (PPSSPP)</td>
+</tr>
+<tr>
+<td align="center">PCE</td>
+<td align="center">NEC - PC Engine SuperGrafx (Beetle SuperGrafx)</td>
+</tr>
+</tbody></table>
+<p>现在正在扫描 PCE 游戏，因此选择核心 <code>NEC - PC Engine SuperGrafx (Beetle SuperGrafx)</code> ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/22.jpg"></p>
+<p>点击 <code>开始扫描</code> 后，等待左下角出现 <code>扫描完成</code> 提示即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/23.JPG"></p>
+<p>现在回退到 RA 最顶层菜单，往右边拉，就可以看到成功导入了 PCE 游戏列表：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/24.jpg"></p>
+<p>至此 PCE 游戏已经添加到 RA 里面了。</p>
+<h2 id="0x60-游戏设置"><a href="#0x60-游戏设置" class="headerlink" title="0x60 游戏设置"></a>0x60 游戏设置</h2><p>但是对比其他已经添加的 FC、GBA、PSP 等游戏列表：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/16.JPG"></p>
+<p>不难发现 PCE 的游戏列表存在几个问题：</p>
+<ul>
+<li>游戏列表的 Logo 是个小火箭，不好辨识这是 PCE 游戏</li>
+<li>游戏名称是英文的，不好找游戏</li>
+<li>游戏没有缩略图，不好找游戏</li>
+</ul>
+<p>所以接下来需要丰富游戏列表的细节设置。</p>
+<h3 id="0x61-设置游戏列表-Logo"><a href="#0x61-设置游戏列表-Logo" class="headerlink" title="0x61 设置游戏列表 Logo"></a>0x61 设置游戏列表 Logo</h3><p>首先把游戏列表的默认小火箭 Logo 换掉。</p>
+<p>这里要用到前面的两个相关设置：</p>
+<ol>
+<li>RA 主题切换到了 <code>xmb</code></li>
+<li>扫描 PCE 游戏列表时，<strong>系统名称</strong>为 <code>PCE</code>（后面很多配置会用到）</li>
+</ol>
+<p>修改的方法很简单，在 SD 卡打开 xmb 主题的图片资源目录，位置在 <code>/retroarch/assets/xmb/monochrome/png</code>。</p>
+<blockquote>
+<p>如果是其他主题，则对应位置是 <code>/retroarch/assets/${主题名称}/monochrome/png</code></p>
+</blockquote>
+<p>里面存储了游戏列表会用到 Logo，默认是根据 <strong>系统名称</strong> 去关联对应的 Logo 的，当找不到系统名称时，就会使用默认 Logo :</p>
+<ul>
+<li><code>default.jpg</code>: 默认游戏列表本身的 Logo</li>
+<li><code>default-content.jpg</code>:  默认游戏列表内、每个游戏前面的 Logo</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/26.jpg"></p>
+<p>因此希望替换游戏列表 Logo 时，可以挑选比较相像的 Logo，<strong>复制并重命名</strong>为：</p>
+<ul>
+<li><code>${系统名称}.jpg</code></li>
+<li><code>${系统名称}-content.jpg</code></li>
+</ul>
+<blockquote>
+<p>当然也可以自己制作，注意图片格式必须为 <code>*.jpg</code>，大小为 <code>256x256</code>。</p>
+</blockquote>
+<p>譬如现在要修改 PCE 游戏列表 Logo，只需要把这两个图片放到目录下即可：</p>
+<ul>
+<li><code>PCE.jpg</code></li>
+<li><code>PCE-content.jpg</code></li>
+</ul>
+<p>重启 RA 即可看到 PCE 游戏列表 Logo 已经自动替换了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/27.jpg"></p>
+<h3 id="0x62-设置游戏中文名称"><a href="#0x62-设置游戏中文名称" class="headerlink" title="0x62 设置游戏中文名称"></a>0x62 设置游戏中文名称</h3><p>接下来的问题是，游戏名称不是中文：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/28.jpg"></p>
+<p>其实前面在扫描 PCE 游戏列表后，在 SD 卡的 <code>/retroarch/playlists</code> 游戏列表目录下，会对应生成一个 <code>PCE.lpl</code> 文件。</p>
+<blockquote>
+<p>游戏列表文件的命名格式是 <code>${系统名称}.lpl</code>，系统名称就是前面扫描游戏列表时设置的</p>
+</blockquote>
+<p>打开 <code>PCE.lpl</code> 可以看到是 json 格式的，在 <code>items</code> 下，每组配置都对应列表下的一个游戏：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/30.jpg"></p>
+<p>每个游戏的关键配置项为：</p>
+<ul>
+<li><code>path</code>: 该游戏 rom 文件的路径</li>
+<li><code>label</code>: 该游戏在 RA 中显示的名称</li>
+<li><code>core_path</code>: 运行该游戏用到的核心路径，<code>DETECT</code> 表示使用默认值 <code>default_core_path</code>，而默认值是扫描游戏列表时指定的</li>
+<li><code>core_name</code>: 对应 <code>core_path</code> 的显示名称，<code>DETECT</code> 表示使用默认值 <code>default_core_name</code></li>
+</ul>
+<p>因此如果要在 RA 显示中文游戏名，只需要修改 <code>label</code> 即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/31.jpg"></p>
+<h3 id="0x63-设置游戏缩略图"><a href="#0x63-设置游戏缩略图" class="headerlink" title="0x63 设置游戏缩略图"></a>0x63 设置游戏缩略图</h3><p>设置游戏缩略图，依然会涉及游戏列表配置文件 <code>PCE.lpl</code>。</p>
+<p>这个配置文件的最开头有一个缩略图的模式开关 <code>right_thumbnail_mode</code>，它有 3 个枚举值：</p>
+<table>
+<thead>
+<tr>
+<th align="center">枚举值</th>
+<th align="center">缩略图路径</th>
+<th align="center">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">0</td>
+<td align="center"><code>/retroarch/thumbnails/${系统名称}/Named_Boxarts</code></td>
+<td align="center">显示包装封面</td>
+</tr>
+<tr>
+<td align="center">1</td>
+<td align="center"><code>/retroarch/thumbnails/${系统名称}/Named_Titles</code></td>
+<td align="center">显示起始屏幕</td>
+</tr>
+<tr>
+<td align="center">2</td>
+<td align="center"><code>/retroarch/thumbnails/${系统名称}/Named_Snaps</code></td>
+<td align="center">显示游戏截图</td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/32.jpg"></p>
+<p>不少同学会选择使用 <code>2: Named_Snaps</code>，目的是可以把游戏截图目录指向该路径，然后就不需要网上找图片了。</p>
+<p>但其实选择哪一个作为游戏显示的缩略图都可以，只需要保证在 <code>/retroarch/thumbnails/${系统名称}</code> 创建了对应的目录即可：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/33.jpg"></p>
+<p>譬如这个例子中：</p>
+<ul>
+<li>设置 <code>right_thumbnail_mode</code> 为 2</li>
+<li>对应创建目录 <code>/retroarch/thumbnails/PCE/Named_Snaps</code> </li>
+<li>在该目录下放入与对应 rom 同名的 <code>*.jpg</code> 图片（<strong>必须是 png 格式</strong>）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/34.jpg"></p>
+<p>重启 RA 后，游戏列表就可以显示缩略图了：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/35.JPG"></p>
+<h3 id="0x64-设置游戏独立核心（可选）"><a href="#0x64-设置游戏独立核心（可选）" class="headerlink" title="0x64 设置游戏独立核心（可选）"></a>0x64 设置游戏独立核心（可选）</h3><p>在 RA 中，同类游戏可能提供了多个核心。</p>
+<p>某些 roms 可能用游戏列表的默认的核心无法运行，此时希望单独修改其核心，可以：</p>
+<ol>
+<li>在 RA 列表点击该游戏，但是不要启动</li>
+<li>设置核心关联</li>
+<li>为该游戏选择独立核心</li>
+</ol>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/29.jpg"></p>
+<p>特别地，针对 3DS/NDS 的上下分屏太小的情况，可以在运行游戏后、呼出 RA 菜单，然后依次选择 <code>核心选项 -&gt; Screen -&gt; Screen Layout</code> 切换成左右分屏：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/37.jpg"></p>
+<h3 id="0x70-游戏时呼出菜单"><a href="#0x70-游戏时呼出菜单" class="headerlink" title="0x70 游戏时呼出菜单"></a>0x70 游戏时呼出菜单</h3><p>很多同学启动游戏后，不知道怎么关闭游戏、快速存档/读档。</p>
+<p>其实很简单，游戏中只要同时按住 <code>-</code> 和 <code>+</code> 可以就可以呼出 RA 菜单：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/game/switch/retroarch-sop/36.jpg"></p>
+<h2 id="0xF0-附：精选-Roms"><a href="#0xF0-附：精选-Roms" class="headerlink" title="0xF0 附：精选 Roms"></a>0xF0 附：精选 Roms</h2><p>最后提供我个人收藏的 Rom 精选集：</p>
+<ul>
+<li>口袋妖怪全系列： <a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">https://exp-games.github.io/Pokemon-Roms/</a></li>
+<li>老游戏集锦： <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">https://exp-games.github.io/OldGame-Roms/</a></li>
+</ul>
+<p>这些都可以放到 Switch RA 里面玩，重新感受一下我们的童年。</p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/game/switch/retroarch-sop/">https://exp-blog.com/game/switch/retroarch-sop/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/game/switch/retroarch-sop/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fgame%2Fswitch%2Fretroarch-sop%2F&amp;body=Switch%20RetroArch%20%E4%B8%87%E8%83%BD%E6%A8%A1%E6%8B%9F%E5%99%A8%E5%AE%89%E8%A3%85%E4%BD%BF%E7%94%A8%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fgame%2Fswitch%2Fretroarch-sop%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fgame%2Fswitch%2Fretroarch-sop%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E7%89%88%E6%9C%AC%E4%B8%8E%E4%B8%8B%E8%BD%BD"><span class="toc-text">0x10 版本与下载</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%AE%89%E8%A3%85"><span class="toc-text">0x20 安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%90%AF%E5%8A%A8"><span class="toc-text">0x30 启动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-NRO-%E5%AE%98%E6%96%B9%E6%8F%90%E4%BE%9B%E7%9A%84%E6%A0%87%E5%87%86%E6%96%B9%E6%B3%95"><span class="toc-text">0x31 NRO: 官方提供的标准方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-NSP-%E7%A4%BE%E5%8C%BA%E6%8F%90%E4%BE%9B%E7%9A%84%E5%BF%AB%E6%8D%B7%E6%96%B9%E6%B3%95"><span class="toc-text">0x32 NSP: 社区提供的快捷方法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x40-%E6%A8%A1%E6%8B%9F%E5%99%A8%E9%85%8D%E7%BD%AE"><span class="toc-text">0x40 模拟器配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x41-%E6%B1%89%E5%8C%96%E7%95%8C%E9%9D%A2"><span class="toc-text">0x41 汉化界面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x42-%E5%88%87%E6%8D%A2%E4%B8%BB%E9%A2%98"><span class="toc-text">0x42 切换主题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x43-%E6%9B%B4%E5%A4%9A%E9%85%8D%E7%BD%AE"><span class="toc-text">0x43 更多配置</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x50-%E6%B8%B8%E6%88%8F%E6%B7%BB%E5%8A%A0"><span class="toc-text">0x50 游戏添加</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x51-%E6%B7%BB%E5%8A%A0-roms-%E7%9B%AE%E5%BD%95"><span class="toc-text">0x51 添加 roms 目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x52-%E8%AE%BE%E7%BD%AE-roms-%E7%9B%AE%E5%BD%95"><span class="toc-text">0x52 设置 roms 目录</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x53-%E6%89%AB%E6%8F%8F%E6%B8%B8%E6%88%8F%E5%88%97%E8%A1%A8"><span class="toc-text">0x53 扫描游戏列表</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x60-%E6%B8%B8%E6%88%8F%E8%AE%BE%E7%BD%AE"><span class="toc-text">0x60 游戏设置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x61-%E8%AE%BE%E7%BD%AE%E6%B8%B8%E6%88%8F%E5%88%97%E8%A1%A8-Logo"><span class="toc-text">0x61 设置游戏列表 Logo</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x62-%E8%AE%BE%E7%BD%AE%E6%B8%B8%E6%88%8F%E4%B8%AD%E6%96%87%E5%90%8D%E7%A7%B0"><span class="toc-text">0x62 设置游戏中文名称</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x63-%E8%AE%BE%E7%BD%AE%E6%B8%B8%E6%88%8F%E7%BC%A9%E7%95%A5%E5%9B%BE"><span class="toc-text">0x63 设置游戏缩略图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x64-%E8%AE%BE%E7%BD%AE%E6%B8%B8%E6%88%8F%E7%8B%AC%E7%AB%8B%E6%A0%B8%E5%BF%83%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">0x64 设置游戏独立核心（可选）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x70-%E6%B8%B8%E6%88%8F%E6%97%B6%E5%91%BC%E5%87%BA%E8%8F%9C%E5%8D%95"><span class="toc-text">0x70 游戏时呼出菜单</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E9%99%84%EF%BC%9A%E7%B2%BE%E9%80%89-Roms"><span class="toc-text">0xF0 附：精选 Roms</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

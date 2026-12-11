@@ -1,0 +1,893 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>快速部署单机 kafka 集群（win 环境） | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">快速部署单机 kafka 集群（win 环境）</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/arch/kuai-su-bu-shu-dan-ji-kafka-ji-qun/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+      
+    </div>
+    <h1>快速部署单机 kafka 集群（win 环境）</h1>
+    <p class="meta">EXP · 2018-08-03</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-前言"><a href="#1-前言" class="headerlink" title="1. 前言"></a>1. 前言</h2><p>本文不讲 kafka 集群原理，只谈部署步骤。</p>
+<p>默认读者已对 kafka 有最基本的认知，纯粹作为部署笔记，方便回忆。</p>
+<p>另外<strong>本文是基于 Windows 部署的，Linux 的步骤是基本相同的</strong>（只是启动脚本位置不同）。</p>
+<p>由于kafka的运行依赖于 zookeeper，所以在运行 kafka 之前，需要先安装并运行 zookeeper。不过本文没有使用 kafka 内置的 zookeeper，而是使用《<a href="../kuai-su-bu-shu-dan-ji-zookeeper-ji-qun/">快速部署单机zookeeper集群（win环境）</a>》里的 zookeeper 集群，但原理是相同的。</p>
+<h2 id="2-环境"><a href="#2-环境" class="headerlink" title="2. 环境"></a>2. 环境</h2><ul>
+<li>JDK ： 1.8</li>
+<li>zookeeper ： 3.4.7</li>
+<li>zookeeper集群规模 ： 3</li>
+<li>kafka ： 2.12-2.0.0</li>
+<li>kafka集群类型： single broker（单节点单boker集群，亦即 kafka 只启一个 broker 消息中间件服务，producer、consumer、broker 均通过 zookeeper 集群交换消息，具体可参考这篇文章：《<a target="_blank" rel="noopener" href="https://www.cnblogs.com/5iTech/articles/6043224.html">kafka 集群的三种部署方式</a>》）</li>
+<li>kafka安装目录 ： <font color="blue">%INSTALL_DIR%</font> = E:\apache\apache-kafka（此处定义变量是为了下文方便说明，<strong>实际部署时应使用实际路径而非变量</strong>）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/arch/kuai-su-bu-shu-dan-ji-kafka-ji-qun/01.jpg"></p>
+<h2 id="3-安装"><a href="#3-安装" class="headerlink" title="3. 安装"></a>3. 安装</h2><p>到 kafka 官网下载最新版：<a target="_blank" rel="noopener" href="http://kafka.apache.org/">http://kafka.apache.org/</a></p>
+<p>解压并重命名到 <font color="blue">%INSTALL_DIR%</font> 目录。</p>
+<h2 id="4-配置"><a href="#4-配置" class="headerlink" title="4. 配置"></a>4. 配置</h2><p>修改配置文件 <code>%INSTALL_DIR%/config/log4j.properties</code> ，找到参数 log4j.rootLogger ，在其前面一行添加如下参数（<strong>注意实际部署时把变量 <font color="blue">%INSTALL_DIR%</font> 改成实际路径</strong>）：</p>
+<blockquote>
+<p>kafka.logs.dir=<font color="blue">%INSTALL_DIR%</font>/tmp/kafka-logs</p>
+</blockquote>
+<p>修改配置文件 <code>%INSTALL_DIR%/config/server.properties</code> 的参数如下（<strong>注意实际部署时把变量 <font color="blue">%INSTALL_DIR%</font> 改成实际路径</strong>）：</p>
+<blockquote>
+<p>broker.id=0<br>port=9092<br>host.name=localhost<br>log.dirs=<font color="blue">%INSTALL_DIR%</font>/tmp/kafka-logs<br>num.partitions=1<br>zookeeper.connect=localhost:2181,localhost:2182,localhost:2183</p>
+</blockquote>
+<h2 id="5-运行"><a href="#5-运行" class="headerlink" title="5. 运行"></a>5. 运行</h2><p>修改 <code>%INSTALL_DIR%/bin/windows/kafka-run-class.bat</code> 脚本，把其中的：</p>
+<blockquote>
+<p>COMMAND=%JAVA% %KAFKA_HEAP_OPTS% %KAFKA_JVM_PERFORMANCE_OPTS% %KAFKA_JMX_OPTS% %KAFKA_LOG4J_OPTS% -cp <font color="red">%CLASSPATH%</font> %KAFKA_OPTS% %*</p>
+</blockquote>
+<p>修改为：</p>
+<blockquote>
+<p>COMMAND=%JAVA% %KAFKA_HEAP_OPTS% %KAFKA_JVM_PERFORMANCE_OPTS% %KAFKA_JMX_OPTS% %KAFKA_LOG4J_OPTS% -cp <font color="red">“%CLASSPATH%”</font> %KAFKA_OPTS% %*</p>
+</blockquote>
+<p>亦即 <font color="red">“%CLASSPATH%”</font> 需要增加<font color="red">双引号包围</font>。</p>
+<p>这是因为在 Windows 环境下，JDK 安装的默认路径都是 C:\Program Files\Java ，而因为其中的 Program Files 有空格，会导致 kafka 启动时报错：</p>
+<blockquote>
+<p>错误: 找不到或无法加载主类 Files\Java\jdk1.8.0_77\lib\dt.jar;<font color="red">C:\Program</font></p>
+</blockquote>
+<p>然后在 <font color="blue">%INSTALL_DIR%</font> 目录下新建一个 <font color="red">run-kafka.bat</font> 脚本，内容如下：</p>
+<blockquote>
+<p>start ./bin/windows/<strong>kafka-server-start.bat</strong> ./config/<strong>server.properties</strong></p>
+</blockquote>
+<p>这样只需运行 <font color="red">run-kafka.bat</font> 脚本，即可启动 kafka （<font color="red">在此前需先启动 zookeeper 集群</font>）。<br><font color="red">至此 kafka部署完成</font>。</p>
+<blockquote>
+<p>若要启动多个 kafka，只需要复制 server.properties 配置文件，并修改其中的 broker.id、port 、log.dirs 参数，确保它们全局唯一，然后通过 kafka-server-start.bat 脚本加载不同的 server.properties 配置文件即可（当然直接复制整套 kafka 程序也是也是可以的）</p>
+</blockquote>
+<h2 id="6-创建主题（可选）"><a href="#6-创建主题（可选）" class="headerlink" title="6. 创建主题（可选）"></a>6. 创建主题（可选）</h2><p>在 <font color="blue">%INSTALL_DIR%</font> 目录下新建一个 <font color="red">create-topic.bat</font> 脚本，内容如下：</p>
+<blockquote>
+<p>start ./bin/windows/kafka-topics.bat –create –zookeeper localhost:2181 –replication-factor 1 –partitions 1 –topic <font color="red"><em>自定义主题名称</em></font></p>
+</blockquote>
+<p>在 kafka 运行期间调用这个脚本，即可创建一个消息主题（命令参数中只需指定 zookeeper 集群中任意一台机器即可）。</p>
+<p>但是这种创建主题的方式比较麻烦，建议还是通过代码执行主题创建。而且这个版本的 kafka 默认是可以自动创建主题的，就更没有这个必要了。</p>
+<h2 id="7-使用-Java-测试-kafka-消息发布-订阅"><a href="#7-使用-Java-测试-kafka-消息发布-订阅" class="headerlink" title="7. 使用 Java 测试 kafka 消息发布/订阅"></a>7. 使用 Java 测试 kafka 消息发布/订阅</h2><p>官方的 Maven 原生构件：</p>
+<pre class="line-numbers language-xml"><code class="language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dependency</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>groupId</span><span class="token punctuation">></span></span>org.apache.kafka<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>groupId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>artifactId</span><span class="token punctuation">></span></span>kafka_2.12<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>artifactId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>version</span><span class="token punctuation">></span></span>2.0.0<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>version</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dependency</span><span class="token punctuation">></span></span>
+
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>dependency</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>groupId</span><span class="token punctuation">></span></span>org.apache.kafka<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>groupId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>artifactId</span><span class="token punctuation">></span></span>kafka-clients<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>artifactId</span><span class="token punctuation">></span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>version</span><span class="token punctuation">></span></span>2.0.0<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>version</span><span class="token punctuation">></span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>dependency</span><span class="token punctuation">></span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>生产者样例代码：</p>
+<pre class="line-numbers language-java"><code class="language-java"><span class="token keyword">import</span> java<span class="token punctuation">.</span>util<span class="token punctuation">.</span>Properties<span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>producer<span class="token punctuation">.</span>KafkaProducer<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>producer<span class="token punctuation">.</span>ProducerConfig<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>producer<span class="token punctuation">.</span>ProducerRecord<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>common<span class="token punctuation">.</span>serialization<span class="token punctuation">.</span>StringSerializer<span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/**
+ * &lt;PRE>
+ * kafka生产者样例
+ * &lt;/PRE>
+ * &lt;br/>&lt;B>PROJECT : &lt;/B> kafka
+ * &lt;br/>&lt;B>SUPPORT : &lt;/B> &lt;a href="https://exp-blog.com" target="_blank">exp-blog.com&lt;/a> 
+ * @version   2018-08-02
+ * @author    EXP: 272629724@qq.com
+ * @since     jdk版本：jdk1.6
+ */</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">DemoProducer</span> <span class="token punctuation">{</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token keyword">throws</span> Exception <span class="token punctuation">{</span>
+        <span class="token keyword">final</span> String KAFKA_SOCKET <span class="token operator">=</span> <span class="token string">"127.0.0.1:9092"</span><span class="token punctuation">;</span>
+        <span class="token keyword">final</span> String TOPIC <span class="token operator">=</span> <span class="token string">"exp-topic-test"</span><span class="token punctuation">;</span>
+
+        DemoProducer producer <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">DemoProducer</span><span class="token punctuation">(</span>KAFKA_SOCKET<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        producer<span class="token punctuation">.</span><span class="token function">produce</span><span class="token punctuation">(</span>TOPIC<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        producer<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment" spellcheck="true">/** kafka生产者对象 */</span>
+    <span class="token keyword">private</span> KafkaProducer<span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span> producer<span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">/**
+     * 构造函数
+     * @param kafkaSocket
+     */</span>
+    <span class="token keyword">private</span> <span class="token function">DemoProducer</span><span class="token punctuation">(</span>String kafkaSocket<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        Properties props <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Properties</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ProducerConfig<span class="token punctuation">.</span>BOOTSTRAP_SERVERS_CONFIG<span class="token punctuation">,</span> kafkaSocket<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ProducerConfig<span class="token punctuation">.</span>VALUE_SERIALIZER_CLASS_CONFIG<span class="token punctuation">,</span> StringSerializer<span class="token punctuation">.</span><span class="token keyword">class</span><span class="token punctuation">.</span><span class="token function">getName</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ProducerConfig<span class="token punctuation">.</span>KEY_SERIALIZER_CLASS_CONFIG<span class="token punctuation">,</span> StringSerializer<span class="token punctuation">.</span><span class="token keyword">class</span><span class="token punctuation">.</span><span class="token function">getName</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">this</span><span class="token punctuation">.</span>producer <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">KafkaProducer</span><span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment" spellcheck="true">/**
+     * 连续发送消息到指定主题
+     * @param TOPIC 消息主题, 当主题只有一个分区时, 逻辑上可以认为主题是一个队列
+     *         （当前版本的kafka默认会自动创建不存在的主题, 无需预建）
+     * @throws Exception
+     */</span>
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">produce</span><span class="token punctuation">(</span><span class="token keyword">final</span> String TOPIC<span class="token punctuation">)</span> <span class="token keyword">throws</span> Exception <span class="token punctuation">{</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">;</span> i <span class="token operator">&lt;</span> <span class="token number">100</span><span class="token punctuation">;</span> i<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            String data <span class="token operator">=</span> String<span class="token punctuation">.</span><span class="token function">format</span><span class="token punctuation">(</span><span class="token string">"[%s] http://exp-blog.com"</span><span class="token punctuation">,</span> String<span class="token punctuation">.</span><span class="token function">valueOf</span><span class="token punctuation">(</span>i<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            ProducerRecord<span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span> msg <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">ProducerRecord</span><span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span><span class="token punctuation">(</span>TOPIC<span class="token punctuation">,</span> data<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            producer<span class="token punctuation">.</span><span class="token function">send</span><span class="token punctuation">(</span>msg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            Thread<span class="token punctuation">.</span><span class="token function">sleep</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        producer<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>消费者样例代码：</p>
+<pre class="line-numbers language-java"><code class="language-java"><span class="token keyword">import</span> java<span class="token punctuation">.</span>util<span class="token punctuation">.</span>Arrays<span class="token punctuation">;</span>
+<span class="token keyword">import</span> java<span class="token punctuation">.</span>util<span class="token punctuation">.</span>Properties<span class="token punctuation">;</span>
+
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>consumer<span class="token punctuation">.</span>Consumer<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>consumer<span class="token punctuation">.</span>ConsumerConfig<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>consumer<span class="token punctuation">.</span>ConsumerRecord<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>consumer<span class="token punctuation">.</span>ConsumerRecords<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>clients<span class="token punctuation">.</span>consumer<span class="token punctuation">.</span>KafkaConsumer<span class="token punctuation">;</span>
+<span class="token keyword">import</span> org<span class="token punctuation">.</span>apache<span class="token punctuation">.</span>kafka<span class="token punctuation">.</span>common<span class="token punctuation">.</span>serialization<span class="token punctuation">.</span>StringSerializer<span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">/**
+ * &lt;PRE>
+ * kafka消费者样例
+ * &lt;/PRE>
+ * &lt;br/>&lt;B>PROJECT : &lt;/B> kafka
+ * &lt;br/>&lt;B>SUPPORT : &lt;/B> &lt;a href="https://exp-blog.com" target="_blank">exp-blog.com&lt;/a> 
+ * @version   2018-08-02
+ * @author    EXP: 272629724@qq.com
+ * @since     jdk版本：jdk1.6
+ */</span>
+<span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">DemoConsumer</span> <span class="token punctuation">{</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">static</span> <span class="token keyword">void</span> <span class="token function">main</span><span class="token punctuation">(</span>String<span class="token punctuation">[</span><span class="token punctuation">]</span> args<span class="token punctuation">)</span> <span class="token keyword">throws</span> Exception <span class="token punctuation">{</span>
+        <span class="token keyword">final</span> String KAFKA_SOCKET <span class="token operator">=</span> <span class="token string">"127.0.0.1:9092"</span><span class="token punctuation">;</span>
+        <span class="token keyword">final</span> String TOPIC <span class="token operator">=</span> <span class="token string">"exp-topic-test"</span><span class="token punctuation">;</span>
+        <span class="token keyword">final</span> String GROUP_ID <span class="token operator">=</span> <span class="token string">"group-1"</span><span class="token punctuation">;</span>
+
+        DemoConsumer consumer <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">DemoConsumer</span><span class="token punctuation">(</span>KAFKA_SOCKET<span class="token punctuation">,</span> GROUP_ID<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        consumer<span class="token punctuation">.</span><span class="token function">consume</span><span class="token punctuation">(</span>TOPIC<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment" spellcheck="true">/** kafka消费者对象 */</span>
+    <span class="token keyword">private</span> Consumer<span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span> consumer<span class="token punctuation">;</span>
+
+    <span class="token comment" spellcheck="true">/**
+     * 构造函数
+     * @param kafkaSocket
+     * @param groupId Consumer所在的Group
+     *         （一个Topic可以对应多个Group, 不论是多播还是单播, kafka只会把消息发到Group, 
+     *           Consumer只能收到它所在的Group的消息）
+     */</span>
+    <span class="token keyword">private</span> <span class="token function">DemoConsumer</span><span class="token punctuation">(</span>String kafkaSocket<span class="token punctuation">,</span> String groupId<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        Properties props <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">Properties</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>BOOTSTRAP_SERVERS_CONFIG<span class="token punctuation">,</span> kafkaSocket<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>GROUP_ID_CONFIG<span class="token punctuation">,</span> groupId<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>AUTO_OFFSET_RESET_CONFIG<span class="token punctuation">,</span> <span class="token string">"latest"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 消息偏移, latest表示最新的消息</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>ENABLE_AUTO_COMMIT_CONFIG<span class="token punctuation">,</span> <span class="token string">"true"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 自动提交</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>AUTO_COMMIT_INTERVAL_MS_CONFIG<span class="token punctuation">,</span> <span class="token string">"1000"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 自动提交间隔(ms)</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>SESSION_TIMEOUT_MS_CONFIG<span class="token punctuation">,</span> <span class="token string">"30000"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 会话超时(ms)</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>KEY_DESERIALIZER_CLASS_CONFIG<span class="token punctuation">,</span> 
+                StringSerializer<span class="token punctuation">.</span><span class="token keyword">class</span><span class="token punctuation">.</span><span class="token function">getName</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+        props<span class="token punctuation">.</span><span class="token function">put</span><span class="token punctuation">(</span>ConsumerConfig<span class="token punctuation">.</span>VALUE_DESERIALIZER_CLASS_CONFIG<span class="token punctuation">,</span> 
+                StringSerializer<span class="token punctuation">.</span><span class="token keyword">class</span><span class="token punctuation">.</span><span class="token function">getName</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">this</span><span class="token punctuation">.</span>consumer <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">KafkaConsumer</span><span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span><span class="token punctuation">(</span>props<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token comment" spellcheck="true">/**
+     * 从指定主题连续消费消息
+     * @param TOPICS 消息主题集, 当主题只有一个分区时, 逻辑上可以认为主题是一个队列
+     * @throws Exception 
+     */</span>
+    <span class="token annotation punctuation">@SuppressWarnings</span><span class="token punctuation">(</span><span class="token string">"deprecation"</span><span class="token punctuation">)</span>
+    <span class="token keyword">private</span> <span class="token keyword">void</span> <span class="token function">consume</span><span class="token punctuation">(</span><span class="token keyword">final</span> String<span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span> TOPICS<span class="token punctuation">)</span> <span class="token keyword">throws</span> Exception <span class="token punctuation">{</span>
+        consumer<span class="token punctuation">.</span><span class="token function">subscribe</span><span class="token punctuation">(</span>Arrays<span class="token punctuation">.</span><span class="token function">asList</span><span class="token punctuation">(</span>TOPICS<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token comment" spellcheck="true">// 可同时消费多个topic</span>
+
+        <span class="token keyword">while</span><span class="token punctuation">(</span><span class="token boolean">true</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            ConsumerRecords<span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span> records <span class="token operator">=</span> consumer<span class="token punctuation">.</span><span class="token function">poll</span><span class="token punctuation">(</span><span class="token number">1000</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token keyword">for</span><span class="token punctuation">(</span>ConsumerRecord<span class="token operator">&lt;</span>String<span class="token punctuation">,</span> String<span class="token operator">></span> record <span class="token operator">:</span> records<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+                String msg <span class="token operator">=</span> String<span class="token punctuation">.</span><span class="token function">format</span><span class="token punctuation">(</span><span class="token string">"offset = %d, key = %s, value = %s"</span><span class="token punctuation">,</span> 
+                        record<span class="token punctuation">.</span><span class="token function">offset</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> record<span class="token punctuation">.</span><span class="token function">key</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> record<span class="token punctuation">.</span><span class="token function">value</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+                System<span class="token punctuation">.</span>out<span class="token punctuation">.</span><span class="token function">printf</span><span class="token punctuation">(</span>msg<span class="token punctuation">)</span><span class="token punctuation">;</span>
+                Thread<span class="token punctuation">.</span><span class="token function">sleep</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        consumer<span class="token punctuation">.</span><span class="token function">close</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="8-附录1：kafka-常见的错误与解决方法"><a href="#8-附录1：kafka-常见的错误与解决方法" class="headerlink" title="8. 附录1：kafka 常见的错误与解决方法"></a>8. 附录1：kafka 常见的错误与解决方法</h2><p>Kafka 运维填坑：<a target="_blank" rel="noopener" href="https://www.jianshu.com/p/d2cbaae38014">https://www.jianshu.com/p/d2cbaae38014</a></p>
+<h2 id="9-附录2：server-properties-参数说明"><a href="#9-附录2：server-properties-参数说明" class="headerlink" title="9. 附录2：server.properties 参数说明"></a>9. 附录2：server.properties 参数说明</h2><table>
+<thead>
+<tr>
+<th align="left">参数与默认值</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">broker.id =0</td>
+<td align="left">每一个 broker 在集群中的唯一表示，要求是正数。当该服务器的 IP 地址发生<br>改变时，broker.id 没有变化，则不会影响 consumers 的消息情况</td>
+</tr>
+<tr>
+<td align="left">log.dirs=/data/kafka-logs</td>
+<td align="left">kafka 数据的存放目录（必须是绝对路径），多个目录用逗号分割。<br>多个目录分布在不同磁盘上可以提高读写性能，<br>如： /data/kafka-logs-1，/data/kafka-logs-2</td>
+</tr>
+<tr>
+<td align="left">port =9092</td>
+<td align="left">broker server 服务端口</td>
+</tr>
+<tr>
+<td align="left">message.max.bytes =6525000</td>
+<td align="left">表示消息体的最大大小，单位是字节</td>
+</tr>
+<tr>
+<td align="left">num.network.threads =4</td>
+<td align="left">broker 处理消息的最大线程数，<br>一般情况下数量为 cpu 核数</td>
+</tr>
+<tr>
+<td align="left">num.io.threads =8</td>
+<td align="left">broker处理磁盘IO的线程数，数值为cpu核数2倍</td>
+</tr>
+<tr>
+<td align="left">background.threads =4</td>
+<td align="left">一些后台任务处理的线程数，例如过期消息文件的删除等，<br>一般情况下不需要去做修改</td>
+</tr>
+<tr>
+<td align="left">queued.max.requests =500</td>
+<td align="left">等待 IO 线程处理的请求队列最大数，若是等待 IO 的请求超过这个数值，<br>那么会停止接受外部消息，应该是一种自我保护机制</td>
+</tr>
+<tr>
+<td align="left">host.name</td>
+<td align="left">broker 的主机地址，若是设置了，那么会绑定到这个地址上，若是没有，<br>会绑定到所有的接口上，并将其中之一发送到 ZK，一般不设置</td>
+</tr>
+<tr>
+<td align="left">socket.send.buffer.bytes=100*1024</td>
+<td align="left">socket 的发送缓冲区，socket 的调优参数 SO_SNDBUFF</td>
+</tr>
+<tr>
+<td align="left">socket.receive.buffer.bytes =100*1024</td>
+<td align="left">socket 的接受缓冲区，socket 的调优参数 SO_RCVBUFF</td>
+</tr>
+<tr>
+<td align="left">socket.request.max.bytes =100*1024*1024</td>
+<td align="left">socket请求的最大数值，防止 serverOOM，message.max.bytes 必然要小于<br>socket.request.max.bytes，会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.segment.bytes =1024*1024*1024</td>
+<td align="left">topic 的分区是以一堆 segment 文件存储的，这个控制每个 segment 的大小，会被<br>topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.roll.hours =24*7</td>
+<td align="left">这个参数会在日志 segment 没有达到 log.segment.bytes 设置的大小，<br>也会强制新建一个 segment 会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.cleanup.policy = delete</td>
+<td align="left">日志清理策略选择有：delete 和 compact 主要针对过期数据的处理，<br>或是日志文件达到限制的额度，会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.retention.minutes=300或log.retention.hours=24</td>
+<td align="left">数据文件保留多长时间， 存储的最大时间超过这个时间会根据 log.cleanup.policy 设置数据清除策略。<br>有 2 种删除数据文件方式：<br>① 按文件大小删除：log.retention.bytes<br>② 按 2 种不同时间粒度删除：分钟 log.retention.minutes、小时 log.retention.hours</td>
+</tr>
+<tr>
+<td align="left">log.retention.bytes=-1</td>
+<td align="left">topic 每个分区的最大文件大小<br>一个 topic 的大小限制=分区数*log.retention.bytes<br>-1 表示没有大小限制。该参数会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.retention.check.interval.ms=5minutes</td>
+<td align="left">文件大小检查的周期时间，是否处罚 log.cleanup.policy 中设置的策略</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.enable=false</td>
+<td align="left">是否开启日志清理</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.threads =2</td>
+<td align="left">日志清理运行的线程数</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.io.max.bytes.per.second=None</td>
+<td align="left">日志清理时候处理的最大大小</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.dedupe.buffer.size=500*1024*1024</td>
+<td align="left">日志清理去重时候的缓存空间，在空间允许的情况下，越大越好</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.io.buffer.size=512*1024</td>
+<td align="left">日志清理时候用到的 IO 块大小一般不需要修改</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.io.buffer.load.factor =0.9</td>
+<td align="left">日志清理中 hash 表的扩大因子一般不需要修改</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.backoff.ms =15000</td>
+<td align="left">检查是否处罚日志清理的间隔</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.min.cleanable.ratio=0.5</td>
+<td align="left">日志清理的频率控制，越大意味着更高效的清理，<br>同时会存在一些空间上的浪费，会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.cleaner.delete.retention.ms =1day</td>
+<td align="left">对于压缩的日志保留的最长时间，也是客户端消费消息的最长时间，同<br>log.retention.minutes 的区别在于一个控制未压缩数据，一个控制压缩后的数据。<br>会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.index.size.max.bytes =10*1024*1024</td>
+<td align="left">对于 segment 日志的索引文件大小限制，会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">log.index.interval.bytes =4096</td>
+<td align="left">当执行一个 fetch 操作后，需要一定的空间来扫描最近的 offset 大小，<br>设置越大，代表扫描速度越快，但是也更好内存，一般情况下不需要配置这个参数</td>
+</tr>
+<tr>
+<td align="left">log.flush.interval.messages=None</td>
+<td align="left">log 文件 “sync” 到磁盘之前累积的消息条数，例如 log.flush.interval.messages=1000 表示每当消息记录数达到 1000 时 flush 一次数据到磁盘。<br>因为磁盘 IO 操作是一个慢操作，但又是一个“数据可靠性”的必要手段，<br>所以此参数的设置，需要在“数据可靠性”与“性能”之间做必要的权衡。<br>如果此值过大，将会导致每次 “fsync” 的时间较长（IO 阻塞），<br>如果此值过小，将会导致 “fsync” 的次数较多，这也意味着整体的 client 请求有一定的延迟。<br>物理 server 故障，将会导致没有 fsync 的消息丢失</td>
+</tr>
+<tr>
+<td align="left">log.flush.scheduler.interval.ms =3000</td>
+<td align="left">检查是否需要固化到硬盘的时间间隔</td>
+</tr>
+<tr>
+<td align="left">log.flush.interval.ms = None</td>
+<td align="left">仅仅通过 interval 来控制消息的磁盘写入时机是不够的。<br>此参数用于控制 “fsync” 的时间间隔，如果消息量始终没有达到阀值，但是离<br>上一次磁盘同步的时间间隔达到阀值，也将触发。例如：log.flush.interval.ms=1000 表示每间隔 1000 毫秒 flush 一次数据到磁盘</td>
+</tr>
+<tr>
+<td align="left">log.delete.delay.ms =60000</td>
+<td align="left">文件在索引中清除后保留的时间一般不需要去修改</td>
+</tr>
+<tr>
+<td align="left">log.flush.offset.checkpoint.interval.ms =60000</td>
+<td align="left">控制上次固化硬盘的时间点，以便于数据恢复一般不需要去修改</td>
+</tr>
+<tr>
+<td align="left">auto.create.topics.enable =true</td>
+<td align="left">是否允许自动创建 topic，若是 false，就需要通过命令创建 topic</td>
+</tr>
+<tr>
+<td align="left">default.replication.factor =1</td>
+<td align="left">是否允许自动创建 topic，若是 false，就需要通过命令创建 topic</td>
+</tr>
+<tr>
+<td align="left">num.partitions =1</td>
+<td align="left">每个 topic 的分区个数，若是在 topic 创建时候没有指定<br>则会被 topic 创建时的指定参数覆盖</td>
+</tr>
+<tr>
+<td align="left">controller.socket.timeout.ms =30000</td>
+<td align="left">partition leader 与 replicas 之间通讯时，socket 的超时时间</td>
+</tr>
+<tr>
+<td align="left">controller.message.queue.size=10</td>
+<td align="left">partition leader 与 replicas 数据同步时，消息的队列尺寸</td>
+</tr>
+<tr>
+<td align="left">replica.lag.time.max.ms =10000</td>
+<td align="left">replicas 响应 partition leader 的最长等待时间，若是超过这个时间，<br>就将replicas 列入 ISR(in-sync replicas)，并认为它是死的，不会再加入管理中</td>
+</tr>
+<tr>
+<td align="left">replica.lag.max.messages =4000</td>
+<td align="left">如果 follower 落后与 leader 太多，将会认为此 follower（或者说 partition relicas）已经失效。通常，在 follower 与 leader 通讯时，因为网络延迟或者链接断开，<br>总会导致 replicas 中消息同步滞后。如果消息之后太多，leader 将认为此 follower 网络延迟较大或者消息吞吐能力有限，将会把此 replicas 迁移到其他follower中。<br>在 broker 数量较少，或者网<br>络不足的环境中，建议提高此值</td>
+</tr>
+<tr>
+<td align="left">replica.socket.timeout.ms=30*1000</td>
+<td align="left">follower 与 leader 之间的 socket 超时时间</td>
+</tr>
+<tr>
+<td align="left">replica.socket.receive.buffer.bytes=64*1024</td>
+<td align="left">leader 复制时候的 socket 缓存大小</td>
+</tr>
+<tr>
+<td align="left">replica.fetch.max.bytes =1024*1024</td>
+<td align="left">replicas 每次获取数据的最大大小</td>
+</tr>
+<tr>
+<td align="left">replica.fetch.wait.max.ms =500</td>
+<td align="left">replicas 同 leader 之间通信的最大等待时间，失败了会重试</td>
+</tr>
+<tr>
+<td align="left">replica.fetch.min.bytes =1</td>
+<td align="left">fetch 的最小数据尺寸，如果 leader 中尚未同步的数据不足此值，<br>将会阻塞直到满足条件</td>
+</tr>
+<tr>
+<td align="left">num.replica.fetchers=1</td>
+<td align="left">leader 进行复制的线程数，增大这个数值会增加 follower 的 IO</td>
+</tr>
+<tr>
+<td align="left">replica.high.watermark.checkpoint.interval.ms =5000</td>
+<td align="left">每个 replica 检查是否将最高水位进行固化的频率</td>
+</tr>
+<tr>
+<td align="left">controlled.shutdown.enable =false</td>
+<td align="left">是否允许控制器关闭 broker，若是设置为 true，<br>会关闭所有在这个 broker 上的 leader，并转移到其他 broker</td>
+</tr>
+<tr>
+<td align="left">controlled.shutdown.max.retries =3</td>
+<td align="left">控制器关闭的尝试次数</td>
+</tr>
+<tr>
+<td align="left">controlled.shutdown.retry.backoff.ms =5000</td>
+<td align="left">每次关闭尝试的时间间隔</td>
+</tr>
+<tr>
+<td align="left">leader.imbalance.per.broker.percentage =10</td>
+<td align="left">leader 的不平衡比例，若是超过这个数值，会对分区进行重新的平衡</td>
+</tr>
+<tr>
+<td align="left">leader.imbalance.check.interval.seconds =300</td>
+<td align="left">检查 leader 是否不平衡的时间间隔</td>
+</tr>
+<tr>
+<td align="left">offset.metadata.max.bytes</td>
+<td align="left">客户端保留 offset 信息的最大空间大小</td>
+</tr>
+<tr>
+<td align="left">zookeeper.connect = localhost:2181</td>
+<td align="left">zookeeper 集群的地址（连接串），可以是多个，多个之间用逗号分割。<br>例如：hostname1:port1,hostname2:port2,hostname3:port3</td>
+</tr>
+<tr>
+<td align="left">zookeeper.session.timeout.ms=6000</td>
+<td align="left">zooKeeper的最大超时时间，就是心跳的间隔。<br>若是没有反应，那么认为已经死了，因此该值不易过大</td>
+</tr>
+<tr>
+<td align="left">zookeeper.connection.timeout.ms =6000</td>
+<td align="left">zooKeeper 的连接超时时间</td>
+</tr>
+<tr>
+<td align="left">zookeeper.sync.time.ms =2000</td>
+<td align="left">zooKeeper集群中 leader 和 follower 之间的同步时间</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="资源下载"><a href="#资源下载" class="headerlink" title="资源下载"></a>资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10582660">本文全文下载</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/arch/kuai-su-bu-shu-dan-ji-kafka-ji-qun/">https://exp-blog.com/arch/kuai-su-bu-shu-dan-ji-kafka-ji-qun/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/arch/kuai-su-bu-shu-dan-ji-kafka-ji-qun/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Farch%2Fkuai-su-bu-shu-dan-ji-kafka-ji-qun%2F&amp;body=%E5%BF%AB%E9%80%9F%E9%83%A8%E7%BD%B2%E5%8D%95%E6%9C%BA%20kafka%20%E9%9B%86%E7%BE%A4%EF%BC%88win%20%E7%8E%AF%E5%A2%83%EF%BC%89%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Farch%2Fkuai-su-bu-shu-dan-ji-kafka-ji-qun%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Farch%2Fkuai-su-bu-shu-dan-ji-kafka-ji-qun%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E8%A8%80"><span class="toc-text">1. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%8E%AF%E5%A2%83"><span class="toc-text">2. 环境</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%89%E8%A3%85"><span class="toc-text">3. 安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%85%8D%E7%BD%AE"><span class="toc-text">4. 配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%BF%90%E8%A1%8C"><span class="toc-text">5. 运行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E5%88%9B%E5%BB%BA%E4%B8%BB%E9%A2%98%EF%BC%88%E5%8F%AF%E9%80%89%EF%BC%89"><span class="toc-text">6. 创建主题（可选）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E4%BD%BF%E7%94%A8-Java-%E6%B5%8B%E8%AF%95-kafka-%E6%B6%88%E6%81%AF%E5%8F%91%E5%B8%83-%E8%AE%A2%E9%98%85"><span class="toc-text">7. 使用 Java 测试 kafka 消息发布&#x2F;订阅</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E9%99%84%E5%BD%951%EF%BC%9Akafka-%E5%B8%B8%E8%A7%81%E7%9A%84%E9%94%99%E8%AF%AF%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%96%B9%E6%B3%95"><span class="toc-text">8. 附录1：kafka 常见的错误与解决方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E9%99%84%E5%BD%952%EF%BC%9Aserver-properties-%E5%8F%82%E6%95%B0%E8%AF%B4%E6%98%8E"><span class="toc-text">9. 附录2：server.properties 参数说明</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

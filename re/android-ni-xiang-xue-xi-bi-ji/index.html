@@ -1,0 +1,953 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Android 逆向学习笔记 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Android 逆向学习笔记</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/re/android-ni-xiang-xue-xi-bi-ji/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+      
+    </div>
+    <h1>Android 逆向学习笔记</h1>
+    <p class="meta">EXP · 2020-01-28</p>
+    
+      <div class="prose" id="article-body"><h2 id="练习"><a href="#练习" class="headerlink" title="练习"></a>练习</h2><table>
+<thead>
+<tr>
+<th align="left">条项</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">APP</td>
+<td align="left">YZ.apk</td>
+</tr>
+<tr>
+<td align="left">目标 A</td>
+<td align="left">绕过 root 限制</td>
+</tr>
+<tr>
+<td align="left">目标 B</td>
+<td align="left">拿到 abService 签名 key 并通过中间人改至少改一个包（通过签名验证）</td>
+</tr>
+</tbody></table>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><table>
+<thead>
+<tr>
+<th align="left">内容</th>
+<th align="center">推荐度</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://developer.android.com/studio/run/managing-avds?hl=zh-cn">Android Studio 用户指南</a></td>
+<td align="center">低</td>
+<td align="left">IDE 说明文档，暂时还用不到</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://segmentfault.com/a/1190000018453184">Mac 上可测试开发的安卓模拟器</a></td>
+<td align="center">低</td>
+<td align="left">MAC上搭建安卓模拟环境</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://linux.cn/article-10024-1.html">在 VirtualBox 中安装 Android 系统</a></td>
+<td align="center">低</td>
+<td align="left">MAC上安装各种安卓模拟器失败后的折中方法</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/64ed26536601">Android 反编译及调试利器</a></td>
+<td align="center">低</td>
+<td align="left">一些常用工具</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.imooc.com/article/20990">微信 Android SDK 反编译还原源码 进行修改重新编译</a></td>
+<td align="center">低</td>
+<td align="left">非入门级的思路指导</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://open.appscan.io/article-708.html">移动安全: 通过逆向 APK 绕过 Android root 检测</a></td>
+<td align="center">高</td>
+<td align="left">apk为什么要限制root，检测root的原理是什么</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/eb766d2bb837">Android 反编译后重新打包</a></td>
+<td align="center">高</td>
+<td align="left">入门级思路指导</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/9931a1e77066">Android 逆向基础：Smali 语法</a></td>
+<td align="center">高</td>
+<td align="left">逆向后如何修改代码（非源码的中间代码）</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://coderyuan.com/2018/04/19/smali-knowledge/">Smali 基础知识</a></td>
+<td align="center">高</td>
+<td align="left">逆向后如何修改代码（非源码的中间代码）</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://blog.csdn.net/dreamer2020/article/details/52761606">安卓 apk 反编译、修改、重新打包、签名全过程</a></td>
+<td align="center">高</td>
+<td align="left">反编译后如何重新封包（使用JDK）</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://blog.csdn.net/qq_30552993/article/details/83028285">Android 反编译 Apk，修改资源，重新打包，签名发布</a></td>
+<td align="center">中</td>
+<td align="left">反编译后如何重新封包（使用工具）</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="http://www.520monkey.com/archives/1081">Android逆向之旅 — IDA动态调试SO</a></td>
+<td align="center">高</td>
+<td align="left">分析某拍短视频的数据请求加密协议</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://bbs.pediy.com/thread-221536.htm">Inspeckage 安装教程</a></td>
+<td align="center">低</td>
+<td align="left">看看就好，可以不用到 Inspeckage</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://la0s.github.io/2018/07/17/Inspeckage/">深入 Android 动态分析工具 Inspeckage</a></td>
+<td align="center">低</td>
+<td align="left">实例教程</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://4hou.win/wordpress/?p=7516">Xposed知多少</a></td>
+<td align="center">低</td>
+<td align="left">入门科普</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://www.jianshu.com/p/e2589341f698">inspeckage xposed 插件分析 app 及微信 Log</a></td>
+<td align="center">低</td>
+<td align="left">Inspeckage 案例参考</td>
+</tr>
+<tr>
+<td align="left"><a target="_blank" rel="noopener" href="https://laysent.com/blog/post/android-app-reverse-engineering-tutorial/">Android App 逆向工程初探</a></td>
+<td align="center">高</td>
+<td align="left">案例参考，逆向后如何找到 HTTP 签名算法</td>
+</tr>
+</tbody></table>
+<h2 id="工具"><a href="#工具" class="headerlink" title="工具"></a>工具</h2><table>
+<thead>
+<tr>
+<th align="left">工具</th>
+<th align="left">说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">jadx</td>
+<td align="left">用于 apk 反编译（为可读的 java 源码）</td>
+</tr>
+<tr>
+<td align="left">apktool</td>
+<td align="left">用于 apk 反编译（为不易读的 Smali 中间码）<br>用于 Smali 重打包为 apk</td>
+</tr>
+<tr>
+<td align="left">JDK</td>
+<td align="left">keytool：用于生成自签名证书<br>jarsigner：用于给 apk 自签名</td>
+</tr>
+<tr>
+<td align="left">网易 MuMu</td>
+<td align="left">安卓模拟器（蓝叠不支持MAC，夜神又安装失败，最后没办法选了这个）</td>
+</tr>
+<tr>
+<td align="left">Xposed</td>
+<td align="left">用来胁持系统 API 的 hook 框架 （需要 root 系统才能装）</td>
+</tr>
+<tr>
+<td align="left">Inspeckage</td>
+<td align="left">Xposed 的一个模块，用于动态分析 app（事实上用不到）</td>
+</tr>
+<tr>
+<td align="left">TrustMeAlready</td>
+<td align="left">Xposed 的一个模块，用于绕过 SSL Pinning 防抓包（如果 APP 没有防抓包则用不到）<br>本来应该装 JustTrustMe 的，但是搜不到，用了这个替代</td>
+</tr>
+<tr>
+<td align="left">Burp Suite</td>
+<td align="left">用于抓包和中间人攻击</td>
+</tr>
+</tbody></table>
+<h2 id="【目标-A】绕过-root-限制"><a href="#【目标-A】绕过-root-限制" class="headerlink" title="【目标 A】绕过 root 限制"></a>【目标 A】绕过 root 限制</h2><h3 id="A-1-解题思路"><a href="#A-1-解题思路" class="headerlink" title="A.1. 解题思路"></a>A.1. 解题思路</h3><p>通过文章《<a target="_blank" rel="noopener" href="https://open.appscan.io/article-708.html">移动安全: 通过逆向 APK 绕过 Android root 检测</a>》可以知道，apk 的 root 检测都是通过（java）代码实现的，因此要绕过 root 的思路也很直白了：</p>
+<ul>
+<li>反编译 apk 安装包</li>
+<li>找到 root 检测代码</li>
+<li>修改检测逻辑，使其不生效（删除或固化其检测结果均可，只要没有多处埋点，一般只有程序入口一处）</li>
+<li>重新打包为 apk 安装包</li>
+<li>apk 自签名（apk 有防篡改机制，所有文件都会生成 hash 校验码，签名目的是重新生成这些校验码）</li>
+<li>在启用 root 的模拟器上验证</li>
+</ul>
+<h3 id="A-2-解题过程"><a href="#A-2-解题过程" class="headerlink" title="A.2. 解题过程"></a>A.2. 解题过程</h3><h4 id="A-2-1-找到-root-检测入口"><a href="#A-2-1-找到-root-检测入口" class="headerlink" title="A.2.1. 找到 root 检测入口"></a>A.2.1. 找到 root 检测入口</h4><p>首先需要 root 检测入口的点在哪。</p>
+<p>使用模拟器安装 YZ.apk 并运行，会提示【禁止在 Root 设备运行】，然后会直接关掉 APP 进程，而明显这就是我们需要绕过的逻辑。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/01.jpg"></p>
+<p>鉴于已经有明显的检测提示【禁止在Root设备运行】，那么使用 jadx 反编译 YZ.apk，然后直接搜索源码哪里出现这个字符串即可，检测逻辑必定在附近。</p>
+<blockquote>
+<p>jadx 反编译得到的是 java 源码</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/02.jpg"></p>
+<p>为了方便后续操作，jadx → 另存为 Gradle 项目（这里导出保存目录为 yz_jadx）</p>
+<blockquote>
+<p>Gradle 的定位类似于 Maven</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/03.jpg"></p>
+<p>暂时不需要用到 IDE， 直接使用 ST3 打开导出的 Gradle 项目，全局搜索关键字【禁止在】，在文件 <code>src/main/res/values-zh/strings.xml</code> 找到唯一一条定义：【禁止在Root设备运行】</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/04.jpg"></p>
+<p>从目录编排上不难判断 <code>src/main/res/values-xx</code> 就是用于定义某国 xx 语言的提示字符串的 xml 配置文件，很明显这是一个多国语言的 APP。</p>
+<p>而且从 xml 格式和内容来看，很明显定义了两个变量：</p>
+<ul>
+<li><code>warn_root_disabled</code> = “禁止在Root设备运行”</li>
+<li><code>warn_emulator_disabled</code> = “禁止在模拟器上运行”</li>
+</ul>
+<p>与这两个变量相关的逻辑极可能都是我们需要绕过的。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/05.jpg"></p>
+<p>再次全局搜索关键字【<code>warn_root_disabled</code>】，在文件 <code>src/main/java/com/xxx/oooooooooo/ui/main/MainActivity.java</code> 找到唯一一次代码引用：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/06.jpg"></p>
+<p>查看 MainActivity.java 类的源码，发现明显被混淆过了。</p>
+<p>不过不难判断方法 <code>private void e()</code> 内实现了【root 检测】和【模拟器检测】。因为前面搜索到的两个目标变量都在这里出现了：</p>
+<ul>
+<li><code>warn_root_disabled</code> = “禁止在Root设备运行”</li>
+<li><code>warn_emulator_disabled</code> = “禁止在模拟器上运行”</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/07.jpg"></p>
+<h4 id="A-2-2-修改-root-检测逻辑（java源码）"><a href="#A-2-2-修改-root-检测逻辑（java源码）" class="headerlink" title="A.2.2. 修改 root 检测逻辑（java源码）"></a>A.2.2. 修改 root 检测逻辑（java源码）</h4><p>其实从源码不难解读到：</p>
+<ul>
+<li><code>e.b()</code> 是用于检测模拟器的</li>
+<li><code>e.a()</code> 是用于检测 root 的</li>
+<li><code>k.a()</code> 应该是输出提示消息到 UI 的</li>
+</ul>
+<p>而最开始在模拟器上运行 YZ.apk 所诱发的提示【禁止在Root设备运行】，明显就是 <code>k.a((int) R.string.warn_root_disabled);</code> 这行代码执行结果。</p>
+<p>那么要达到无法检测 root 的目标，只需要让 <code>k.a()</code> 所在的条件分支代码无法执行即可，例如这样修改代码：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/08.jpg"></p>
+<p>但是修改 java 源码后，使用 <code>apktool b yz_jadx</code> 命令重新编译打包会报错：【brut.directory.PathNotExist: apktool.yml】</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/09.jpg"></p>
+<p>从 <a target="_blank" rel="noopener" href="https://github.com/eleydur0g13/apktool/issues/9">Github issue</a> 找到原因，这是因为 yz_jadx 是通过 jadx 逆向得到的项目，亦即 yz_jadx 并不是 <code>apktool d</code> 命令逆向生成的，导致 apktool 找不到 apktool.yml 文件，从而无法重新打包。</p>
+<h4 id="A-2-3-修改-root-检测逻辑（Smali中间码）"><a href="#A-2-3-修改-root-检测逻辑（Smali中间码）" class="headerlink" title="A.2.3. 修改 root 检测逻辑（Smali中间码）"></a>A.2.3. 修改 root 检测逻辑（Smali中间码）</h4><p>于是这里变更逆向的方法：使用 <code>apktool d YZ.apk</code> 命令反编译 YZ.apk ，得到目录名为 YZ 项目。</p>
+<p>在目录下果然可以找到 apktool.yml 文件，在里面还记录了每个类的 JDK 编译版本为 8 （即 1.8）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/10.jpg"></p>
+<p>需要注意的是，使用 apktool 逆向出来的代码不是 java，而是名为 smali 的中间码。</p>
+<p>根据前面所找到的 java 文件 <code>src/main/java/com/xxx/oooooooooo/ui/main/MainActivity.java</code>，可以对应找到的 smali 文件 <code>smali/com/xxx/oooooooooo/ui/main/MainActivity.smali</code>。</p>
+<p>稍微学习一下 smali 语法，不难找到 smali 的 <code>.method private e()V</code> 就是 java 的 <code>private void e()</code>。</p>
+<p>两种代码的对应关系整理如下：</p>
+<table>
+<thead>
+<tr>
+<th align="center">序号</th>
+<th align="left">smali 中间码</th>
+<th align="left">java 源码</th>
+<th align="left">分析说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">01</td>
+<td align="left"><code>.method private e()V</code><br>  …<br><code>.end method</code></td>
+<td align="left"><code>private void e() {</code><br>  …<br><code>}</code></td>
+<td align="left">定义方法</td>
+</tr>
+<tr>
+<td align="center">02</td>
+<td align="left"><code>.locals 4</code></td>
+<td align="left">-</td>
+<td align="left">声明方法内的局部变量个数</td>
+</tr>
+<tr>
+<td align="center">03</td>
+<td align="left"><code>.prologue</code></td>
+<td align="left">-</td>
+<td align="left">声明代码块开始位置</td>
+</tr>
+<tr>
+<td align="center">04</td>
+<td align="left"><code>.line 178</code></td>
+<td align="left">-</td>
+<td align="left">声明对应 java 源码的行数</td>
+</tr>
+<tr>
+<td align="center">05</td>
+<td align="left"><code>const/4 v1, 0x1</code></td>
+<td align="left"><code>boolean z = true;</code></td>
+<td align="left">变量赋值，v1 即 z</td>
+</tr>
+<tr>
+<td align="center">06</td>
+<td align="left"><code>const/4 v0, 0x0</code></td>
+<td align="left"><code>boolean z2 = false;</code></td>
+<td align="left">变量赋值，v0 即 z2</td>
+</tr>
+<tr>
+<td align="center">07</td>
+<td align="left"><code>const-string v2, ""</code></td>
+<td align="left"><code>e.f4245a = ""</code></td>
+<td align="left">变量赋值，v2 即 e.f4245a</td>
+</tr>
+<tr>
+<td align="center">08</td>
+<td align="left"><code>sput-object v2, Lcom/xxx/oooooooooo/common/g/e;-&gt;a:Ljava/lang/String;</code></td>
+<td align="left">-</td>
+<td align="left">根据操作指令 sput-object 猜测是初始化类 e 内的 String 成员变量 a，类似于 <code>e.a = null</code> ，因此怀疑这是执行了类 e 的构造函数</td>
+</tr>
+<tr>
+<td align="center">09</td>
+<td align="left"><code>invoke-static {}, Lcom/xxx/oooooooooo/common/g/e;-&gt;b()Z</code><br><code>move-result v2</code></td>
+<td align="left"><code>e.b()</code></td>
+<td align="left">从上下文推测，实际效果是 <code>e.f4245a = e.b()</code>，即 e 的成员变量 f4245a 会因为 <code>b()</code> 的结果而改变，而 <code>b()</code> 的作用前面分析过是检测是否在模拟器运行</td>
+</tr>
+<tr>
+<td align="center">10</td>
+<td align="left"><code>if-eqz v2, :cond_0</code></td>
+<td align="left"><code>if (e.b())</code></td>
+<td align="left">满足条件时，跳转到 <code>:cond_0</code> 位置</td>
+</tr>
+<tr>
+<td align="center">11</td>
+<td align="left"><code>const v0, 0x7f0d0464</code><br><code>invoke-static {v0}, Lcom/xxx/oooooooooo/c/k;→a(I)V</code><br><code>move v0, v1</code></td>
+<td align="left"><br><code>k.a((int) R.string.warn_emulator_disabled);</code><br><code>z2 = true;</code></td>
+<td align="left">0x7f0d0464 值为 2131559524，没意义，估计是初始化参数寄存器。<code>k.a()</code> 前面分析过是输出提示消息的，这里就是禁止模拟器运行分支，既是要绕过的目标之一，最后利用 z2 设置了分支 flag 标记</td>
+</tr>
+<tr>
+<td align="center">12</td>
+<td align="left"><code>:cond_0</code><br><code>invoke-static {}, Lcom/xxx/oooooooooo/common/g/e;→a()Z</code><br><code>move-result v2</code></td>
+<td align="left"><br><code>e.a()</code></td>
+<td align="left">从上下文推测，实际效果是 <code>e.f4245a = e.a()</code>，即 e 的成员变量 f4245a 会因为 a() 的结果而改变，而 <code>a()</code> 的作用前面分析过是检测是否在 root 环境运行</td>
+</tr>
+<tr>
+<td align="center">13</td>
+<td align="left"><code>if-eqz v2, :cond_2</code></td>
+<td align="left"><code>if (e.a())</code></td>
+<td align="left">满足条件时，跳转到 :cond_2 位置</td>
+</tr>
+<tr>
+<td align="center">14</td>
+<td align="left"><code>const v0, 0x7f0d0465</code><br><code>invoke-static {v0}, Lcom/xxx/oooooooooo/c/k;-&gt;a(I)V</code></td>
+<td align="left"><br><code>k.a((int) R.string.warn_root_disabled);</code></td>
+<td align="left">0x7f0d0465 值为 2131559525 ，没意义，估计是初始化参数寄存器，<code>k.a()</code> 前面分析过是输出提示消息的，这里就是禁止 root 运行分支，绕过目标之一</td>
+</tr>
+<tr>
+<td align="center">15</td>
+<td align="left"><code>:goto_0</code></td>
+<td align="left">-</td>
+<td align="left">从上下文分析，这个标签是从后面的代码回溯回来的</td>
+</tr>
+<tr>
+<td align="center">16</td>
+<td align="left"><code>if-eqz v1, :cond_1</code></td>
+<td align="left"><code>if (z)</code></td>
+<td align="left">满足条件时，跳转到 <code>:cond_1</code> 位置</td>
+</tr>
+<tr>
+<td align="center">17</td>
+<td align="left"><code>.line 192</code><br>…</td>
+<td align="left"><code>j.a().postDelayed(new Runnable() {</code><br><code>  public void run() {</code><br><code>    com.xxx.oooooooooo.common.a.a.c();</code><br><code>  }</code><br><code>}</code></td>
+<td align="left">这段代码的作用，根据上下文推测就是 终止进程</td>
+</tr>
+<tr>
+<td align="center">18</td>
+<td align="left"><code>:cond_1</code><br><code>return-void</code></td>
+<td align="left"><code>return;</code></td>
+<td align="left">直接从当前函数返回</td>
+</tr>
+<tr>
+<td align="center">19</td>
+<td align="left"><code>:cond_2</code><br><code>move v1, v0</code></td>
+<td align="left"><br><code>z = z2;</code></td>
+<td align="left">利用 z 设置了分支 flag 标记</td>
+</tr>
+<tr>
+<td align="center">20</td>
+<td align="left"><code>goto :goto_0</code></td>
+<td align="left">-</td>
+<td align="left">无条件跳转到 <code>:goto_0</code> 位置</td>
+</tr>
+</tbody></table>
+<p>更具体的对应关系见下图：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/11.jpg"></p>
+<p>有了对应关系，结合前面修改 java 代码的思路，其实就很容易修改 smali 代码了：</p>
+<ul>
+<li>方案1：只要使得在执行 <code>if (z)</code> 时（对应上表16行），令 <code>z == false</code> 即可</li>
+<li>方案2：直接注释/删除掉终止进程的代码（对应上表17行）</li>
+</ul>
+<p>方案2其实是最简单的，但是我有个顾虑就是：smali 用 .line 标记了对应 java 源码的行数，我担心 smali 会像汇编一样，如果不使用类似 nop 的空语句去填充会使得重编译后的文件无法执行。</p>
+<p>因此我采用了方案1，不改动代码行数的前提下，通过跳转实现条件分支的绕过。</p>
+<p>其实方法也很简单，只需要把上表第 10 行和第 13 行的 <code>if-eqz</code> 条件跳转改成无条件跳转即可。</p>
+<table>
+<thead>
+<tr>
+<th align="left">修改前</th>
+<th align="left">修改后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><code>if-eqz v2, :cond_0</code></td>
+<td align="left"><code>goto :cond_0</code></td>
+</tr>
+<tr>
+<td align="left"><code>if-eqz v2, :cond_2</code></td>
+<td align="left"><code>goto :cond_2</code></td>
+</tr>
+</tbody></table>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/12.jpg"></p>
+<h4 id="A-2-4-重新编译打包"><a href="#A-2-4-重新编译打包" class="headerlink" title="A.2.4. 重新编译打包"></a>A.2.4. 重新编译打包</h4><p>因为前面已经从 apktool.yml 知道这个 apk 原本是使用 JDK 1.8 编译的，</p>
+<p>重新编译前需要注意设置系统环境变量，把 JDK 版本切换到 1.8 ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/13.jpg"></p>
+<p>执行命令 apktool b YZ，在目录 YZ/dist/ 下会生成新的 YZ.apk 文件 ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/14.jpg"></p>
+<h4 id="A-2-5-签名"><a href="#A-2-5-签名" class="headerlink" title="A.2.5. 签名"></a>A.2.5. 签名</h4><p>新生成的 YZ.apk 是不能够安装的，原因是安卓有防篡改机制，会把所有文件的 Hash 校验码记录到 META-INF/MANIFEST.MF 文件。</p>
+<p>而刚刚我们修改过代码，Hash 校验码必定已经改变。</p>
+<p>而对安装包签名目的之一是重新生成 META-INF/MANIFEST.MF 。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/15.jpg"></p>
+<p>签名采用自签名即可，可以直接使用 JDK 自带的工具执行。</p>
+<p>首先生成证书：<code>keytool -genkey -alias demo.keystore -keyalg RSA -validity 40000 -keystore demo.keystore</code></p>
+<p>根据提示随便填写即可。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/16.jpg"></p>
+<p>然后使用这个证书对刚才重新编译的 YZ.apk 自签名：<code>jarsigner -verbose -keystore demo.keystore YZ.apk demo.keystore</code></p>
+<p>得到最终的 YZ.apk。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/17.jpg"></p>
+<p>使用 jadx 打开签名后的 YZ.apk，可以确认到刚才的签名信息：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/18.jpg"></p>
+<p>在模拟器上安装 YZ.apk 并运行，成功绕过 root 检测。</p>
+<h2 id="【目标-B】通过-abServer-签名验证"><a href="#【目标-B】通过-abServer-签名验证" class="headerlink" title="【目标 B】通过 abServer 签名验证"></a>【目标 B】通过 abServer 签名验证</h2><h3 id="B-1-解题思路"><a href="#B-1-解题思路" class="headerlink" title="B.1. 解题思路"></a>B.1. 解题思路</h3><ul>
+<li>在模拟器运行 YZ，并在 YZ 中执行某些操作</li>
+<li>利用 Burp Suite 对模拟器抓包</li>
+<li>观察所执行的操作对应触发的 HTTP 请求</li>
+<li>通过 HTTP 请求的特征（URL、参数等）在反编译代码中定位大概位置</li>
+<li>找到 HTTP 请求参数中 signature 签名值的来源，分析其生成算法</li>
+<li>篡改 HTTP 请求参数并对其签名，并通过算法生成新的 signature 并发送到服务器，实现中间人攻击</li>
+</ul>
+<h3 id="B-2-解题过程"><a href="#B-2-解题过程" class="headerlink" title="B.2. 解题过程"></a>B.2. 解题过程</h3><h4 id="B-2-1-搭建抓包环境"><a href="#B-2-1-搭建抓包环境" class="headerlink" title="B.2.1. 搭建抓包环境"></a>B.2.1. 搭建抓包环境</h4><p><strong>【搭建 xposed 环境（可选）】</strong></p>
+<p>在安卓模拟器上安装 Xposed，再安装 Inspeckage 和 TrustMeAlready 模块，然后通过 Inspeckage 启动 YZ ：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/19.jpg"></p>
+<p>MAC 下的相关命令：</p>
+<ul>
+<li>重启 adb 服务并连接到 adb shell： <code>adb kill-server &amp;&amp; adb server &amp;&amp; adb shell</code></li>
+<li>转发 Inspeckage 的 web 服务端口：<code>adb forward tcp:8008 tcp:8008</code></li>
+<li>转发 Inspeckage 的 LogCat 服务端口：<code>adb forward tcp:8887 tcp:8887</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/20.jpg"></p>
+<p>此时通过浏览器打开 <a target="_blank" rel="noopener" href="http://127.0.0.1:8008/">http://127.0.0.1:8008/</a> 即可查看 YZ 详细的 APP 信息：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/21.jpg"></p>
+<p><strong>【搭建 Burp Suite 环境（必须）】</strong></p>
+<p>依次点选：Burp Suite → Proxy → Options → Proxy Listeners → Add → Binding</p>
+<p>-【Bind to port】随便填写即可（如当前为 8080）<br>-【Bind to address】选择 Specific address 并选择局域网 IP （如当前为 192.168.1.104）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/22.jpg"></p>
+<p>在网易 MuMu 依次点选： 设置 → WLAN → 长按 → 修改网络 → 高级选型 → 代理 → 手动</p>
+<p>-【代理服务器主机名】填写 Burp Suite 监听的 IP （如当前为 192.168.1.104）<br>-【代理服务器端口】填写 Burp Suite 监听的端口（如当前为 8080）</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/23.jpg"></p>
+<p>如上配置好后，即可从 Burp Suite → Proxy →  HTTP history 查看抓到的各个 HTTP 请求：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/24.jpg"></p>
+<h4 id="B-2-2-观察-amp-分析包特征"><a href="#B-2-2-观察-amp-分析包特征" class="headerlink" title="B.2.2. 观察 &amp; 分析包特征"></a>B.2.2. 观察 &amp; 分析包特征</h4><p>不难发现，在启动 YZ 后，已经发出了相当一部分 HTTP 请求。观察这些请求参数的特征，几乎都带了 token 和 signature 两个参数。</p>
+<p>测试发现：</p>
+<ul>
+<li>token：当前会话的固定值，每次重新登录 YZ 后会变化</li>
+<li>signature：<br>  o 大部分都是 32 位，形似 MD5<br>  o 少量（如 <code>/bifrost/msg/scanWithSecurityMsg</code>） 是一个 RSA 的数字签名 （事实上从代码发现，签名用的是 SHA256withRSA，加密用的是 AES ）<br>  o 直接计算请求参数的 MD5 ，与 signature 并不一致，说明 signature 加了 salt<br>  o 不同请求的 signature 都不一样，但重发同一个请求，服务端均返回成功，说明 signature 没有用时间作为 salt<br>  o 修改请求参数中的任意内容并发送，服务端返回 400: signature is empty or is not equal ，结合前面几点推测，salt 可能是一个固定值<br>  o 修改 token 并发送，服务端返回 401: token is empty or not exists，推测 signature 的计算过程中并没有 token 参与</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/25.jpg"></p>
+<h4 id="B-2-3-代码逆向分析"><a href="#B-2-3-代码逆向分析" class="headerlink" title="B.2.3. 代码逆向分析"></a>B.2.3. 代码逆向分析</h4><p>从前一节分析已经知道，signature 含有两种（甚至以上的形式）：MD5 和 RSA 。</p>
+<p>要实现题目要求的中间人攻击，则需要成功伪造签名，亦即需要找到 signature 的计算方法。</p>
+<p>简单起见，下面以 MD5 形式的 signature 作为目标展开分析。</p>
+<p>这里从修改 YZ 个人信息入手，例如修改【电话】。</p>
+<p>保存修改后，在 Burp Suite 捕获到 URL 为【/xxx-abService/ab/employee/phone】的请求。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/26.jpg"></p>
+<p>在逆向的 java 代码中全局查找关键字【/xxx-abService/ab/employee/phone】</p>
+<p>可以从 <code>src/main/java/com/xxx/oooooooooo/core/d/f.java</code> 类中找到唯一值【UPDATE_USER_PHONE(“/xxx-abService/ab/employee/phone”)】</p>
+<p>而且很明显，<code>src/main/java/com/xxx/oooooooooo/core/d/f.java</code> 类是定义了所有 URL 的枚举对象。</p>
+<blockquote>
+<p>注：为了便于分析代码逻辑（调用跳转等），建议先把逆向代码导入 Eclipse 等 IDE 再分析。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/27.jpg"></p>
+<p>再全局查找关键字【UPDATE_USER_PHONE】，可以从 <code>src/main/java/com/xxx/oooooooooo/core/d/d.java</code> 类中找到唯一调用它的函数【<code>public c&lt;UserPhoneResponse&gt; c(String str, String str2)</code>】。</p>
+<p>简单分析代码可以知道：</p>
+<ul>
+<li><code>src/main/java/com/xxx/oooooooooo/core/d/d.java</code> 类是 abService 所有 API 的接口实现</li>
+<li>【<code>public c&lt;UserPhoneResponse&gt; c(String str, String str2)</code>】函数是接口  “<code>/xxx-abService/ab/employee/phone</code>“ 的实现</li>
+<li>该函数的主要作用是构造接口的 HTTP 请求参数 params （Builder 类使用了构造者模式，其作用就是填充 HTTP 结构体的内容）</li>
+<li>从实现逻辑看，只是构造了参数 params ，而 token 和 signature 参数并未被构造</li>
+<li>观察其他接口实现的函数，均未构造 token 和 signature 参数</li>
+<li>推测 token 和 signature 被封装到同一个地方实现，而最可疑的就是【<code>return a( .... )</code>】函数</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/28.jpg"></p>
+<p>因为逆向代码被混淆的关系，出现了很多同名类、同名方法，导致 Eclipse 的函数调用跳转功能出现偏差。</p>
+<p>若直接跳转到【<code>return a( .... )</code>】函数的实现，会跳到一个接口【<code>com.xxx.oooooooooo.data.api.g.java</code>】定义的方法【<code>c&lt;GroupsResponse&gt; a(long j, int i);</code>】</p>
+<p>事实上从函数定义的入参表就可以发现，这是不对的（当时分析代码的时候就被这里卡住了好长时间）。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/29.jpg"></p>
+<p>因此这里只能通过人工分析【<code>return a( .... )</code>】函数的实现位置：</p>
+<ul>
+<li>由于函数 a 在调用时没有声明类名，它应该不是静态方法，因此应该在父类或本类中</li>
+<li>从实际传给函数 a 的入参推测，其函数定义应该形如【<code>c&lt;T&gt; a(Class&lt;T&gt; xxx, Builder yyy)</code>】</li>
+<li>但是因为代码混淆导致变量名随机化的关系，这个函数定义中可以确定用于全局搜索的部分只有【<code>&gt; a(Class&lt;</code>】<br>根据这些特征搜索，发现该函数的实现就是在本类的最开头的位置，名为【<code>private &lt;RESULT extends NoProguard&gt; c&lt;RESULT&gt; a(Class&lt;RESULT&gt; cls, Builder builder)</code>】</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/30.jpg"></p>
+<p>但是从设个函数中并不能直观地看到 token 和 signature 被构造的痕迹，不过可以发现 builder 参数确实被送到函数 a(builder) 中被处理了。</p>
+<p>遗憾的是，同样因为混淆的关系，这些 a 类、a 方法全部都关联到了错误的位置。</p>
+<p>不过可以从侧面分析还是可以得到一些信息的：</p>
+<ul>
+<li>首先这是一个模板函数，函数的出参命名为 <code>&lt;RESULT&gt;</code>，因此猜测【<code>this.f4523c.a( ... )</code>】原本应该是类似于【<code>response = this.APIs.call( request )</code>】的定义</li>
+<li>f4523c 的对象类型为 <code>com.xxx.oooooooooo.data.api.e.java</code> 类，这个类有不少诸如 ApiResponse、HttpResponse 的处理，佐证了前面的猜想</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/31.jpg"></p>
+<p>那么问题的关键再次回到函数【<code>this.f4523c.a( ... )</code>】的入参【<code>new a( ... )</code>】</p>
+<p>这个类定义在哪里? 它很可能就是为 Builder 添加  token 和 signature 的关键。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/32.jpg"></p>
+<p>这里其实还有一个隐晦的提示，在 Java 中：</p>
+<ul>
+<li>同一个类中若 import 两个同名类，至少其中一个要使用全类路径</li>
+<li>同 package 下的非私有类可以无需 import 直接使用</li>
+</ul>
+<p>而【<code>new a( ... )</code>】的使用方式极可能就是后者，于是在 d.java 类的相同 package 下找到了 <code>src/main/java/com/xxx/oooooooooo/core/d/a.java</code> 类。</p>
+<p>在这个类中发现一些特征极可能就是我们要找的：</p>
+<ul>
+<li>import 中的 okhttp3 是用于处理 HTTP 请求的</li>
+<li>函数【<code>public Response intercept(Chain chain)</code>】中涉及了 POST/GET 请求下关于 token 和 signature 的处理逻辑</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/33.jpg"></p>
+<h4 id="B-2-4-签名算法"><a href="#B-2-4-签名算法" class="headerlink" title="B.2.4. 签名算法"></a>B.2.4. 签名算法</h4><p>分析这块代码可知，signature 一共有三种算法：</p>
+<ul>
+<li>POST 请求有两种算法</li>
+<li>GET 请求有一种算法（暂时不关注，下面就不分析了）</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/34.jpg"></p>
+<p>针对 POST 方法的 signature 的两种具体算法分析如下：</p>
+<ul>
+<li><code>signature = RSA(rsakey, token + params + millis)</code>   （暂时不关注，不再详细分析）</li>
+<li><code>signature = MD5("params" + params + "DnWX83SksBoctyoVDmEkyEDuzB6i2RUyWY4A9m**********xxxhin31rzDU")</code></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/35.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/36.jpg"></p>
+<p>回到最开始的抓包请求：</p>
+<ul>
+<li>Method: POST</li>
+<li>URL： <code>/xxx-abService/ab/employee/phone</code></li>
+<li>token: 4E07B642-5209-CE11-52AB-3326EE2E0899</li>
+<li>params: <code>{"phoneNumber":"***********","userName":"******"}</code></li>
+<li>signature: da7ba0142b4a8d746147dd386c021725</li>
+</ul>
+<p>随便找一个 MD5 计算工具（如 <a target="_blank" rel="noopener" href="http://www.jsons.cn/md5/s/">http://www.jsons.cn/md5/s/</a> ），代入前面的公式计算，若得到相同的 signature，说明成功得到 signature 的签名算法，可以实现中间人攻击。</p>
+<blockquote>
+<p>注：测试发现 signature 必须全小写，大写不能通过验证。</p>
+</blockquote>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/37.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/38.jpg"></p>
+<h4 id="B-2-5-实现中间人改包"><a href="#B-2-5-实现中间人改包" class="headerlink" title="B.2.5. 实现中间人改包"></a>B.2.5. 实现中间人改包</h4><ul>
+<li>修改 params 为 <code>{"phoneNumber":"00000000000","userName":"******"}</code></li>
+<li>计算 signature 签名值为 993fee1a8f4ca2a54fbc5ec589ede5bd</li>
+<li>通过 Burp Suite 发送请求，修改个人信息成功。</li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/re/android-ni-xiang-xue-xi-bi-ji/39.jpg"></p>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/re/android-ni-xiang-xue-xi-bi-ji/">https://exp-blog.com/re/android-ni-xiang-xue-xi-bi-ji/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/re/android-ni-xiang-xue-xi-bi-ji/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fre%2Fandroid-ni-xiang-xue-xi-bi-ji%2F&amp;body=Android%20%E9%80%86%E5%90%91%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fre%2Fandroid-ni-xiang-xue-xi-bi-ji%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fre%2Fandroid-ni-xiang-xue-xi-bi-ji%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%83%E4%B9%A0"><span class="toc-text">练习</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7"><span class="toc-text">工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E3%80%90%E7%9B%AE%E6%A0%87-A%E3%80%91%E7%BB%95%E8%BF%87-root-%E9%99%90%E5%88%B6"><span class="toc-text">【目标 A】绕过 root 限制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#A-1-%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">A.1. 解题思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#A-2-%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="toc-text">A.2. 解题过程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#A-2-1-%E6%89%BE%E5%88%B0-root-%E6%A3%80%E6%B5%8B%E5%85%A5%E5%8F%A3"><span class="toc-text">A.2.1. 找到 root 检测入口</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#A-2-2-%E4%BF%AE%E6%94%B9-root-%E6%A3%80%E6%B5%8B%E9%80%BB%E8%BE%91%EF%BC%88java%E6%BA%90%E7%A0%81%EF%BC%89"><span class="toc-text">A.2.2. 修改 root 检测逻辑（java源码）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#A-2-3-%E4%BF%AE%E6%94%B9-root-%E6%A3%80%E6%B5%8B%E9%80%BB%E8%BE%91%EF%BC%88Smali%E4%B8%AD%E9%97%B4%E7%A0%81%EF%BC%89"><span class="toc-text">A.2.3. 修改 root 检测逻辑（Smali中间码）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#A-2-4-%E9%87%8D%E6%96%B0%E7%BC%96%E8%AF%91%E6%89%93%E5%8C%85"><span class="toc-text">A.2.4. 重新编译打包</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#A-2-5-%E7%AD%BE%E5%90%8D"><span class="toc-text">A.2.5. 签名</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E3%80%90%E7%9B%AE%E6%A0%87-B%E3%80%91%E9%80%9A%E8%BF%87-abServer-%E7%AD%BE%E5%90%8D%E9%AA%8C%E8%AF%81"><span class="toc-text">【目标 B】通过 abServer 签名验证</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#B-1-%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">B.1. 解题思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#B-2-%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="toc-text">B.2. 解题过程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#B-2-1-%E6%90%AD%E5%BB%BA%E6%8A%93%E5%8C%85%E7%8E%AF%E5%A2%83"><span class="toc-text">B.2.1. 搭建抓包环境</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#B-2-2-%E8%A7%82%E5%AF%9F-amp-%E5%88%86%E6%9E%90%E5%8C%85%E7%89%B9%E5%BE%81"><span class="toc-text">B.2.2. 观察 &amp; 分析包特征</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#B-2-3-%E4%BB%A3%E7%A0%81%E9%80%86%E5%90%91%E5%88%86%E6%9E%90"><span class="toc-text">B.2.3. 代码逆向分析</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#B-2-4-%E7%AD%BE%E5%90%8D%E7%AE%97%E6%B3%95"><span class="toc-text">B.2.4. 签名算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#B-2-5-%E5%AE%9E%E7%8E%B0%E4%B8%AD%E9%97%B4%E4%BA%BA%E6%94%B9%E5%8C%85"><span class="toc-text">B.2.5. 实现中间人改包</span></a></li></ol></li></ol></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

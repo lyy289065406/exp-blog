@@ -1,0 +1,576 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>如何免费扩容 Github 的 LFS 到 100G | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">如何免费扩容 Github 的 LFS 到 100G</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/scm/gitlfs-free-to-100g/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+      
+    </div>
+    <h1>如何免费扩容 Github 的 LFS 到 100G</h1>
+    <p class="meta">EXP · 2025-03-02</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>早在《<a href="../gitlfs-shi-yong-he-qian-yi">Git-LFS 的使用和迁移笔记</a>》中我们已经说过，Github 的 LFS 每月只有少量免费额度供用户使用，一旦超额，仓库就会被限制检出。</p>
+<p>在 21 年的时候，Github LFS 的免费额度有 1G，现在免费额度下降到了 500M，而且还是和 Packages 存储空间共用的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/00.jpg"></p>
+<p>要想扩容，只能购买资源包，一个资源包提供 50G ，每个月需要支付 $5 。</p>
+<p>很多时候我们的工程只有少量的几个大文件， 500M 不够、50G 又太多，最重要的是不想浪费每个月 $5 去供养这几个文件，该怎么办呢？</p>
+<h2 id="0x10-妥协的方案"><a href="#0x10-妥协的方案" class="headerlink" title="0x10 妥协的方案"></a>0x10 妥协的方案</h2><p>Github 规定，单个文件 <code>&gt; 100M</code> 则定义为大文件，需要使用 LFS 管理，但是 LFS 免费空间只有 500M （单个账号、不是单个仓库）。</p>
+<p>因此很多时候为了妥协这个限制，我们尽量不让文件超过 100M：</p>
+<ul>
+<li>可以解压的： 解压成一堆小文件</li>
+<li>不能解压的： 分卷压缩成不大于 100M 的卷</li>
+</ul>
+<p>往往程序还要写一些额外的逻辑去兼容这些小文件的处理。</p>
+<p>有没有不妥协的方法呢？</p>
+<h2 id="0x20-免费扩容-LFS"><a href="#0x20-免费扩容-LFS" class="headerlink" title="0x20 免费扩容 LFS"></a>0x20 免费扩容 LFS</h2><p>其实是有的。</p>
+<p>随着近年 AI 的爆火，作为模型训练、托管平台的 <a target="_blank" rel="noopener" href="https://huggingface.co/">Hugging Face</a> 开始被熟知。</p>
+<p>Hugging Face 基于 Git 来管理 模型、数据集和应用，有点类似于 GitHub：</p>
+<table>
+<thead>
+<tr>
+<th align="center"><strong>对比项</strong></th>
+<th align="left"><strong>Hugging Face</strong></th>
+<th align="left"><strong>GitHub</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>用途</strong></td>
+<td align="left">存储 <strong>AI 资源</strong>（模型、数据集、应用）</td>
+<td align="left">存储 <strong>代码项目</strong></td>
+</tr>
+<tr>
+<td align="center"><strong>版本控制</strong></td>
+<td align="left">基于 <strong>Git</strong></td>
+<td align="left">基于 <strong>Git</strong></td>
+</tr>
+<tr>
+<td align="center"><strong>支持 Git LFS</strong></td>
+<td align="left">✅（适合大文件）</td>
+<td align="left">✅（有限制）</td>
+</tr>
+<tr>
+<td align="center"><strong>存储对象</strong></td>
+<td align="left"><code>.ckpt</code>、<code>.safetensors</code>、<code>.bin</code>、<code>.json</code> 等</td>
+<td align="left"><code>.py</code>、<code>.cpp</code>、<code>.java</code>、<code>.md</code> 等</td>
+</tr>
+<tr>
+<td align="center"><strong>主要用户</strong></td>
+<td align="left">AI 开发者、研究人员</td>
+<td align="left">代码开发者</td>
+</tr>
+</tbody></table>
+<p>因为 Hugging Face 主要托管的是 AI 模型、而不是代码，每个 AI 模型动辄都有几 G，因此它给到的 LFS 免费额度比 Github 大方得多，每个账号有 100G 上限，而且还能用于私有仓库：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/05.jpg"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/06.jpg"></p>
+<p>又由于 Hugging Face 也是基于 Git 做版本管理的，因此我们只需：</p>
+<ol>
+<li>新建一个 Hugging Face 的 Model 或 Dataset 仓库</li>
+<li>然后以 Git 子模块方式嵌入到 Github 仓库中</li>
+<li>Github 主工程管理代码、Hugging Face 子工程管理 LFS</li>
+</ol>
+<p>这样就可以实现 Github 仓库 LFS 的免费扩容。</p>
+<blockquote>
+<p>Hugging Face 的 LFS 没有限制大文件的类型，不是模型文件也是可以的</p>
+</blockquote>
+<h2 id="0x30-实例"><a href="#0x30-实例" class="headerlink" title="0x30 实例"></a>0x30 实例</h2><h3 id="0x31-创建仓库"><a href="#0x31-创建仓库" class="headerlink" title="0x31 创建仓库"></a>0x31 创建仓库</h3><p>这里我创建了两个示例仓库：</p>
+<ul>
+<li>Github 仓库： <a target="_blank" rel="noopener" href="https://github.com/EXP/Demo-Code">https://github.com/EXP/Demo-Code</a></li>
+<li>Hugging Face 仓库： <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/EXP/Demo-LFS">https://huggingface.co/datasets/EXP/Demo-LFS</a></li>
+</ul>
+<h3 id="0x32-配置-ssh-连接"><a href="#0x32-配置-ssh-连接" class="headerlink" title="0x32 配置 ssh 连接"></a>0x32 配置 ssh 连接</h3><p>因为涉及大文件传输，建议本地都通过 ssh 访问两个仓库，详细可参考《<a href="../git-yi-ji-duo-hao/">Github 一机多号配置</a>》。</p>
+<ul>
+<li>Github 添加 ssh 公钥位置： <a target="_blank" rel="noopener" href="https://github.com/settings/keys">https://github.com/settings/keys</a></li>
+<li>Hugging Face 添加 ssh 公钥位置： <a target="_blank" rel="noopener" href="https://huggingface.co/settings/keys">https://huggingface.co/settings/keys</a></li>
+</ul>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/02.jpg"></p>
+<p>最终 <code>~/.ssh/config</code> 的配置中应该有以下配置以指定 ssh 私钥：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">Host github.com
+    User <span class="token variable">${Github.Account.email}</span>
+    Hostname ssh.github.com
+    PreferredAuthentications publickey
+    IdentityFile ~/.ssh/id_rsa
+    Port 443
+
+Host huggingface.co
+    User <span class="token variable">${Huggingface.Account.email}</span>
+    Hostname hf.co
+    PreferredAuthentications publickey
+    IdentityFile ~/.ssh/id_rsa
+    Port 443<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>所有账号都配置好后，在本地终端执行命令：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">ssh</span> -T git@github.com
+<span class="token function">ssh</span> -T git@hf.co<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/03.jpg"></p>
+<h3 id="0x33-配置-ssh-代理"><a href="#0x33-配置-ssh-代理" class="headerlink" title="0x33 配置 ssh 代理"></a>0x33 配置 ssh 代理</h3><p>这两个平台在国内除了 Github 的 ssh，其实都被墙了：</p>
+<table>
+<thead>
+<tr>
+<th align="center"><strong>平台</strong></th>
+<th align="center"><strong>HTTP 访问</strong></th>
+<th align="center"><strong>SSH 访问</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>GitHub</strong></td>
+<td align="center">❌（被墙）</td>
+<td align="center">✅（可用）</td>
+</tr>
+<tr>
+<td align="center"><strong>Hugging Face</strong></td>
+<td align="center">❌（被墙）</td>
+<td align="center">❌（被墙）</td>
+</tr>
+</tbody></table>
+<p>因此我们还需要在 <code>~/.gitconfig</code> 至少配置 git 的 ssh 代理：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token comment" spellcheck="true"># [http]</span>
+<span class="token comment" spellcheck="true">#     proxy = socks5://127.0.0.1:10089</span>
+<span class="token comment" spellcheck="true"># [https]</span>
+<span class="token comment" spellcheck="true">#     proxy = socks5://127.0.0.1:10089</span>
+<span class="token punctuation">[</span>git<span class="token punctuation">]</span>
+    proxy <span class="token operator">=</span> socks5://127.0.0.1:10089<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>详细可参考《<a href="..//githubdesktop-dai-li-she-zhi/">Github Desktop 代理设置</a>》和《<a href="../net/trojan-zheng-yan-kan-shi-jie-jiao-cheng/">trojan 睁眼看世界教程</a>》。</p>
+<h3 id="0x34-初始化仓库"><a href="#0x34-初始化仓库" class="headerlink" title="0x34 初始化仓库"></a>0x34 初始化仓库</h3><p>网络环境配置好之后，先拉取 Github 仓库到本地：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">git</span> clone git@github.com:EXP/Demo-Code.git<span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>然后以子工程的形式、拉取 Hugging Face 仓库：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> Demo-Code
+<span class="token function">git</span> submodule add git@hf.co:datasets/EXP/Demo-LFS.git<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<h3 id="0x35-安装-Git-LFS"><a href="#0x35-安装-Git-LFS" class="headerlink" title="0x35 安装 Git LFS"></a>0x35 安装 Git LFS</h3><p>在 Hugging Face 子工程中安装 LFS：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">cd</span> Demo-LFS
+<span class="token function">git</span> lfs <span class="token function">install</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<h3 id="0x36-跟踪大文件"><a href="#0x36-跟踪大文件" class="headerlink" title="0x36 跟踪大文件"></a>0x36 跟踪大文件</h3><p>最后在 Hugging Face 仓库中，指定需要 LFS 跟踪的文件格式，譬如我指定的大文件格式为 <code>*.grf</code>：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token function">git</span> lfs track <span class="token string">"*.grf"</span>
+<span class="token keyword">echo</span> <span class="token string">"*.grf"</span> <span class="token operator">>></span> .gitattributes<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>此后 <code>.gitattributes</code> 就会把每一个 <code>*.grf</code> 文件都作为大文件进行跟踪：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/01.jpg"></p>
+<p>随后就可以用 <code>git commit</code> 和 <code>git push</code> 命令和正常代码一样去上传大文件了。</p>
+<p>在 Hugging Face 的 Demo-LFS 仓库中，还可以通过 <code>Settings -&gt; Storage Usage -&gt; List LFS files</code> 管理已托管到 LFS 中的大文件：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/scm/gitlfs-free-to-100g/04.jpg"></p>
+<h2 id="0xF0-参考文档"><a href="#0xF0-参考文档" class="headerlink" title="0xF0 参考文档"></a>0xF0 参考文档</h2><ul>
+<li>Github LFS 价格：<a target="_blank" rel="noopener" href="https://huggingface.co/docs/hub/storage-limits">https://huggingface.co/docs/hub/storage-limits</a></li>
+<li>Hugging Face LFS 价格：<a target="_blank" rel="noopener" href="https://huggingface.co/docs/hub/storage-limits">https://huggingface.co/docs/hub/storage-limits</a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/scm/gitlfs-free-to-100g/">https://exp-blog.com/scm/gitlfs-free-to-100g/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/scm/gitlfs-free-to-100g/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fscm%2Fgitlfs-free-to-100g%2F&amp;body=%E5%A6%82%E4%BD%95%E5%85%8D%E8%B4%B9%E6%89%A9%E5%AE%B9%20Github%20%E7%9A%84%20LFS%20%E5%88%B0%20100G%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fscm%2Fgitlfs-free-to-100g%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fscm%2Fgitlfs-free-to-100g%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E5%A6%A5%E5%8D%8F%E7%9A%84%E6%96%B9%E6%A1%88"><span class="toc-text">0x10 妥协的方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%85%8D%E8%B4%B9%E6%89%A9%E5%AE%B9-LFS"><span class="toc-text">0x20 免费扩容 LFS</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E5%AE%9E%E4%BE%8B"><span class="toc-text">0x30 实例</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x31-%E5%88%9B%E5%BB%BA%E4%BB%93%E5%BA%93"><span class="toc-text">0x31 创建仓库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x32-%E9%85%8D%E7%BD%AE-ssh-%E8%BF%9E%E6%8E%A5"><span class="toc-text">0x32 配置 ssh 连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x33-%E9%85%8D%E7%BD%AE-ssh-%E4%BB%A3%E7%90%86"><span class="toc-text">0x33 配置 ssh 代理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x34-%E5%88%9D%E5%A7%8B%E5%8C%96%E4%BB%93%E5%BA%93"><span class="toc-text">0x34 初始化仓库</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x35-%E5%AE%89%E8%A3%85-Git-LFS"><span class="toc-text">0x35 安装 Git LFS</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x36-%E8%B7%9F%E8%B8%AA%E5%A4%A7%E6%96%87%E4%BB%B6"><span class="toc-text">0x36 跟踪大文件</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="toc-text">0xF0 参考文档</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

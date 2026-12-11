@@ -1,0 +1,583 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>Shadowsocks 睁眼看世界教程 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">Shadowsocks 睁眼看世界教程</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+      
+    </div>
+    <h1>Shadowsocks 睁眼看世界教程</h1>
+    <p class="meta">EXP · 2017-07-04</p>
+    
+      <div class="prose" id="article-body"><h2 id="1-前言"><a href="#1-前言" class="headerlink" title="1. 前言"></a>1. 前言</h2><p>首先声明本文是 <font color="red">基于Centos7环境</font> 下搭建 <font color="red">Shadowsocks客户端</font> （而非服务端），换而言之，你首先得有一台VPS服务器（网上很容易买得到，不贵，其搭建教程网上也有很多，例如：《<a target="_blank" rel="noopener" href="https://blog.51cto.com/13544424/2314396?source=dra">ubuntu18.0.4搭建ss服务器</a>》）。</p>
+<h3 id="1-1-关于Shadowsocks"><a href="#1-1-关于Shadowsocks" class="headerlink" title="1.1. 关于Shadowsocks"></a>1.1. 关于Shadowsocks</h3><p>由于工作需要经常需要访问国外网站，而国内VPN被锁的今天，剩下较好的途径就是通过VPS进行代理了。而其中最出色的就要数Shadowsocks了。</p>
+<p>Shadowsocks提供了全局和PAC（Proxy auto-config）两种代理模式，PAC的支持使得我们可以自定代理规则，决定哪些是国内IP只需直连、哪些是国外IP要走代理，不但效率比全局高，还能节省VPS流量。</p>
+<p>Shadowsocks的官方Github：<a target="_blank" rel="noopener" href="https://github.com/shadowsocks">https://github.com/shadowsocks</a></p>
+<h3 id="1-2-关于Privoxy"><a href="#1-2-关于Privoxy" class="headerlink" title="1.2. 关于Privoxy"></a>1.2. 关于Privoxy</h3><p>privoxy也是一个代理服务器，之所以要安装它，是因为Shadowsocks 只是一个socket5服务，不能直接用于网页访问，其主要作用是搭建与VPS之间的桥梁和实现PAC筛选规则。</p>
+<p>而privoxy则可以弥补网页访问的问题，把socket5的流量转到 http / https上。</p>
+<h3 id="1-3-代理服务架构"><a href="#1-3-代理服务架构" class="headerlink" title="1.3. 代理服务架构"></a>1.3. 代理服务架构</h3><p>在开始搭建代理服务之前，先看一下我们最终要实现的代理服务架构示意图，有利于理解代理流程，便于进行后续变更操作：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/01.jpg" alt="代理服务架构"></p>
+<h2 id="2-安装Shadowsocks客户端"><a href="#2-安装Shadowsocks客户端" class="headerlink" title="2. 安装Shadowsocks客户端"></a>2. 安装Shadowsocks客户端</h2><p>Shadowsocks需要使用pip命令安装，因此首先安装epel源和pip包管理：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">yum -y <span class="token function">install</span> epel-release
+yum -y <span class="token function">install</span> python-pip<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>安装Shadowsocks客户端：</p>
+<blockquote>
+<p>pip install shadowsocks</p>
+</blockquote>
+<p>安装成功后，Shadowsocks的启动脚本位置在：</p>
+<blockquote>
+<p><font color="red">/usr/bin/sslocal</font></p>
+</blockquote>
+<h2 id="3-配置VPS服务器连接信息"><a href="#3-配置VPS服务器连接信息" class="headerlink" title="3. 配置VPS服务器连接信息"></a>3. 配置VPS服务器连接信息</h2><p>新建Shadowsocks配置文件（默认是不存在的）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token operator">></span> <span class="token function">mkdir</span> /etc/shadowsocks
+<span class="token operator">></span> <span class="token function">vi</span> /etc/shadowsocks/shadowsocks.json<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<p>设置VPS服务器的配置信息如下（<font color="red">请提前购置VPS服务器，本文不提供</font>）：</p>
+<pre class="line-numbers language-json"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"server"</span><span class="token operator">:</span> <span class="token string">"x.x.x.x"</span><span class="token punctuation">,</span>　　　　　# Shadowsocks服务器地址（根据实际修改）
+  <span class="token property">"server_port"</span><span class="token operator">:</span> <span class="token number">443</span><span class="token punctuation">,</span>　　　　　# Shadowsocks服务器端口（根据实际修改）
+  <span class="token property">"local_address"</span><span class="token operator">:</span> <span class="token string">"127.0.0.1"</span><span class="token punctuation">,</span>　# 本地IP
+  <span class="token property">"local_port"</span><span class="token operator">:</span> <span class="token number">1080</span><span class="token punctuation">,</span>　　　　　# 本地端口（默认为<span class="token number">1080</span>，下面多处用到，建议不修改）
+  <span class="token property">"password"</span><span class="token operator">:</span> <span class="token string">"xxxxxxxx"</span><span class="token punctuation">,</span>　　# Shadowsocks连接密码（根据实际修改）
+  <span class="token property">"timeout"</span><span class="token operator">:</span> <span class="token number">300</span><span class="token punctuation">,</span>　　　　　　# 等待超时时间
+  <span class="token property">"method"</span><span class="token operator">:</span> <span class="token string">"aes-256-cfb"</span><span class="token punctuation">,</span>　# 加密方式（根据实际修改）
+  <span class="token property">"workers"</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span>    　　　　　　#工作线程数 
+  <span class="token property">"fast_open"</span><span class="token operator">:</span> <span class="token boolean">false</span>　# <span class="token boolean">true</span>或<span class="token boolean">false</span>。不建议开启，开启可以降低延迟，但要求Linux内核在<span class="token number">3.7</span>+以上，若开启后访问网站出现<span class="token number">502</span>错误，请关闭。
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>顺便一提，查看linux内核信息的指令为：</p>
+<blockquote>
+<p>uname -r</p>
+</blockquote>
+<h2 id="4-配置Shadowsocks的启动服务"><a href="#4-配置Shadowsocks的启动服务" class="headerlink" title="4. 配置Shadowsocks的启动服务"></a>4. 配置Shadowsocks的启动服务</h2><p>新建启动脚本文件：</p>
+<blockquote>
+<p>vi /etc/systemd/system/shadowsocks.service</p>
+</blockquote>
+<p>设置内容如下：</p>
+<blockquote>
+<p>[Unit]<br>Description=Shadowsocks<br>[Service]<br>TimeoutStartSec=0<br>ExecStart=<font color="red">/usr/bin/sslocal</font> -c <font color="red">/etc/shadowsocks/shadowsocks.json</font><br>[Install]<br>WantedBy=multi-user.target</p>
+</blockquote>
+<p>设置为开机自启动：</p>
+<blockquote>
+<p>systemctl enable shadowsocks.service</p>
+</blockquote>
+<p>启动Shadowsocks服务：</p>
+<blockquote>
+<p>systemctl start shadowsocks.service</p>
+</blockquote>
+<p>查看Shadowsocks服务状态（可查看代理日志）：</p>
+<blockquote>
+<p>systemctl status shadowsocks.service</p>
+</blockquote>
+<p>若启动失败提示，且提示 【error:[Errno 98] Address already in use】，说明1080代理端口被占用，可通过此命令查看是哪个进程占用了1080端口，把它kill掉（或改修改代理端口也可）：</p>
+<blockquote>
+<p>lsof -i:8080</p>
+</blockquote>
+<p>验证Shadowsocks客户端服务是否正常运行：</p>
+<blockquote>
+<p>curl –socks5 127.0.0.1:1080 <a target="_blank" rel="noopener" href="http://httpbin.org/ip">http://httpbin.org/ip</a></p>
+</blockquote>
+<p>若Shadowsock客户端服务已正常运行，会返回VPS服务器的IP：</p>
+<pre class="line-numbers language-json"><code class="language-json"><span class="token punctuation">{</span>
+  <span class="token property">"origin"</span><span class="token operator">:</span> <span class="token string">"x.x.x.x"</span>　　# 前面设置的VPS服务器IP
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span></span></code></pre>
+<p><font color="red">至此Shadowsocks安装完成</font>，但是代理是未能生效的，原因是Shadowsocks 只是一个 socket5 服务，我们<font color="red">需要再安装一个privoxy代理服务器，利用privoxy把流量转到 http / https上</font>。</p>
+<h2 id="5-安装privoxy代理服务器"><a href="#5-安装privoxy代理服务器" class="headerlink" title="5. 安装privoxy代理服务器"></a>5. 安装privoxy代理服务器</h2><p>安装privoxy，直接安装即可：</p>
+<blockquote>
+<p>yum install privoxy -y</p>
+</blockquote>
+<h2 id="6-配置privoxy监听和转发端口"><a href="#6-配置privoxy监听和转发端口" class="headerlink" title="6. 配置privoxy监听和转发端口"></a>6. 配置privoxy监听和转发端口</h2><p>privoxy的配置文件默认为：</p>
+<blockquote>
+<p><font color="red">/etc/privoxy/config</font></p>
+</blockquote>
+<p>默认情况下无需修改，主要关注配置文件中的两处：</p>
+<blockquote>
+<p>listen-address 127.0.0.1:8118　　# 8118 是privoxy的默认监听端口，<font color="red">一般不用改</font><br>forward-socks5t / 127.0.0.1:1080 .　　# 转发到Shadowsocks的代理端口，<font color="red">注意最后有个点</font></p>
+</blockquote>
+<h2 id="7-设置http-https代理"><a href="#7-设置http-https代理" class="headerlink" title="7. 设置http / https代理"></a>7. 设置http / https代理</h2><p>privoxy是通过读取系统环境变量进行代理转发的，修改Centos的系统环境变量配置文件：</p>
+<blockquote>
+<p>vi /etc/profile</p>
+</blockquote>
+<p>在配置文件最后添加如下系统环境变量（全局代理和FTP代理可按需配置）：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">PROXY_HOST<span class="token operator">=</span>127.0.0.1
+<span class="token function">export</span> all_proxy<span class="token operator">=</span>http://<span class="token variable">$PROXY_HOST</span>:8118　　<span class="token comment" spellcheck="true"># 全局代理</span>
+<span class="token function">export</span> ftp_proxy<span class="token operator">=</span>http://<span class="token variable">$PROXY_HOST</span>:8118　　<span class="token comment" spellcheck="true"># FTP代理</span>
+<span class="token function">export</span> http_proxy<span class="token operator">=</span>http://<span class="token variable">$PROXY_HOST</span>:8118　　<span class="token comment" spellcheck="true"># HTTP代理</span>
+<span class="token function">export</span> https_proxy<span class="token operator">=</span>http://<span class="token variable">$PROXY_HOST</span>:8118　　<span class="token comment" spellcheck="true"># HTTPS代理</span>
+<span class="token function">export</span> no_proxy<span class="token operator">=</span>localhost,172.16.0.0/16,192.168.0.0/16.,127.0.0.1,10.10.0.0/16　　<span class="token comment" spellcheck="true"># 不代理本地请求</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>重载系统环境变量：</p>
+<blockquote>
+<p>source /etc/profile</p>
+</blockquote>
+<p>通过env命令可打印当前的所有系统环境变量，确认是否已正确添加：</p>
+<blockquote>
+<p>env</p>
+</blockquote>
+<h2 id="8-启动privoxy代理服务"><a href="#8-启动privoxy代理服务" class="headerlink" title="8. 启动privoxy代理服务"></a>8. 启动privoxy代理服务</h2><p>设置为开机自启动：</p>
+<blockquote>
+<p>systemctl enable privoxy</p>
+</blockquote>
+<p>启动privoxy服务：</p>
+<blockquote>
+<p>systemctl start privoxy</p>
+</blockquote>
+<p>查看privoxy服务状态（可查看代理日志）：</p>
+<blockquote>
+<p>systemctl status privoxy</p>
+</blockquote>
+<p>至此<font color="red">privoxy安装完成，全部代理配置完成</font>，可以开始访问外网了。</p>
+<h2 id="9-测试代理访问外网"><a href="#9-测试代理访问外网" class="headerlink" title="9. 测试代理访问外网"></a>9. 测试代理访问外网</h2><p>通过以下命令访问Google主页，若返回HTTP 200状态码则访问成功：</p>
+<blockquote>
+<p>curl -I <a target="_blank" rel="noopener" href="http://www.google.com/">www.google.com</a> </p>
+</blockquote>
+<h2 id="10-取消代理"><a href="#10-取消代理" class="headerlink" title="10. 取消代理"></a>10. 取消代理</h2><h3 id="10-1-临时取消代理"><a href="#10-1-临时取消代理" class="headerlink" title="10.1. 临时取消代理"></a>10.1. 临时取消代理</h3><p>从代理服务架构图可知，本地需要走代理的请求，都先通过privoxy做协议筛选，再转发到Shadowsocks的。而privoxy筛选的依据就是我们在 /etc/profile 中所配置的系统环境变量。</p>
+<p>因此可以通过unset命令删除包含关键字proxy的系统环境变量（前面新增的5个系统环境变量均含有关键字proxy）：</p>
+<blockquote>
+<p><font color="red">while</font> read var; do <font color="red">unset</font> $var; done &lt; &lt;(env | grep -i <font color="red">proxy</font> | awk -F= '{print $1}')</p>
+</blockquote>
+<p>由于unset命令只是删除当前会话的环境变量，所以这只是临时取消的方法，只要重新连接Centos会话就可恢复代理。</p>
+<p>另外重载系统环境变量也可实现恢复代理：</p>
+<blockquote>
+<p>source /etc/profile</p>
+</blockquote>
+<h3 id="10-2-永久取消代理"><a href="#10-2-永久取消代理" class="headerlink" title="10.2. 永久取消代理"></a>10.2. 永久取消代理</h3><p>要彻底取消代理，可修改系统环境变量的配置文件 /etc/profile ，把前面添加的5个proxy变量注释掉即可：</p>
+<pre class="line-numbers language-bash"><code class="language-bash"><span class="token comment" spellcheck="true"># PROXY_HOST=127.0.0.1</span>
+<span class="token comment" spellcheck="true"># export all_proxy=http://$PROXY_HOST:8118        # 全局代理</span>
+<span class="token comment" spellcheck="true"># export ftp_proxy=http://$PROXY_HOST:8118        # FTP代理</span>
+<span class="token comment" spellcheck="true"># export http_proxy=http://$PROXY_HOST:8118        # HTTP代理</span>
+<span class="token comment" spellcheck="true"># export https_proxy=http://$PROXY_HOST:8118        # HTTPS代理</span>
+<span class="token comment" spellcheck="true"># export no_proxy=localhost,172.16.0.0/16,192.168.0.0/16.,127.0.0.1,10.10.0.0/16    # 不代理本地</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>当然，为了节省资源，你可以进一步地停止Shadowsocks和privoxy服务：</p>
+<pre class="line-numbers language-bash"><code class="language-bash">systemctl disable shadowsocks.service
+systemctl stop shadowsocks.service
+systemctl disable privoxy
+systemctl stop privoxy<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="附：关于PAC规则"><a href="#附：关于PAC规则" class="headerlink" title="附：关于PAC规则"></a>附：关于PAC规则</h2><p>使用Shadowsocks最大的特色就是可以使用PAC规则自动筛选国内外站点是否需要代理。在Windows下是很容易实现这个需求的：</p>
+<p><img src="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/02.jpg" alt="Windosw下更新Shadowsocks客户端的PAC规则"></p>
+<p>在Linux下可以通过安装GenPAC在GFWList上获取PAC文件，但是似乎只能在VPS服务器上进行配置，而无法在Shadowsocks客户端中配置（至少目前我还没找到配置方法，以后我若找到方法会分享出来）。</p>
+<h2 id="资源下载"><a href="#资源下载" class="headerlink" title="资源下载"></a>资源下载</h2><blockquote>
+<p><a target="_blank" rel="noopener" href="http://download.csdn.net/download/lyy289065406/10519732">本文全文下载</a></p>
+</blockquote>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/">https://exp-blog.com/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/net/ss-zheng-yan-kan-shi-jie-jiao-cheng/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Fnet%2Fss-zheng-yan-kan-shi-jie-jiao-cheng%2F&amp;body=Shadowsocks%20%E7%9D%81%E7%9C%BC%E7%9C%8B%E4%B8%96%E7%95%8C%E6%95%99%E7%A8%8B%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Fnet%2Fss-zheng-yan-kan-shi-jie-jiao-cheng%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Fnet%2Fss-zheng-yan-kan-shi-jie-jiao-cheng%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%89%8D%E8%A8%80"><span class="toc-text">1. 前言</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%85%B3%E4%BA%8EShadowsocks"><span class="toc-text">1.1. 关于Shadowsocks</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E5%85%B3%E4%BA%8EPrivoxy"><span class="toc-text">1.2. 关于Privoxy</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E4%BB%A3%E7%90%86%E6%9C%8D%E5%8A%A1%E6%9E%B6%E6%9E%84"><span class="toc-text">1.3. 代理服务架构</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%AE%89%E8%A3%85Shadowsocks%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-text">2. 安装Shadowsocks客户端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%85%8D%E7%BD%AEVPS%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%BF%9E%E6%8E%A5%E4%BF%A1%E6%81%AF"><span class="toc-text">3. 配置VPS服务器连接信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%85%8D%E7%BD%AEShadowsocks%E7%9A%84%E5%90%AF%E5%8A%A8%E6%9C%8D%E5%8A%A1"><span class="toc-text">4. 配置Shadowsocks的启动服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%AE%89%E8%A3%85privoxy%E4%BB%A3%E7%90%86%E6%9C%8D%E5%8A%A1%E5%99%A8"><span class="toc-text">5. 安装privoxy代理服务器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E9%85%8D%E7%BD%AEprivoxy%E7%9B%91%E5%90%AC%E5%92%8C%E8%BD%AC%E5%8F%91%E7%AB%AF%E5%8F%A3"><span class="toc-text">6. 配置privoxy监听和转发端口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E8%AE%BE%E7%BD%AEhttp-https%E4%BB%A3%E7%90%86"><span class="toc-text">7. 设置http &#x2F; https代理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E5%90%AF%E5%8A%A8privoxy%E4%BB%A3%E7%90%86%E6%9C%8D%E5%8A%A1"><span class="toc-text">8. 启动privoxy代理服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E6%B5%8B%E8%AF%95%E4%BB%A3%E7%90%86%E8%AE%BF%E9%97%AE%E5%A4%96%E7%BD%91"><span class="toc-text">9. 测试代理访问外网</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E5%8F%96%E6%B6%88%E4%BB%A3%E7%90%86"><span class="toc-text">10. 取消代理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#10-1-%E4%B8%B4%E6%97%B6%E5%8F%96%E6%B6%88%E4%BB%A3%E7%90%86"><span class="toc-text">10.1. 临时取消代理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#10-2-%E6%B0%B8%E4%B9%85%E5%8F%96%E6%B6%88%E4%BB%A3%E7%90%86"><span class="toc-text">10.2. 永久取消代理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%EF%BC%9A%E5%85%B3%E4%BA%8EPAC%E8%A7%84%E5%88%99"><span class="toc-text">附：关于PAC规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B5%84%E6%BA%90%E4%B8%8B%E8%BD%BD"><span class="toc-text">资源下载</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

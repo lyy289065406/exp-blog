@@ -1,0 +1,684 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>POJ 3373 - Changing Digits | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">POJ 3373 - Changing Digits</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/algorithm/poj/poj3373-changing-digits/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+      
+    </div>
+    <h1>POJ 3373 - Changing Digits</h1>
+    <p class="meta">EXP · 2011-04-03</p>
+    
+      <div class="prose" id="article-body"><ul>
+<li><a target="_blank" rel="noopener" href="http://poj.org/problem?id=3373">POJ 3373 - Changing Digits</a></li>
+<li>Time: 3000MS</li>
+<li>Memory: 65536K</li>
+<li>难度: 中级</li>
+<li>分类: 记忆化搜索</li>
+</ul>
+<h2 id="0x00-POJ-原题"><a href="#0x00-POJ-原题" class="headerlink" title="0x00 POJ 原题"></a>0x00 POJ 原题</h2><h3 id="Description"><a href="#Description" class="headerlink" title="Description"></a>Description</h3><p>Given two positive integers <em>n</em> and <em>k</em>, you are asked to generate a new integer, say <em>m</em>, by changing some (maybe none) digits of <em>n</em>, such that the following properties holds:</p>
+<ol>
+<li><em>m</em> contains no leading zeros and has the same length as <em>n</em> (We consider <em>zero</em> itself a one-digit integer without leading zeros.)</li>
+<li><em>m</em> is divisible by <em>k</em></li>
+<li>among all numbers satisfying properties 1 and 2, <em>m</em> would be the one with least number of digits different from <em>n</em></li>
+<li>among all numbers satisfying properties 1, 2 and 3, <em>m</em> would be the smallest one</li>
+</ol>
+<h3 id="Input"><a href="#Input" class="headerlink" title="Input"></a>Input</h3><p>There are multiple test cases for the input. Each test case consists of two lines, which contains <em>n</em>(1≤<em>n</em>≤10^(100)) and <em>k</em>(1≤<em>k</em>≤10^(4), <em>k</em>≤<em>n</em>) for each line. Both <em>n</em> and <em>k</em> will not contain leading zeros.</p>
+<h3 id="Output"><a href="#Output" class="headerlink" title="Output"></a>Output</h3><p>Output one line for each test case containing the desired number <em>m</em>.</p>
+<h3 id="Sample-Input"><a href="#Sample-Input" class="headerlink" title="Sample Input"></a>Sample Input</h3><pre class="line-numbers language-text"><code class="language-text">2
+2
+619103
+3219<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+<h3 id="Sample-Output"><a href="#Sample-Output" class="headerlink" title="Sample Output"></a>Sample Output</h3><pre class="line-numbers language-text"><code class="language-text">2
+119103<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span></span></code></pre>
+<h3 id="Source"><a href="#Source" class="headerlink" title="Source"></a>Source</h3><p><a target="_blank" rel="noopener" href="http://poj.org/searchproblem?field=source&amp;key=POJ+Monthly--2007.09.09">POJ Monthly–2007.09.09</a>, Rainer</p>
+<h2 id="0x10-题目概述"><a href="#0x10-题目概述" class="headerlink" title="0x10 题目概述"></a>0x10 题目概述</h2><p>给出 2 个整数 n（n&lt;10^100）和 k（k&lt;10000），求满足以下条件的整数 m</p>
+<ol>
+<li>m 与 n 位数相同</li>
+<li>m 能被 k 整除</li>
+<li>满足以上两点时，m 和 n 在相同位置的地方，数字不同的个数最少</li>
+<li>满足以上三点时，m 值最小</li>
+</ol>
+<h2 id="0x20-解题思路"><a href="#0x20-解题思路" class="headerlink" title="0x20 解题思路"></a>0x20 解题思路</h2><p>这题解法很多，有人用 <strong>DP</strong>，有人用<strong>记忆化搜索</strong>，有人<strong>搜索+强剪枝</strong>。</p>
+<p>POJ 分类把这题归入“记忆化搜索”，但是我不推荐，原因在于直接写出记忆化搜索算法去解题不容易，<strong>不先用 DP 做出来，记忆化搜索很难实现</strong>。</p>
+<p>我用的是 <strong>DFS+强剪枝</strong>。</p>
+<p>我做这题的时候，基本无任何思路，本来想参考一下网上前辈的做法，但基本全部都是乱七八糟东拼西凑胡说八道，我下面根据我自己的思路说一下清晰的解题过程，这个思路是借鉴了一下别人的做法，但是绝对清晰。</p>
+<p>下面进入正题：</p>
+<h3 id="0x21-1-问题的有解性"><a href="#0x21-1-问题的有解性" class="headerlink" title="0x21 1. 问题的有解性"></a>0x21 1. 问题的有解性</h3><p>设 <code>n%k=n_MODk</code>，由抽屉原理可知，在 <code>[0,k-1]</code> 这 k 个顺序自然数中，必有一个数与 <code>n_MODk</code> 是同余类。而依题意知 <code>k&lt;=n</code>，那么说明这题必有解。</p>
+<p>但是这个只能证明 DFS 是可以寻找到解的，但是不能对解题带来任何帮助。</p>
+<p>我不知道是哪个那么缺德，在网上散播谣言说“由于 k 最多只有 5 位，根据抽屉原理我们最多只要改变 n 最后 5 位数字就能找到答案”。</p>
+<p>这是绝对错误的。因为这种做法无法满足条件 4。</p>
+<p>由于此，可能有同学做这题时，为了省时间，只搜索 n 的最后 <code>len(k)</code> 位，但总得不到结果却不知为何。这种做法错在：当把 n 低位数字中的 1 个改小后能够使得 <code>n_MODk==0</code>，但若把 n 高位数字中的 1 个改小后同样能够使得 <code>n_MODk==0</code>，那么为了满足条件 4，必然是取后者，抽屉原理的“只要改变 n 最后 5 位数字”却不能满足这个条件。</p>
+<p>正确的说法应该是“<strong>最多改变 n 中的 5 位数字就能得到解</strong>”，但实际解题时没必要应用<strong>抽屉原理</strong>，由于 DFS 搜索到的第一个解必为最优，因此 AllowNum 从 1 个到 <code>len(n)</code> 个逐个枚举即可，这样可以避免讨论 <code>len(n)</code> 是否大于 5。</p>
+<h3 id="0x22-2-寻解的有序性"><a href="#0x22-2-寻解的有序性" class="headerlink" title="0x22 2. 寻解的有序性"></a>0x22 2. 寻解的有序性</h3><p>首先必须注意，这题的条件具有层次性，条件 1 优先于条件 2，条件 2 优先于条件 3，条件 3 优先于条件 4,。而由于数据量很大，为了节省搜索时间，我们必须保证 DFS 搜索到的第一个答案就是最优，因此这就无形之中<strong>规定了 DFS 的搜索方向</strong>。</p>
+<h3 id="0x23-3-高精度处理"><a href="#0x23-3-高精度处理" class="headerlink" title="0x23 3. 高精度处理"></a>0x23 3. 高精度处理</h3><p>n 的位数最多为 101 位，以往求 n_MODk 的方法都是利用<strong>同余模公式</strong>，从高位开始向低位逐位求模，但是本题为了后续 DFS 需要，用了一个稍微改变的方式求 <code>n_MODk</code>。</p>
+<p>先把 n 倒序存放。</p>
+<p>定义数组 <code>mod[101][10]</code>，<code>mod[i][j]=((10^i)*j)%k</code>，先求出：</p>
+<pre><code>0   1    2    3    4    5    6    7    8    9   （%k）
+
+0   10   20   30   40   50   60   70   80   90  （%k）
+
+0   100  200  300  400  500  600  700  800  900 （%k）
+
+.....</code></pre>
+<p>通过<strong>递推式</strong> <code>mod[i][j]=(mod[i-1][j]*10)%k;</code> 就能避免 n 次方的运算，节省时间。</p>
+<p>由此 <code>mod[][]</code> 就能组合出任意 <code>len(n)</code> 位内的整数对 k 求模后的值。那么利用同余模公式就能求得 <code>n_MODk</code>。</p>
+<h3 id="0x24-4-DFS-搜索方法"><a href="#0x24-4-DFS-搜索方法" class="headerlink" title="0x24 4. DFS 搜索方法"></a>0x24 4. DFS 搜索方法</h3><pre class="line-numbers language-c"><code class="language-c">bool <span class="token function">DFS</span><span class="token punctuation">(</span><span class="token keyword">int</span> pos<span class="token punctuation">,</span> <span class="token keyword">int</span> RestNum<span class="token punctuation">,</span> <span class="token keyword">int</span> m_MODk<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>传参有 3 个：<code>pos</code>，<code>RestNum</code>，<code>m_MODk</code></p>
+<ul>
+<li><code>Pos</code>：当前搜索区间为 <code>[0,pos]</code></li>
+<li><code>RestNum</code>：在区间 <code>[0,pos]</code> 中剩余 允许改变的数字的个数，个数从 1 个到 <code>len(n)</code> 个枚举，保证搜索到解时，n 与 m 在相同位置处不同数字的个数是最少的（条件 3）。</li>
+<li><code>m_MODk</code>：当前数字串 m 对 k 求模的值，初始化为 <code>n_MODk</code>。</li>
+</ul>
+<p><strong>入口处理</strong>：</p>
+<pre class="line-numbers language-c"><code class="language-c"><span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> AllowNum<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>AllowNum<span class="token operator">&lt;=</span>len<span class="token punctuation">;</span>AllowNum<span class="token operator">++</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+       <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">DFS</span><span class="token punctuation">(</span>len<span class="token number">-1</span><span class="token punctuation">,</span>AllowNum<span class="token punctuation">,</span>n_MODk<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+            <span class="token keyword">break</span><span class="token punctuation">;</span>
+       <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>每次入口都有 pos=len-1，是为了保证搜索区间最大。</p>
+<ul>
+<li>（1）搜索时先搜索比 n 小的数字，此时为了搜索到的解 m 是最小的，应该从区间 <code>[0,pos]</code> 的第 pos 位开始向第 0 位搜索，因为在相同 RestNum 情况下，把高位数字变小所得到的 m 值更小。</li>
+<li>（2）当（1）无解时，搜索比 n 大的数字，此时为了搜索到的解 m 是最小的，应该从区间 <code>[0,pos]</code> 的第 0 位开始向第 pos 位搜索，因为在相同 RestNum 情况下，把低位数字变大所得到的 m 值更小。</li>
+</ul>
+<p><strong>出口处理</strong>：</p>
+<ul>
+<li><code>m_MODk==0</code> 返回 true</li>
+<li><code>RestNum==0</code> 返回 false</li>
+</ul>
+<h3 id="0x25-5-关于第三个参数值-m-MODk-的传递"><a href="#0x25-5-关于第三个参数值-m-MODk-的传递" class="headerlink" title="0x25 5. 关于第三个参数值 m_MODk 的传递"></a>0x25 5. 关于第三个参数值 <code>m_MODk</code> 的传递</h3><p>由于数字串 m 随着搜索的深度时刻变化，若每次变化后，再按求 <code>n_MODk</code> 的方法重新求 m_MODk 是相当浪费时间的。此时就要利用同余模公式和 mod 数组。</p>
+<ul>
+<li>搜索比 n 小的数字时所用到的同余模公式为： <code>(a-b)%k=(a%k - b%k)%k</code></li>
+<li>搜索比 n 大的数字时所用到的同余模公式为： <code>(a+b)%k=(a%k + b%k)%k</code></li>
+</ul>
+<p>（1）搜索比 n 小的数字时，当把 m 的第 i 位数字 <code>m[i]</code> 改为 j 时，我们已经有 <code>((10^i)*m[i])%k</code> 的值存放在数组 <code>mod[i][m[i]]</code> 中，又有 <code>((10^i)*j)%k</code> 的值存放在数组 <code>mod[i][j]</code> 中，那么把 m 值改小前后的变化值为（<code>mod[i][m[i]]- mod[i][j]</code>），然后我们又知道 m 改变前的模 k 值为 <code>m_MODk</code>。那么只需把 m 改变前的 <code>m_MODk</code> 减去变化值（<code>mod[i][m[i]]- mod[i][j]</code>），再对 k 取模，就是新的 <code>m_MODk</code> 值，我们令其等于 res。</p>
+<p>而为了避免 <code>m_MODk &lt; (mod[i][m[i]]- mod[i][j])</code> 而出现负数，我们应该增加一个 <code>+k</code> 修正处理，那么具体公式如下：</p>
+<p><code>res=(m_MODk-(mod[i][m[i]]-mod[i][j])+k)%k;</code></p>
+<p>以数字 5234，<code>k=25</code> 为例，在本算法中数组 m 实际存放为数字的倒序 4321，首位为第 0 位的“4”，同样 <code>mod[][]</code> 存放的是倒序数据。</p>
+<p>数据存放： <code>m[]=4325</code>, <code>k=27</code></p>
+<p>已知 <code>m_MODk=5234%27=22</code>，现在要把 m 的第 3 位的“5”修改为更小的“1”，已有 <code>m[3]=5</code>，设 <code>j=1</code>，即令 <code>m[3]=j</code>，显然改变后实际的变化值为 <code>5000-1000=4000</code></p>
+<p>我们现在要求的是 m 改变后的 <code>1234%27</code> 的值，而 <code>1234%25=(5234%27 – 4000%27)%27</code>。由于 <code>5234%27=m_MODk=22</code> 已知，那么只需求 <code>4000%27</code>。</p>
+<p>而 <code>4000%27=（5000%27-1000%27）%27</code>，显然 <code>5000%27</code> 和 <code>1000%27</code> 已经保存在 <code>mod[][]</code> 中。 <code>5000%27=mod[3][ m[3] ]</code>，<code>1000%27=mod[3][ j ]</code>，说到这里应该都了解了。</p>
+<p>（2）搜索比 n 大的数字时，道理差不多，只不过变化值相减的方向要改变。而且由于是 <code>m_MODK+变化值</code>，即不会出现负数，因此无需 <code>+k</code> 修正，具体公式如下：</p>
+<p><code>res=(m_MODk+(mod[i][j]-mod[i][m[i]]))%k;</code></p>
+<h3 id="0x26-6-关于剪枝"><a href="#0x26-6-关于剪枝" class="headerlink" title="0x26 6. 关于剪枝"></a>0x26 6. 关于剪枝</h3><p>定义二维数组 <code>int**  flag</code></p>
+<p>令 <code>flag[pos][m_MODk]=RestNum</code></p>
+<p>当搜索 m 的位置区间为 <code>[0,pos]</code>，且当前数字串 m 对 k 取模值为 <code>m_MODk</code> 时，</p>
+<p>若剩下允许的修改数字的个数只允许修改 RestNum 个，</p>
+<p>则无论如何修改区间 <code>[0,pos]</code> 内的数字也无法使得 <code>m_MODk==0</code>，</p>
+<p>那么对于同样的 pos 和 <code>m_MODk</code>, 小于 RestNum 的个数则更加不可能了</p>
+<h2 id="0x30-AC-源码"><a href="#0x30-AC-源码" class="headerlink" title="0x30 AC 源码"></a>0x30 AC 源码</h2><pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">//Memory Time </span>
+<span class="token comment" spellcheck="true">//21444K 47MS</span>
+
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;iostream></span></span>
+<span class="token macro property">#<span class="token directive keyword">include</span><span class="token string">&lt;string></span></span>
+<span class="token keyword">using</span> <span class="token keyword">namespace</span> std<span class="token punctuation">;</span>
+
+<span class="token keyword">class</span> <span class="token class-name">solve</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">public</span><span class="token operator">:</span>
+        <span class="token function">solve</span><span class="token punctuation">(</span><span class="token keyword">char</span><span class="token operator">*</span> sn<span class="token punctuation">,</span><span class="token keyword">int</span> tk<span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            len<span class="token operator">=</span><span class="token function">strlen</span><span class="token punctuation">(</span>sn<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            k<span class="token operator">=</span>tk<span class="token punctuation">;</span>
+            n_MODk<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+
+            <span class="token function">InitialFlag</span><span class="token punctuation">(</span>len<span class="token punctuation">,</span>k<span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token function">PlayTable_Mod</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+            <span class="token function">Calculation_n_MODk</span><span class="token punctuation">(</span>sn<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> AllowNum<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>AllowNum<span class="token operator">&lt;=</span>len<span class="token punctuation">;</span>AllowNum<span class="token operator">++</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//枚举允许修改的数字个数</span>
+                <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">DFS</span><span class="token punctuation">(</span>len<span class="token number">-1</span><span class="token punctuation">,</span>AllowNum<span class="token punctuation">,</span>n_MODk<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token comment" spellcheck="true">//要保证搜索区间最大</span>
+                    <span class="token keyword">break</span><span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token operator">~</span><span class="token function">solve</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span>len<span class="token number">-1</span><span class="token punctuation">;</span>i<span class="token operator">>=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">--</span><span class="token punctuation">)</span>
+                cout<span class="token operator">&lt;&lt;</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span>
+            cout<span class="token operator">&lt;&lt;</span>endl<span class="token punctuation">;</span>
+
+            <span class="token keyword">delete</span><span class="token punctuation">[</span><span class="token punctuation">]</span> flag<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+        <span class="token keyword">void</span> <span class="token function">InitialFlag</span><span class="token punctuation">(</span><span class="token keyword">int</span> len<span class="token punctuation">,</span><span class="token keyword">int</span> k<span class="token punctuation">)</span><span class="token punctuation">;</span>
+        <span class="token keyword">void</span> <span class="token function">PlayTable_Mod</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment" spellcheck="true">//打表mod[][]，利用同余模公式</span>
+        <span class="token keyword">void</span> <span class="token function">Calculation_n_MODk</span><span class="token punctuation">(</span><span class="token keyword">char</span><span class="token operator">*</span> sn<span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//计算n%k</span>
+        <span class="token keyword">bool</span> <span class="token function">DFS</span><span class="token punctuation">(</span><span class="token keyword">int</span> pos<span class="token punctuation">,</span><span class="token keyword">int</span> RestNum<span class="token punctuation">,</span><span class="token keyword">int</span> m_MODk<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">protected</span><span class="token operator">:</span>
+        <span class="token keyword">int</span> len<span class="token punctuation">;</span>
+        <span class="token keyword">int</span> n<span class="token punctuation">[</span><span class="token number">101</span><span class="token punctuation">]</span><span class="token punctuation">,</span>m<span class="token punctuation">[</span><span class="token number">101</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+        <span class="token keyword">int</span> k<span class="token punctuation">;</span>
+        <span class="token keyword">int</span> n_MODk<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//n%k</span>
+        <span class="token keyword">int</span> mod<span class="token punctuation">[</span><span class="token number">101</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//mod[i][j]=((10^i)*j)%k</span>
+        <span class="token keyword">int</span><span class="token operator">*</span><span class="token operator">*</span> flag<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//flag[pos][m_MODk]=RestNum</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>        <span class="token comment" spellcheck="true">/* 
+             当搜索m的位置区间为[0,pos]，且当前数字串m对k取模值为m_MODk时，
+             若剩下允许的修改数字的个数只允许修改RestNum个，
+             则无论如何修改区间[0,pos]内的数字也无法使得m_MODk==0，
+             那么对于同样的pos和m_MODk, 小于RestNum的个数则更加不可能了,这用于剪枝
+          */</span>
+
+<span class="token keyword">void</span> solve<span class="token operator">::</span><span class="token function">InitialFlag</span><span class="token punctuation">(</span><span class="token keyword">int</span> len<span class="token punctuation">,</span><span class="token keyword">int</span> k<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    flag<span class="token operator">=</span><span class="token keyword">new</span> <span class="token keyword">int</span><span class="token operator">*</span><span class="token punctuation">[</span>len<span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;=</span>len<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        flag<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span><span class="token keyword">new</span> <span class="token keyword">int</span><span class="token punctuation">[</span>k<span class="token punctuation">]</span><span class="token punctuation">;</span>
+        <span class="token function">memset</span><span class="token punctuation">(</span>flag<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span><span class="token boolean">false</span><span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span><span class="token keyword">int</span><span class="token punctuation">)</span><span class="token operator">*</span>k<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">}</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> solve<span class="token operator">::</span><span class="token function">PlayTable_Mod</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>j<span class="token operator">&lt;=</span><span class="token number">9</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        mod<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span>j<span class="token operator">%</span>k<span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">1</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span>len<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> j<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>j<span class="token operator">&lt;=</span><span class="token number">9</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+            mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">=</span><span class="token punctuation">(</span>mod<span class="token punctuation">[</span>i<span class="token number">-1</span><span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">*</span><span class="token number">10</span><span class="token punctuation">)</span><span class="token operator">%</span>k<span class="token punctuation">;</span>
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">void</span> solve<span class="token operator">::</span><span class="token function">Calculation_n_MODk</span><span class="token punctuation">(</span><span class="token keyword">char</span><span class="token operator">*</span> sn<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">for</span><span class="token punctuation">(</span><span class="token keyword">int</span> i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;</span>len<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>
+    <span class="token punctuation">{</span>
+        n<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>sn<span class="token punctuation">[</span>len<span class="token operator">-</span>i<span class="token number">-1</span><span class="token punctuation">]</span><span class="token operator">-</span><span class="token string">'0'</span><span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//倒序n，并转换为数字串</span>
+        n_MODk<span class="token operator">=</span><span class="token punctuation">(</span>n_MODk<span class="token operator">+</span>mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span> n<span class="token punctuation">[</span>i<span class="token punctuation">]</span> <span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">%</span>k<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//n%k</span>
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">return</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">bool</span> solve<span class="token operator">::</span><span class="token function">DFS</span><span class="token punctuation">(</span><span class="token keyword">int</span> pos<span class="token punctuation">,</span><span class="token keyword">int</span> RestNum<span class="token punctuation">,</span><span class="token keyword">int</span> m_MODk<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">if</span><span class="token punctuation">(</span>m_MODk<span class="token operator">==</span><span class="token number">0</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>RestNum<span class="token operator">==</span><span class="token number">0</span> <span class="token operator">||</span> pos<span class="token operator">&lt;</span><span class="token number">0</span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">if</span><span class="token punctuation">(</span>RestNum <span class="token operator">&lt;=</span> flag<span class="token punctuation">[</span>pos<span class="token punctuation">]</span><span class="token punctuation">[</span>m_MODk<span class="token punctuation">]</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//剪枝</span>
+        <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">int</span> i<span class="token punctuation">,</span>j<span class="token punctuation">;</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span>i<span class="token operator">=</span>pos<span class="token punctuation">;</span>i<span class="token operator">>=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">--</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//枚举比n小的数m，且m要尽可能小，则从高位开始</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span>j<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>j<span class="token operator">&lt;</span>n<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>i<span class="token operator">==</span>len<span class="token number">-1</span> <span class="token operator">&amp;&amp;</span> j<span class="token operator">==</span><span class="token number">0</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//m最高位不为0</span>
+                <span class="token keyword">continue</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">int</span> res<span class="token operator">=</span><span class="token punctuation">(</span>m_MODk<span class="token operator">-</span><span class="token punctuation">(</span>mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token operator">-</span>mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token operator">+</span>k<span class="token punctuation">)</span><span class="token operator">%</span>k<span class="token punctuation">;</span>
+            <span class="token keyword">int</span> tmp<span class="token operator">=</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span>
+            m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>j<span class="token punctuation">;</span>
+            <span class="token comment" spellcheck="true">//i-1即缩减搜索区间</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">DFS</span><span class="token punctuation">(</span>i<span class="token number">-1</span><span class="token punctuation">,</span>RestNum<span class="token number">-1</span><span class="token punctuation">,</span>res<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+            m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>tmp<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+    <span class="token keyword">for</span><span class="token punctuation">(</span>i<span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>i<span class="token operator">&lt;=</span>pos<span class="token punctuation">;</span>i<span class="token operator">++</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//枚举比n大的数m，但m要尽可能小，则从低位开始</span>
+        <span class="token keyword">for</span><span class="token punctuation">(</span>j<span class="token operator">=</span>n<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">+</span><span class="token number">1</span><span class="token punctuation">;</span>j<span class="token operator">&lt;=</span><span class="token number">9</span><span class="token punctuation">;</span>j<span class="token operator">++</span><span class="token punctuation">)</span>
+        <span class="token punctuation">{</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span>i<span class="token operator">==</span>len<span class="token number">-1</span> <span class="token operator">&amp;&amp;</span> j<span class="token operator">==</span><span class="token number">0</span><span class="token punctuation">)</span>  <span class="token comment" spellcheck="true">//m最高位不为0</span>
+                <span class="token keyword">continue</span><span class="token punctuation">;</span>
+
+            <span class="token keyword">int</span> res<span class="token operator">=</span><span class="token punctuation">(</span>m_MODk<span class="token operator">+</span><span class="token punctuation">(</span>mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>j<span class="token punctuation">]</span><span class="token operator">-</span>mod<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">[</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">%</span>k<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//同余模公式</span>
+            <span class="token keyword">int</span> tmp<span class="token operator">=</span>m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">;</span>
+            m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>j<span class="token punctuation">;</span>
+            <span class="token comment" spellcheck="true">//i-1即缩减搜索区间</span>
+            <span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">DFS</span><span class="token punctuation">(</span>i<span class="token number">-1</span><span class="token punctuation">,</span>RestNum<span class="token number">-1</span><span class="token punctuation">,</span>res<span class="token punctuation">)</span><span class="token punctuation">)</span>
+                <span class="token keyword">return</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+
+            m<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token operator">=</span>tmp<span class="token punctuation">;</span>
+        <span class="token punctuation">}</span>
+
+    flag<span class="token punctuation">[</span>pos<span class="token punctuation">]</span><span class="token punctuation">[</span>m_MODk<span class="token punctuation">]</span><span class="token operator">=</span>RestNum<span class="token punctuation">;</span>  <span class="token comment" spellcheck="true">//在区间[0,pos]内只允许修改RestNum个数字无法使得m_MODk==0</span>
+    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">int</span> <span class="token function">main</span><span class="token punctuation">(</span><span class="token keyword">void</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token keyword">char</span> sn<span class="token punctuation">[</span><span class="token number">101</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">int</span> tk<span class="token punctuation">;</span>
+
+    <span class="token keyword">while</span><span class="token punctuation">(</span>cin<span class="token operator">>></span>sn<span class="token operator">>></span>tk<span class="token punctuation">)</span>
+        solve <span class="token function">poj3373</span><span class="token punctuation">(</span>sn<span class="token punctuation">,</span>tk<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token keyword">return</span> <span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="相关资料"><a href="#相关资料" class="headerlink" title="相关资料"></a>相关资料</h2><ul>
+<li><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">北大 ACM - POJ 试题分类 </a></li>
+<li><a target="_blank" rel="noopener" href="http://poj.org/">北大 POJ 题库（官网在线）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/POJ%E7%A6%BB%E7%BA%BF%E7%89%88%E9%A2%98%E7%9B%AE.chm">北大 POJ 题库（离线版）</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/EXP-Docs/POJ-Solving-Reports/doc/%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AF%BC%E5%BC%95%E5%8F%8A%E5%9C%A8%E7%BA%BF%E5%AE%9E%E8%B7%B5.pdf">POJ 封面书《程序设计导引及在线实践》</a></li>
+<li><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/articles/tags/ACM/">ACM 资料 </a></li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/algorithm/poj/poj3373-changing-digits/">https://exp-blog.com/algorithm/poj/poj3373-changing-digits/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/algorithm/poj/poj3373-changing-digits/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Falgorithm%2Fpoj%2Fpoj3373-changing-digits%2F&amp;body=POJ%203373%20-%20Changing%20Digits%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Falgorithm%2Fpoj%2Fpoj3373-changing-digits%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Falgorithm%2Fpoj%2Fpoj3373-changing-digits%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-POJ-%E5%8E%9F%E9%A2%98"><span class="toc-text">0x00 POJ 原题</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Description"><span class="toc-text">Description</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Input"><span class="toc-text">Input</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Output"><span class="toc-text">Output</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sample-Input"><span class="toc-text">Sample Input</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Sample-Output"><span class="toc-text">Sample Output</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Source"><span class="toc-text">Source</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E9%A2%98%E7%9B%AE%E6%A6%82%E8%BF%B0"><span class="toc-text">0x10 题目概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E8%A7%A3%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-text">0x20 解题思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#0x21-1-%E9%97%AE%E9%A2%98%E7%9A%84%E6%9C%89%E8%A7%A3%E6%80%A7"><span class="toc-text">0x21 1. 问题的有解性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x22-2-%E5%AF%BB%E8%A7%A3%E7%9A%84%E6%9C%89%E5%BA%8F%E6%80%A7"><span class="toc-text">0x22 2. 寻解的有序性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x23-3-%E9%AB%98%E7%B2%BE%E5%BA%A6%E5%A4%84%E7%90%86"><span class="toc-text">0x23 3. 高精度处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x24-4-DFS-%E6%90%9C%E7%B4%A2%E6%96%B9%E6%B3%95"><span class="toc-text">0x24 4. DFS 搜索方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x25-5-%E5%85%B3%E4%BA%8E%E7%AC%AC%E4%B8%89%E4%B8%AA%E5%8F%82%E6%95%B0%E5%80%BC-m-MODk-%E7%9A%84%E4%BC%A0%E9%80%92"><span class="toc-text">0x25 5. 关于第三个参数值 m_MODk 的传递</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#0x26-6-%E5%85%B3%E4%BA%8E%E5%89%AA%E6%9E%9D"><span class="toc-text">0x26 6. 关于剪枝</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-AC-%E6%BA%90%E7%A0%81"><span class="toc-text">0x30 AC 源码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E8%B5%84%E6%96%99"><span class="toc-text">相关资料</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,630 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXP 技术博客">
+  
+  <title>在 C++ 中实现声音播放 | 眈眈探求</title>
+  <link rel="alternate" type="application/atom+xml" title="眈眈探求 RSS" href="/atom.xml">
+  
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/brand/exp-hacker-favicon-eyes.png?v=exp-hacker-20261208-eyes">
+  
+  <link rel="shortcut icon" href="/favicon.ico?v=exp-hacker-20261208-eyes">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=exp-hacker-20261208-eyes">
+  <link rel="stylesheet" href="/workspace.css?v=39acecbf2345">
+  
+  
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <meta name="workspace-image-cdn" content="https://cdn.jsdelivr.net/gh/lyy289065406/exp-blog@master" data-root="/">
+  
+  <script>
+    const coverPreference = document.cookie.match(/(?:^|;\s*)exp_cover=(on|off)(?:;|$)/);
+    const densityPreference = document.cookie.match(/(?:^|;\s*)exp_density=(compact|standard|relaxed)(?:;|$)/);
+    document.documentElement.dataset.cover = coverPreference?.[1] || 'on';
+    document.documentElement.dataset.density = densityPreference?.[1] || 'relaxed';
+    const imageCDN = document.querySelector('meta[name="workspace-image-cdn"]');
+    if (imageCDN) {
+      const prefix = imageCDN.content + '/';
+      document.addEventListener('error', event => {
+        const image = event.target;
+        if (!(image instanceof HTMLImageElement)) return;
+        const source = image.currentSrc || image.src;
+        if (source.startsWith(prefix)) {
+          image.removeAttribute('srcset');
+          image.src = imageCDN.dataset.root + source.slice(prefix.length);
+        }
+      }, true);
+    }
+  </script>
+  
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4642672915857408" crossorigin="anonymous" onerror="document.documentElement.dataset.adsUnavailable='true';document.dispatchEvent(new Event('workspace:adsunavailable'))"></script>
+  
+<meta name="generator" content="Hexo 5.1.1"><link rel="stylesheet" href="/css/prism-tomorrow.css" type="text/css">
+<link rel="stylesheet" href="/css/prism-line-numbers.css" type="text/css"></head>
+<body>
+  <a class="skip-link" href="#workspace-main">跳到内容</a>
+  <header class="topbar">
+    <button id="nav-toggle" aria-label="切换导航" aria-controls="explorer" aria-expanded="false">☰</button>
+    <a class="brand" href="/">
+      <img src="/images/brand/exp-hacker-favicon-eyes.png" alt="">
+      <span>眈眈探求</span>
+    </a>
+    <button id="search-toggle" class="search-toggle"><span>⌕ 搜索文章</span><kbd>Ctrl K</kbd></button>
+    <details class="settings">
+      <summary>设置</summary>
+      <div class="settings-panel">
+        <label><input id="cover-toggle" type="checkbox"> 显示文章封面</label>
+        <label>阅读密度
+          <select id="density">
+            <option value="relaxed">舒展</option>
+            <option value="standard">标准</option>
+            <option value="compact">紧凑</option>
+          </select>
+        </label>
+      </div>
+    </details>
+    
+      <a class="github-link" target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">Fork Me</a>
+    
+  </header>
+  
+  
+  <div class="shell">
+    <nav class="rail" aria-label="主导航">
+      
+        <a href="/" title="推荐首页" aria-label="推荐首页">⌂</a>
+      
+        <a href="/categories/" title="分类" aria-label="分类">▤</a>
+      
+        <a href="/tags/" title="标签" aria-label="标签">#</a>
+      
+        <a href="/archives/" title="归档" aria-label="归档">◷</a>
+      
+        <a href="/about/" title="关于" aria-label="关于">ⓘ</a>
+      
+        <a href="/friends/" title="公开项目" aria-label="公开项目"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#repositories"></use></svg>
+</a>
+      
+      <div class="rail-social" role="group" aria-label="联系与订阅">
+        <a href="https://github.com/lyy289065406" title="GitHub" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#github"></use></svg>
+</a>
+        <a href="mailto:exp.lqb@foxmail.com" title="邮箱" aria-label="邮箱"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#mail"></use></svg>
+</a>
+        <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=289065406&amp;site=qq&amp;menu=yes" title="QQ" aria-label="QQ" target="_blank" rel="noopener noreferrer"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#qq"></use></svg>
+</a>
+        <button id="wechat-toggle" type="button" aria-label="微信公众号" aria-expanded="false" aria-controls="wechat-card" popovertarget="wechat-card"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#wechat"></use></svg>
+</button>
+        <a href="/atom.xml" title="RSS 订阅" aria-label="RSS 订阅"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/workspace-icons.svg?v=31c717b56d9f#rss"></use></svg>
+</a>
+      </div>
+    </nav>
+    <aside id="explorer" class="explorer">
+      <h2>资源管理器</h2>
+      
+        
+
+  <nav class="site-menu" aria-label="博客菜单">
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>爬虫工具</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-tools.github.io/threat-broadcast/">威胁情报</a><a target="_blank" rel="noopener" href="https://exp-tools.github.io/steam-discount/">STEAM 特惠</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>娱乐资源</summary>
+          <div class="site-submenu">
+            <a target="_blank" rel="noopener" href="https://exp-games.github.io/OldGame-Roms/">怀旧游戏</a><a target="_blank" rel="noopener" href="https://exp-games.github.io/Pokemon-Roms/">口袋妖怪</a><a target="_blank" rel="noopener" href="https://exp-res.github.io/film-tv/">经典影视</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>专题教程</summary>
+          <div class="site-submenu">
+            <a href="https://exp-blog.com/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a><a href="https://exp-blog.com/categories/AI/">人工智能</a><a href="https://exp-blog.com/categories/%E9%9F%B3%E4%B9%90/">流行声乐</a><a href="https://exp-blog.com/safe/ctf/ctf-jie-ti-bao-gao-dao-hang/">CTF 解题报告</a><a href="https://exp-blog.com/algorithm/poj-shi-ti-fen-lei/">POJ 解题报告</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <details class="site-menu-group">
+          <summary>关于</summary>
+          <div class="site-submenu">
+            <a href="/about">关于我</a><a href="/contact">文章解锁指引</a><a target="_blank" rel="noopener" href="https://github.com/sponsors/lyy289065406">请我舔冻柠</a><a target="_blank" rel="noopener" href="https://lyy289065406.github.io/sponsor/">请我饮早茶</a><a target="_blank" rel="noopener" href="https://ko-fi.com/exppoc">请我喝咖啡</a>
+          </div>
+        </details>
+      
+    
+      
+      
+        <a target="_blank" rel="noopener" href="https://exp-tools.github.io/site-package/">站长工具</a>
+      
+    
+  </nav>
+
+
+      
+      <h3>技术分类</h3>
+      <nav aria-label="技术分类">
+        <ul class="tree-list">
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E4%BB%99%E5%A2%83%E4%BC%A0%E8%AF%B4/">仙境传说</a>
+              <span class="tree-list-count">43</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/AI/">AI</a>
+              <span class="tree-list-count">33</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%AE%97%E6%B3%95/">算法</a>
+              <span class="tree-list-count">156</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%87%91%E8%9E%8D/">金融</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%BB%9C%E5%8D%8F%E8%AE%AE/">网络协议</a>
+              <span class="tree-list-count">5</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/CTF/">CTF</a>
+              <span class="tree-list-count">114</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%89%E5%85%A8/">安全</a>
+              <span class="tree-list-count">11</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%9C%B0%E5%A4%96%E6%8E%A2%E7%B4%A2/">地外探索</a>
+              <span class="tree-list-count">1</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E5%B7%A5%E5%85%B7/">开发/工具</a>
+              <span class="tree-list-count">12</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+              <span class="tree-list-count">19</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%97%85%E8%A1%8C/">旅行</a>
+              <span class="tree-list-count">7</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%AE%B9%E5%99%A8/">容器</a>
+              <span class="tree-list-count">4</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE%E7%AE%A1%E7%90%86/">软件配置管理</a>
+              <span class="tree-list-count">10</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">深度学习</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/">数据库</a>
+              <span class="tree-list-count">2</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%BD%91%E7%AB%99%E5%BB%BA%E8%AE%BE/">网站建设</a>
+              <span class="tree-list-count">16</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E5%B7%A5%E7%A8%8B/">系统工程</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84/">系统架构</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E5%BF%83%E8%B7%AF%E5%8E%86%E7%A8%8B/">心路历程</a>
+              <span class="tree-list-count">15</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E9%9F%B3%E4%B9%90/">音乐</a>
+              <span class="tree-list-count">31</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+              <span class="tree-list-count">6</span>
+            </li>
+          
+            <li class="tree-list-item">
+              <a class="tree-list-link" href="/categories/%E7%88%AC%E8%99%AB/">爬虫</a>
+              <span class="tree-list-count">3</span>
+            </li>
+          
+        </ul>
+      </nav>
+      
+    </aside>
+    <div class="editor">
+      <nav class="tabs" id="workspace-tabs" aria-label="打开的页面">
+        <a class="tab" href="/">⌂ 推荐首页</a>
+        
+          <span class="tab" aria-current="page">在 C++ 中实现声音播放</span>
+        
+      </nav>
+      <main id="workspace-main">
+<div class="reading has-outline">
+  <article id="workspace-article" 
+    data-copy-min="120"
+    data-copy-origin="眈眈探求" data-copy-author="EXP"
+    data-copy-url="https://exp-blog.com/lang/zai-cpp-zhong-shi-xian-sheng-yin-bo-fang/" data-copy-description="本文章著作权归作者所有，任何形式的转载都请注明出处。"
+  >
+    <div class="breadcrumb">
+      <a href="/archives/">文章</a>
+      
+        / <a href="/categories/%E5%BC%80%E5%8F%91-%E8%AF%AD%E8%A8%80/">开发/语言</a>
+      
+    </div>
+    <h1>在 C++ 中实现声音播放</h1>
+    <p class="meta">EXP · 2010-11-20</p>
+    
+      <div class="prose" id="article-body"><h2 id="0x00-前言"><a href="#0x00-前言" class="headerlink" title="0x00 前言"></a>0x00 前言</h2><p>声音是多媒体的一个重要组成部分，在应用程序中加入声音可以使界面更友好。</p>
+<p>在 C++ 中可以根据不同的应用要求，用不同的方法实现声音的播放。</p>
+<h2 id="0x10-播放声音文件的简单方法"><a href="#0x10-播放声音文件的简单方法" class="headerlink" title="0x10 播放声音文件的简单方法"></a>0x10 播放声音文件的简单方法</h2><p>在 C++ 中的多媒体动态连接库中提供了一组与音频设备有关的函数，利用这些函数可以方便地播放声音。</p>
+<p>最简单的播放声音方法就是直接调用 C++ 中提供的声音播放函数：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">// 方式一</span>
+BOOL <span class="token function">sndPlaySound</span> <span class="token punctuation">(</span> LPCSTR lpszSound<span class="token punctuation">,</span> UINT fuSound <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// 方式二</span>
+BOOL <span class="token function">PlaySound</span><span class="token punctuation">(</span> LPCSTR lpszSound<span class="token punctuation">,</span> HMODULE hmod<span class="token punctuation">,</span> DWORD fuSound <span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p>其中：</p>
+<ul>
+<li>lpszSound 是需要播放声音的 <font color="red">.WAV文件</font> 的路径和文件名</li>
+<li>hmod 在这里为NULL</li>
+<li>fuSound 是播放声音的标志</li>
+</ul>
+<p>例如播放声音文件 <code>C:\sound\music.wav</code> 可以这样做：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">// 方式一：如果没有找到music.wav文件，将播放系统默认的声音</span>
+<span class="token function">sndPlaySound</span> <span class="token punctuation">(</span><span class="token string">"c:\sound\music.wav"</span><span class="token punctuation">,</span> SND_ASYNC<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// 方式二：如果没有找到music.wav文件，不会播放系统默认的声音</span>
+<span class="token function">PlaySound</span><span class="token punctuation">(</span><span class="token string">"c:\sound\music.wav"</span><span class="token punctuation">,</span> <span class="token constant">NULL</span><span class="token punctuation">,</span> SND_ASYNC<span class="token operator">|</span>SND_NODEFAULT <span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="0x20-将声音文件加入到程序中"><a href="#0x20-将声音文件加入到程序中" class="headerlink" title="0x20 将声音文件加入到程序中"></a>0x20 将声音文件加入到程序中</h2><p>在 C++ 的程序设计中，可以利用各种标准的资源，如位图，菜单，对话框等，同时 C++ 也允许用户自定义资源，因此我们可以将声音文件作为用户自定义资源加入程序资源文件中，经过编译连接生成EXE文件，实现 <font color="red">无 .WAV 文件</font> 的声音播放。</p>
+<p>要实现作为资源的声音文件的播放，首先<strong>要在资源管理器中加入待播放的声音文件</strong>（实现过程并不复杂，这里不在叙述）。</p>
+<p>假设生成的<strong>声音文件资源标识符为 IDR_WAVE1</strong>，在播放时只需要调用下面的语句即可：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token function">PlaySound</span><span class="token punctuation">(</span><span class="token function">MAKEINTRESOURCE</span><span class="token punctuation">(</span>IDR_WAVE1<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">AfxGetResourceHandle</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> SND_ASYNC<span class="token operator">|</span>SND_RESOURCE<span class="token operator">|</span>SND_NODEFAULT<span class="token operator">|</span>SND_LOOP<span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+<p>其中：</p>
+<ul>
+<li>MAKEINTRESOURCE()宏 将整数资源标识符转变为字符串</li>
+<li>AfxGetResourceHandle()函数 返回包含资源的模块句柄</li>
+<li>SND_RESOURCE 是必须的标志</li>
+</ul>
+<p>这种方式的<strong>原理</strong>是把资源读入内存后作为内存数据播放，其内部逻辑如下：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp"><span class="token comment" spellcheck="true">// ① 获得包含资源的模块句柄：</span>
+HMODULE hmod<span class="token operator">=</span><span class="token function">AfxGetResourceHandle</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span> 
+
+<span class="token comment" spellcheck="true">// ② 检索资源块信息：</span>
+HRSRC hSndResource<span class="token operator">=</span><span class="token function">FindResource</span><span class="token punctuation">(</span>hmod<span class="token punctuation">,</span><span class="token function">MAKEINTRESOURCE</span><span class="token punctuation">(</span>IDR_WAVE1<span class="token punctuation">)</span><span class="token punctuation">,</span><span class="token function">_T</span><span class="token punctuation">(</span><span class="token string">"WAVE"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// ③ 装载资源数据并加锁：</span>
+HGLOBAL hGlobalMem<span class="token operator">=</span><span class="token function">LoadResource</span><span class="token punctuation">(</span>hmod<span class="token punctuation">,</span>hSndResource<span class="token punctuation">)</span><span class="token punctuation">;</span>
+LPCTSTR lpMemSound<span class="token operator">=</span><span class="token punctuation">(</span>LPCSTR<span class="token punctuation">)</span><span class="token function">LockResource</span><span class="token punctuation">(</span>hGlobalMem<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// ④ 播放声音文件：</span>
+<span class="token function">sndPlaySound</span><span class="token punctuation">(</span>lpMemSound<span class="token punctuation">,</span>SND_MEMORY<span class="token punctuation">)</span><span class="token punctuation">)</span>；
+
+<span class="token comment" spellcheck="true">// ⑤ 释放资源句柄：</span>
+<span class="token function">FreeResource</span><span class="token punctuation">(</span>hGlobalMem<span class="token punctuation">)</span><span class="token punctuation">;</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<h2 id="0x30-播放声音文件的高级方法"><a href="#0x30-播放声音文件的高级方法" class="headerlink" title="0x30 播放声音文件的高级方法"></a>0x30 播放声音文件的高级方法</h2><p>在 C++ 中提供了一组对音频设备及多媒体文件直接进行操作的函数。利用这些函数可以灵活地对声音文件进行各种处理。</p>
+<p>首先介绍几个要用到的数据结构：</p>
+<ul>
+<li>WAVEFORMATEX结构： 定义了 WAVE 音频数据文件的格式</li>
+<li>WAVEHDR结构： 定义了波形音频缓冲区，读出的数据首先要填充此缓冲区才能送音频设备播放</li>
+<li>WAVEOUTCAPS结构： 描述了音频设备的性能</li>
+<li>MMCKINFO结构： 包含了 RIFF 文件中一个块的信息</li>
+</ul>
+<p>下面给出框架源码，在 C++ 环境下可直接套用：</p>
+<pre class="line-numbers language-cpp"><code class="language-cpp">LPSTR szFileName<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 声音文件名</span>
+MMCKINFO mmckinfoParent<span class="token punctuation">;</span>
+MMCKINFO mmckinfoSubChunk<span class="token punctuation">;</span>
+DWORD dwFmtSize<span class="token punctuation">;</span>
+HMMIO m_hmmio<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 音频文件句柄</span>
+DWORD m_WaveLong<span class="token punctuation">;</span>
+HPSTR lpData<span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 音频数据</span>
+HANDLE m_hData<span class="token punctuation">;</span>
+HANDLE m_hFormat<span class="token punctuation">;</span>
+WAVEFORMATEX <span class="token operator">*</span> lpFormat<span class="token punctuation">;</span>
+DWORD m_dwDataOffset<span class="token punctuation">;</span>
+DWORD m_dwDataSize<span class="token punctuation">;</span>
+WAVEHDR pWaveOutHdr<span class="token punctuation">;</span>
+WAVEOUTCAPS pwoc<span class="token punctuation">;</span>
+HWAVEOUT hWaveOut<span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">// 打开波形文件</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span><span class="token punctuation">(</span>m_hmmio<span class="token operator">=</span><span class="token function">mmioOpen</span><span class="token punctuation">(</span>szFileName<span class="token punctuation">,</span><span class="token constant">NULL</span><span class="token punctuation">,</span>MMIO_READ<span class="token operator">|</span>MMIO_ALLOCBUF<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token function">Error</span><span class="token punctuation">(</span><span class="token string">"Failed to open the file."</span><span class="token punctuation">)</span><span class="token punctuation">;</span>    <span class="token comment" spellcheck="true">// 错误处理函数</span>
+    <span class="token keyword">return</span> <span class="token boolean">false</span><span class="token punctuation">;</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 检查打开文件是否是声音文件</span>
+mmckinfoParent<span class="token punctuation">.</span>fccType <span class="token operator">=</span><span class="token function">mmioFOURCC</span><span class="token punctuation">(</span>’W’<span class="token punctuation">,</span>’A’<span class="token punctuation">,</span>’V’<span class="token punctuation">,</span>’E’<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">mmioDescend</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span><span class="token punctuation">(</span>LPMMCKINFO<span class="token punctuation">)</span><span class="token operator">&amp;</span>mmckinfoParent<span class="token punctuation">,</span><span class="token constant">NULL</span><span class="token punctuation">,</span>MMIO_FINDRIFF<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// NOT WAVE FILE AND QUIT</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 寻找 fmt 块</span>
+mmckinfoSubChunk<span class="token punctuation">.</span>ckid <span class="token operator">=</span><span class="token function">mmioFOURCC</span><span class="token punctuation">(</span>’f’<span class="token punctuation">,</span>’m’<span class="token punctuation">,</span>’t’<span class="token punctuation">,</span>’ ’<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">mmioDescend</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span><span class="token operator">&amp;</span>mmckinfoSubChunk<span class="token punctuation">,</span><span class="token operator">&amp;</span>mmckinfoParent<span class="token punctuation">,</span>MMIO_FINDCHUNK<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Can't  find 'fmt' chunk</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 获得 fmt 块的大小，申请内存</span>
+dwFmtSize<span class="token operator">=</span>mmckinfoSubChunk<span class="token punctuation">.</span>cksize <span class="token punctuation">;</span>
+m_hFormat<span class="token operator">=</span><span class="token function">LocalAlloc</span><span class="token punctuation">(</span>LMEM_MOVEABLE<span class="token punctuation">,</span><span class="token function">LOWORD</span><span class="token punctuation">(</span>dwFmtSize<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>m_hFormat<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// failed alloc memory</span>
+<span class="token punctuation">}</span>
+
+lpFormat<span class="token operator">=</span><span class="token punctuation">(</span>WAVEFORMATEX<span class="token operator">*</span><span class="token punctuation">)</span><span class="token function">LocalLock</span><span class="token punctuation">(</span>m_hFormat<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>lpFormat<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// failed to lock the memory</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token keyword">unsigned</span> <span class="token keyword">long</span><span class="token punctuation">)</span><span class="token function">mmioRead</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span><span class="token punctuation">(</span>HPSTR<span class="token punctuation">)</span>lpFormat<span class="token punctuation">,</span>dwFmtSize<span class="token punctuation">)</span><span class="token operator">!=</span>dwFmtSize<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// failed to read format chunk</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 离开 fmt 块</span>
+<span class="token function">mmioAscend</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span><span class="token operator">&amp;</span>mmckinfoSubChunk<span class="token punctuation">,</span><span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment" spellcheck="true">//寻找 data块</span>
+mmckinfoSubChunk<span class="token punctuation">.</span>ckid<span class="token operator">=</span><span class="token function">mmioFOURCC</span><span class="token punctuation">(</span>’d’<span class="token punctuation">,</span>’a’<span class="token punctuation">,</span>’t’<span class="token punctuation">,</span>’a’<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">mmioDescend</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span><span class="token operator">&amp;</span>mmckinfoSubChunk<span class="token punctuation">,</span><span class="token operator">&amp;</span>mmckinfoParent<span class="token punctuation">,</span>MMIO_FINDCHUNK<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Can't find 'data' chunk</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 获得 data块的大小</span>
+m_dwDataSize<span class="token operator">=</span>mmckinfoSubChunk<span class="token punctuation">.</span>cksize <span class="token punctuation">;</span>
+m_dwDataOffset <span class="token operator">=</span>mmckinfoSubChunk<span class="token punctuation">.</span>dwDataOffset <span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span>m_dwDataSize<span class="token operator">==</span><span class="token number">0L</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// no data in the 'data' chunk</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 为音频数据分配内存</span>
+lpData<span class="token operator">=</span><span class="token keyword">new</span> <span class="token keyword">char</span><span class="token punctuation">[</span>m_dwDataSize<span class="token punctuation">]</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token operator">!</span>lpData<span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// faile</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">mmioSeek</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span>SoundOffset<span class="token punctuation">,</span>SEEK_SET<span class="token punctuation">)</span><span class="token operator">&lt;</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Failed to read the data chunk</span>
+<span class="token punctuation">}</span>
+
+m_WaveLong<span class="token operator">=</span><span class="token function">mmioRead</span><span class="token punctuation">(</span>m_hmmio<span class="token punctuation">,</span>lpData<span class="token punctuation">,</span>SoundLong<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span>m_WaveLong<span class="token operator">&lt;</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Failed to read the data chunk</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 检查音频设备，返回音频输出设备的性能</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">waveOutGetDeVCaps</span><span class="token punctuation">(</span>WAVE_MAPPER<span class="token punctuation">,</span><span class="token operator">&amp;</span>pwoc<span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>WAVEOUTCAPS<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">!=</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Unable to allocate or lock memory</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 检查音频输出设备是否能播放指定的音频文件</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">waveOutOpen</span><span class="token punctuation">(</span><span class="token operator">&amp;</span>hWaveOut<span class="token punctuation">,</span>DevsNum<span class="token punctuation">,</span>lpFormat<span class="token punctuation">,</span><span class="token constant">NULL</span><span class="token punctuation">,</span><span class="token constant">NULL</span><span class="token punctuation">,</span>CALLBACK_NULL<span class="token punctuation">)</span><span class="token operator">!=</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Failed to OPEN the wave out devices</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 准备待播放的数据</span>
+pWaveOutHdr<span class="token punctuation">.</span>lpData <span class="token operator">=</span><span class="token punctuation">(</span>HPSTR<span class="token punctuation">)</span>lpData<span class="token punctuation">;</span>
+pWaveOutHdr<span class="token punctuation">.</span>dwBufferLength <span class="token operator">=</span>m_WaveLong<span class="token punctuation">;</span>
+pWaveOutHdr<span class="token punctuation">.</span>dwFlags <span class="token operator">=</span><span class="token number">0</span><span class="token punctuation">;</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">waveOutPrepareHeader</span><span class="token punctuation">(</span>hWaveOut<span class="token punctuation">,</span><span class="token operator">&amp;</span>pWaveOutHdr<span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>WAVEHDR<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">!=</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Failed to prepare the wave data buffer</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 播放音频数据文件</span>
+<span class="token keyword">if</span><span class="token punctuation">(</span><span class="token function">waveOutWrite</span><span class="token punctuation">(</span>hWaveOut<span class="token punctuation">,</span><span class="token operator">&amp;</span>pWaveOutHdr<span class="token punctuation">,</span><span class="token keyword">sizeof</span><span class="token punctuation">(</span>WAVEHDR<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token operator">!=</span><span class="token number">0</span><span class="token punctuation">)</span>
+<span class="token punctuation">{</span>
+    <span class="token comment" spellcheck="true">// Failed to write the wave data buffer</span>
+<span class="token punctuation">}</span>
+
+<span class="token comment" spellcheck="true">// 关闭音频输出设备,释放内存</span>
+<span class="token function">waveOutReset</span><span class="token punctuation">(</span>hWaveOut<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token function">waveOutClose</span><span class="token punctuation">(</span>hWaveOut<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token function">LocalUnlock</span><span class="token punctuation">(</span>m_hFormat<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token function">LocalFree</span><span class="token punctuation">(</span>m_hFormat<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">delete</span> <span class="token punctuation">[</span><span class="token punctuation">]</span> lpData<span class="token punctuation">;</span> <span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+<p><strong>注意：</strong></p>
+<ul>
+<li>以上使用的音频设备和声音文件操作函数的声明包含在 <code>&lt;mmsystem.h&gt;</code> 头文件中。</li>
+<li>在编译时要加入动态连接导入库 winmm.lib，在 VC++6.0 中的具体实现方法是：在 Developer Studio 的 Project 菜单中，选择 Settings，然后在 Link 选项卡上的 Object/Library Modules 控制中加入 winmm.lib。</li>
+<li>在 pWaveOutHdr.lpData 中指定不同的数据，可以播放音频数据文件中任意指定位置的声音。</li>
+<li>以上程序在 VC++6.0 中调试通过，在文中省略了对错误及异常情况的处理，在实际应用中必须加入。</li>
+</ul>
+<h2 id="0xF0-结论"><a href="#0xF0-结论" class="headerlink" title="0xF0 结论"></a>0xF0 结论</h2><p>在 C++ 中可以根据应用需要采用不同的方法播放声音文件：</p>
+<ul>
+<li>简单应用可以直接调用第一种方法的声音播放函数。</li>
+<li>若希望隐藏声音文件、或减少最终可执行文件的关联文件数，可使用第二种方法。</li>
+<li>如果在播放之前要对声音数据进行处理，可使用第三种方法。</li>
+</ul>
+<script>
+        document.querySelectorAll('.github-emoji')
+          .forEach(el => {
+            if (!el.dataset.src) { return; }
+            const img = document.createElement('img');
+            img.style = 'display:none !important;';
+            img.src = el.dataset.src;
+            img.addEventListener('error', () => {
+              img.remove();
+              el.style.color = 'inherit';
+              el.style.backgroundImage = 'none';
+              el.style.background = 'none';
+            });
+            img.addEventListener('load', () => {
+              img.remove();
+            });
+            document.body.appendChild(img);
+          });
+      </script></div>
+    
+    <div id="article-extras">
+      
+
+  <section class="reprint" id="reprint-statement" aria-labelledby="reprint-title">
+    <h2 id="reprint-title">转载声明</h2>
+    <p>作者 <a href="/about/">EXP</a></p>
+    <p>原文 <a data-canonical href="https://exp-blog.com/lang/zai-cpp-zhong-shi-xian-sheng-yin-bo-fang/">https://exp-blog.com/lang/zai-cpp-zhong-shi-xian-sheng-yin-bo-fang/</a></p>
+    
+      <p>本文采用 <a target="_blank" href="https://creativecommons.org/licenses/by/4.0/deed.zh" rel="license noopener">CC BY 4.0</a>。</p>
+    
+  </section>
+
+
+      
+        
+        
+          <section class="reward" aria-labelledby="reward-title">
+            <h2 id="reward-title">你的赏识是我前进的动力</h2>
+            <div class="reward-tabs" role="tablist" aria-label="打赏方式">
+              
+                <button type="button" role="tab" id="reward-tab-alipay"
+                  aria-controls="reward-panel-alipay" aria-selected="true"
+                  tabindex="0" data-reward-method="alipay">支付宝</button>
+              
+                <button type="button" role="tab" id="reward-tab-wechat"
+                  aria-controls="reward-panel-wechat" aria-selected="false"
+                  tabindex="-1" data-reward-method="wechat">微信</button>
+              
+                <button type="button" role="tab" id="reward-tab-kofi"
+                  aria-controls="reward-panel-kofi" aria-selected="false"
+                  tabindex="-1" data-reward-method="kofi">Coffee</button>
+              
+            </div>
+            
+              <div role="tabpanel" id="reward-panel-alipay" aria-labelledby="reward-tab-alipay" >
+                <img src="/medias/reward/alipay.png" alt="支付宝打赏二维码" loading="lazy">
+                <p class="reward-label">支付宝</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-wechat" aria-labelledby="reward-tab-wechat" hidden>
+                <img src="/medias/reward/wechat.png" alt="微信打赏二维码" loading="lazy">
+                <p class="reward-label">微信</p>
+              </div>
+            
+              <div role="tabpanel" id="reward-panel-kofi" aria-labelledby="reward-tab-kofi" hidden>
+                <img src="/medias/reward/kofi.png" alt="Coffee打赏二维码" loading="lazy">
+                <p class="reward-label">Coffee</p>
+              </div>
+            
+          </section>
+        
+      
+      
+
+  <aside class="ad-card" aria-label="广告">
+    <span class="ad-label">广告</span>
+    <div class="ad-content">
+    
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4642672915857408"
+        data-ad-slot="1280613842" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+    
+    </div>
+  </aside>
+
+
+      
+        
+<section id="comments" data-repo="lyy289065406/exp-blog"
+  data-issue-term="/lang/zai-cpp-zhong-shi-xian-sheng-yin-bo-fang/" >
+  <h2>评论</h2>
+  
+  <div class="comment-actions">
+    <a href="https://github.com/lyy289065406/exp-blog/issues/new?title=%2Flang%2Fzai-cpp-zhong-shi-xian-sheng-yin-bo-fang%2F&amp;body=%E5%9C%A8%20C%2B%2B%20%E4%B8%AD%E5%AE%9E%E7%8E%B0%E5%A3%B0%E9%9F%B3%E6%92%AD%E6%94%BE%0A%0Ahttps%3A%2F%2Fexp-blog.com%2Flang%2Fzai-cpp-zhong-shi-xian-sheng-yin-bo-fang%2F" target="_blank" rel="noopener">在 GitHub 发表评论</a>
+    <a href="https://github.com/lyy289065406/exp-blog/issues?q=%22%2Flang%2Fzai-cpp-zhong-shi-xian-sheng-yin-bo-fang%2F%22" target="_blank" rel="noopener">查看讨论归档</a>
+  </div>
+  <div id="comment-widget"></div>
+</section>
+
+      
+    </div>
+  </article>
+  
+    <aside class="toc" id="outline">
+      <h2>本文目录</h2>
+      <div id="outline-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0x00-%E5%89%8D%E8%A8%80"><span class="toc-text">0x00 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x10-%E6%92%AD%E6%94%BE%E5%A3%B0%E9%9F%B3%E6%96%87%E4%BB%B6%E7%9A%84%E7%AE%80%E5%8D%95%E6%96%B9%E6%B3%95"><span class="toc-text">0x10 播放声音文件的简单方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x20-%E5%B0%86%E5%A3%B0%E9%9F%B3%E6%96%87%E4%BB%B6%E5%8A%A0%E5%85%A5%E5%88%B0%E7%A8%8B%E5%BA%8F%E4%B8%AD"><span class="toc-text">0x20 将声音文件加入到程序中</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0x30-%E6%92%AD%E6%94%BE%E5%A3%B0%E9%9F%B3%E6%96%87%E4%BB%B6%E7%9A%84%E9%AB%98%E7%BA%A7%E6%96%B9%E6%B3%95"><span class="toc-text">0x30 播放声音文件的高级方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#0xF0-%E7%BB%93%E8%AE%BA"><span class="toc-text">0xF0 结论</span></a></li></ol></div>
+    </aside>
+  
+</div>
+</main>
+    </div>
+  </div>
+  <footer class="statusbar"><span>眈眈探求</span><span>UTF-8 · Markdown · <a target="_blank" rel="noopener" href="https://github.com/lyy289065406/exp-blog">GitHub</a></span></footer>
+  
+    <section id="wechat-card" popover="auto" aria-labelledby="wechat-card-title">
+      <div class="wechat-card-heading"><h2 id="wechat-card-title">关注微信公众号</h2><button id="wechat-close" type="button" aria-label="关闭微信二维码" popovertarget="wechat-card" popovertargetaction="hide">×</button></div>
+      <img src="/images/logo/exp-blog-wechat.jpg" alt="微信公众号二维码" loading="lazy">
+      <p>微信扫一扫，关注公众号</p>
+    </section>
+  
+  <dialog id="search" aria-labelledby="search-title" data-index="/workspace-search.json">
+    <form method="dialog"><h2 id="search-title">搜索文章</h2><button>关闭</button></form>
+    <input id="query" type="search" aria-label="搜索关键词" placeholder="文章标题、分类、标签">
+    <p id="search-status" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="image-preview" aria-label="大图预览">
+    <form method="dialog" class="image-preview-controls">
+      <a id="image-preview-original" target="_blank" rel="noopener">打开原图</a>
+      <button autofocus>关闭</button>
+    </form>
+    <img id="image-preview-content" alt="">
+  </dialog>
+  <script src="/workspace.js?v=02aedc4e75b3" defer></script>
+  
+</body>
+</html>
